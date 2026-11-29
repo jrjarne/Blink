@@ -1948,8 +1948,26 @@
             return sprite;
         }
 
+        function disposeThreeGroup(group, sharedGeos = null) {
+            if (!group) return;
+            group.traverse(obj => {
+                if (obj.geometry && (!sharedGeos || !sharedGeos.has(obj.geometry))) {
+                    obj.geometry.dispose();
+                }
+                if (obj.material) {
+                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    mats.forEach(m => {
+                        if (m.map) m.map.dispose();
+                        m.dispose();
+                    });
+                }
+            });
+            group.clear();
+        }
+        window.disposeThreeGroup = disposeThreeGroup;
+
         function buildGridAndAxes() {
-            gridGroup.clear();
+            disposeThreeGroup(gridGroup);
             const isLight = state.theme === 'academic-light' || state.theme === 'arrakis-dune';
             const lineMat = new THREE.LineBasicMaterial({ color: isLight ? 0x64748b : 0x334155, transparent: true, opacity: isLight ? 0.35 : 0.25 });
             const points = [];
@@ -1990,13 +2008,16 @@
         const cardSphereGeo = new THREE.SphereGeometry(0.43, 28, 28);
         const emptySphereGeo = new THREE.SphereGeometry(0.13, 10, 10);
         const haloRingGeo = new THREE.OctahedronGeometry(0.72, 1);
+        const SHARED_3D_GEOS = new Set([cardSphereGeo, emptySphereGeo, haloRingGeo]);
+        window.SHARED_3D_GEOS = SHARED_3D_GEOS;
+        const CARDS_60_SET = new Set(CARDS_60.map(([x, y, z]) => keyOf(x, y, z)));
 
         function update3DScene() {
-            nodesGroup.clear();
-            cycleLinesGroup.clear();
-            highlight3DGroup.clear();
+            disposeThreeGroup(nodesGroup, SHARED_3D_GEOS);
+            disposeThreeGroup(cycleLinesGroup, SHARED_3D_GEOS);
+            disposeThreeGroup(highlight3DGroup, SHARED_3D_GEOS);
 
-            const activeSet = new Set(CARDS_60.map(([x, y, z]) => keyOf(x, y, z)));
+            const activeSet = CARDS_60_SET;
             let visibleCount = 0;
 
             for (let x = 0; x < 5; x++) {
@@ -2196,11 +2217,15 @@
         const raycaster = new THREE.Raycaster();
         const mouse = new THREE.Vector2();
         let hovered3DMesh = null;
+        let _raycastRaf = null;
+        let _lastRayClientX = 0, _lastRayClientY = 0;
 
-        renderer.domElement.addEventListener('pointermove', (event) => {
+        function run3DHoverRaycast() {
+            _raycastRaf = null;
             const rect = renderer.domElement.getBoundingClientRect();
-            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            if (rect.width <= 0 || rect.height <= 0) return;
+            mouse.x = ((_lastRayClientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((_lastRayClientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(mouse, camera);
             const hit = raycaster.intersectObjects(nodesGroup.children).find(i => i.object.userData.matchesSlice && i.object.userData.isCard);
 
@@ -2218,7 +2243,15 @@
                     clearHighlights();
                 }
             }
-        });
+        }
+
+        renderer.domElement.addEventListener('pointermove', (event) => {
+            _lastRayClientX = event.clientX;
+            _lastRayClientY = event.clientY;
+            if (!_raycastRaf) {
+                _raycastRaf = requestAnimationFrame(run3DHoverRaycast);
+            }
+        }, { passive: true });
 
         renderer.domElement.addEventListener('click', () => {
             if (hovered3DMesh) {
@@ -2240,6 +2273,7 @@
             document.getElementById('card-2d-ring').classList.toggle('hidden', subMode !== 'ring');
             document.getElementById('card-2d-bipartite').classList.toggle('hidden', subMode !== 'bipartite');
             document.getElementById('card-2d-matrix').classList.toggle('hidden', subMode !== 'matrix');
+            render2DCycleGraphs();
         }
 
         function render2DCycleGraphs() {
@@ -2264,10 +2298,15 @@
                 summaryBadge.className = 'hidden sm:inline-block text-[11px] mono font-semibold px-2 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
             }
 
-            renderBipartiteSVG(layer, layerCards);
-            renderCycleRingSVG(layer, cycles);
-            renderCycleChainsList(layer, cycles);
-            renderLayerIncidenceMatrix(layer, layerCards);
+            const active2D = state.subView2D || 'ring';
+            if (active2D === 'bipartite') {
+                renderBipartiteSVG(layer, layerCards);
+            } else if (active2D === 'matrix') {
+                renderLayerIncidenceMatrix(layer, layerCards);
+            } else {
+                renderCycleRingSVG(layer, cycles);
+                renderCycleChainsList(layer, cycles);
+            }
         }
 
         function isCardHighlighted(x, y, z) {

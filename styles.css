@@ -4711,6 +4711,13 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   flex-shrink: 0 !important;
   overflow: visible !important;
 }
+/* iPad/Touch: Ziehen von Spielkarten sauber vom Seiten-Scrollen trennen */
+#vh-player-hand [id^="vh-card-"],
+#eg-hand-container [id^="eg-hand-"],
+#sdk-picker-preview,
+#cas-current-card {
+  touch-action: none;
+}
 .g3-puzzle-lobby-overlay {
   background: rgba(5, 9, 18, 0.84);
   display: flex;

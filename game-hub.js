@@ -1599,7 +1599,30 @@
                 const meta = GAME_META[id] || GAME_CATALOG[0];
                 const session = getFullSession();
                 const isLiveGroup = Boolean(session && session.kind === id && session.phase === 'playing');
-                puzzleFocusBar.innerHTML = `
+                const isDone = isPuzzleCompleted(id);
+                const replayLabel = id === 'endgame'
+                    ? 'Nächstes Puzzle'
+                    : (id === 'sudoku' ? 'Neues Sudoku' : (id === 'daily' ? 'Neues Übungsbrett' : 'Neue Runde'));
+
+                puzzleFocusBar.innerHTML = isDone && !isLiveGroup ? `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full ${id === 'cascade' ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0"></span>
+                                <span class="text-xs font-extrabold text-white truncate">${meta.title}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[9.5px] mono font-bold ${id === 'cascade' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${id === 'cascade' ? 'Beendet' : '✓ Gelöst'}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="window.BlinkGameHub.replayActivePuzzle()" class="w-full py-2.5 px-4 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition shadow-lg">
+                                ↻ ${replayLabel}
+                            </button>
+                            <button type="button" onclick="window.BlinkGameHub.exitFocusMode(true)" class="w-full g3-action-btn">
+                                Zurück zur Auswahl
+                            </button>
+                        </div>
+                    </div>
+                ` : `
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -1678,6 +1701,38 @@
         }
     }
 
+    function isPuzzleCompleted(modeId) {
+        if (modeId === 'daily') {
+            return typeof dailyState !== 'undefined' && Array.isArray(dailyState.solutions) && dailyState.solutions.length > 0 && dailyState.foundKeys.size >= dailyState.solutions.length;
+        }
+        if (modeId === 'sudoku') return typeof sudokuState !== 'undefined' && Boolean(sudokuState.solved);
+        if (modeId === 'endgame') return typeof endgameState !== 'undefined' && Boolean(endgameState.solved);
+        if (modeId === 'cascade') return typeof cascadeState !== 'undefined' && Boolean(cascadeState.gameOver);
+        return false;
+    }
+
+    function replayActivePuzzle() {
+        const id = hubState.activeGame;
+        if (!PUZZLE_MODES.has(id)) return;
+        clearPuzzleAutoExit(id);
+        hubState.puzzleCompletedView[id] = false;
+        hubState.puzzleFocus[id] = true;
+        if (id === 'daily') {
+            if (typeof startPracticeDaily === 'function') startPracticeDaily();
+            else if (typeof initDailyChallenge === 'function') initDailyChallenge(true);
+        } else if (id === 'sudoku') {
+            const d = SUDOKU_DIFF_LEVELS.find(x => x.id === hubState.sudokuDiff) || SUDOKU_DIFF_LEVELS[0];
+            if (typeof startSudokuGame === 'function') startSudokuGame(d.emptyCount, d.label);
+        } else if (id === 'endgame') {
+            if (typeof nextEndgamePuzzle === 'function') nextEndgamePuzzle();
+        } else if (id === 'cascade') {
+            if (typeof initCascadeGame === 'function') initCascadeGame();
+        }
+        if (typeof playSound === 'function') playSound('play');
+        if (typeof syncActiveGameModeMusic === 'function') syncActiveGameModeMusic();
+        syncFocusModeClasses();
+    }
+
     function clearPuzzleAutoExit(modeId) {
         if (hubState.puzzleAutoExitTimers[modeId]) {
             clearTimeout(hubState.puzzleAutoExitTimers[modeId]);
@@ -1685,17 +1740,11 @@
         }
     }
 
-    function scheduleAutoExitPuzzleFocus(modeId, delayMs = 1350) {
-        if (!hubState.puzzleFocus[modeId] || hubState.puzzleAutoExitTimers[modeId]) return;
-        hubState.puzzleAutoExitTimers[modeId] = setTimeout(() => {
-            hubState.puzzleAutoExitTimers[modeId] = null;
-            if (!hubState.puzzleFocus[modeId]) return;
-            hubState.puzzleFocus[modeId] = false;
-            hubState.puzzleCompletedView[modeId] = true; // Gelöstes Brett bleibt sichtbar
-            if (hubState.activeGame === modeId) {
-                renderWorkspaceSidebars();
-            }
-        }, delayMs);
+    function scheduleAutoExitPuzzleFocus(modeId) {
+        if (!hubState.puzzleFocus[modeId]) return;
+        if (hubState.activeGame === modeId) {
+            syncFocusModeClasses();
+        }
     }
 
     function performExitFocusMode(silent = false) {
@@ -1728,11 +1777,11 @@
     }
 
     function exitFocusMode(silent = false) {
-        if (silent || !isCurrentModeInFocus() || typeof window.showBlinkConfirm !== 'function') {
+        const id = hubState.activeGame;
+        if (silent || !isCurrentModeInFocus() || (PUZZLE_MODES.has(id) && isPuzzleCompleted(id)) || typeof window.showBlinkConfirm !== 'function') {
             performExitFocusMode(silent);
             return;
         }
-        const id = hubState.activeGame;
         const meta = GAME_META[id] || { title: 'Blink' };
         const isOnlineArena = id === 'arena' && typeof gameState !== 'undefined' && gameState.mode === 'online';
         window.showBlinkConfirm({
@@ -2575,6 +2624,7 @@
         openOnlineOverlay: openOnlineSection,
         closeOverlay: () => {},
         exitFocusMode,
+        replayActivePuzzle,
         setPlayChoice,
         setArenaRule,
         setArenaDiff,

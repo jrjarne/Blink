@@ -830,7 +830,7 @@
             return;
         }
 
-        if (action.kind === 'MELD_SKT' && g.phase !== 'interrogation' && g.phase !== 'ended') {
+        if (action.kind === 'MELD_SKT' && (g.phase === 'action' || g.phase === 'bonus_discard')) {
             if (g.sktMeldedThisTurn) return;
             const indices = Array.isArray(action.indices) ? [...new Set(action.indices)] : [];
             if (indices.length !== 3) return;

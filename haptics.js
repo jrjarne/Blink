@@ -407,12 +407,16 @@
             }
         }
 
-        // 2. Verhör Handkarte
+        // 2. Verhör Handkarte (ziehbar zum Abwerfen auf M₁ UND/ODER fürs SKT-Feld)
         const vhCard = targetNode.closest('[id^="vh-card-"]');
-        if (vhCard && typeof vhCanUseSktDrop === 'function' && vhCanUseSktDrop()) {
-            const idx = parseInt(vhCard.id.replace('vh-card-', ''), 10);
-            if (!isNaN(idx) && typeof vhState !== 'undefined' && vhState.playerHand[idx] && !vhState.sktDraftIndices.includes(idx)) {
-                return { context: 'verhoer', handIdx: idx, el: vhCard };
+        if (vhCard && typeof vhState !== 'undefined' && vhState.isRunning && vhState.turn === 'player') {
+            const canDiscard = vhState.phase === 'action' || vhState.phase === 'bonus_discard';
+            const canSkt = typeof vhCanUseSktDrop === 'function' && vhCanUseSktDrop();
+            if (canDiscard || canSkt) {
+                const idx = parseInt(vhCard.id.replace('vh-card-', ''), 10);
+                if (!isNaN(idx) && vhState.playerHand[idx] && !vhState.sktDraftIndices.includes(idx)) {
+                    return { context: 'verhoer', handIdx: idx, el: vhCard };
+                }
             }
         }
 
@@ -462,7 +466,9 @@
             const disc = document.getElementById('vh-discard-pile');
             const skt = document.getElementById('vh-player-skt-box');
             if (disc && disc.offsetParent !== null) list.push({ type: 'vh-discard', idx: 0, el: disc });
-            if (skt && skt.offsetParent !== null) list.push({ type: 'vh-skt', idx: 1, el: skt });
+            if (skt && skt.offsetParent !== null && typeof vhCanUseSktDrop === 'function' && vhCanUseSktDrop()) {
+                list.push({ type: 'vh-skt', idx: 1, el: skt });
+            }
         } else if (context === 'sudoku') {
             const grid = document.getElementById('sudoku-grid');
             if (grid && typeof sudokuState !== 'undefined') {
@@ -520,17 +526,16 @@
     function findMagneticTarget(px, py) {
         let best = null;
         let bestDist = Infinity;
-        const pad = 26;
+        const pad = dragPhysics.pointerType === 'touch' ? 44 : 26;
 
         for (const t of dragPhysics.targets) {
-            const r = t.el.getBoundingClientRect();
+            const r = t.rect;
+            if (!r) continue;
             if (px >= r.left - pad && px <= r.right + pad && py >= r.top - pad && py <= r.bottom + pad) {
-                const cx = r.left + r.width / 2;
-                const cy = r.top + r.height / 2;
-                const d = Math.hypot(px - cx, py - cy);
+                const d = Math.hypot(px - t.cx, py - t.cy);
                 if (d < bestDist) {
                     bestDist = d;
-                    best = { ...t, rect: r, cx, cy };
+                    best = t;
                 }
             }
         }
@@ -572,8 +577,8 @@
         ghost.classList.add('haptic-drag-ghost');
         ghost.style.setProperty('position', 'fixed', 'important');
         ghost.style.setProperty('animation', 'none', 'important');
-        ghost.style.left = `${rect.left.toFixed(1)}px`;
-        ghost.style.top = `${rect.top.toFixed(1)}px`;
+        ghost.style.left = '0px';
+        ghost.style.top = '0px';
         ghost.style.width = `${rect.width.toFixed(1)}px`;
         ghost.style.height = `${rect.height.toFixed(1)}px`;
         ghost.style.margin = '0';
@@ -581,8 +586,8 @@
         ghost.style.pointerEvents = 'none';
         ghost.style.visibility = 'visible';
         ghost.style.opacity = '1';
-        ghost.style.willChange = 'left, top, transform';
-        ghost.style.transform = 'perspective(820px) scale(1.06)';
+        ghost.style.willChange = 'transform';
+        ghost.style.transform = `translate3d(${rect.left.toFixed(1)}px, ${rect.top.toFixed(1)}px, 0) perspective(820px) scale(1.06)`;
 
         document.body.appendChild(ghost);
         src.classList.add('haptic-drag-source-hidden');
@@ -598,7 +603,14 @@
         dragPhysics.rotZ = 0;
         dragPhysics.rotX = 0;
         dragPhysics.rotY = 0;
-        dragPhysics.targets = collectDropTargets(dragPhysics.context);
+        // Ziel-Rects einmalig beim Drag-Start cachen (keine 30x getBoundingClientRect() pro Frame)
+        dragPhysics.targets = collectDropTargets(dragPhysics.context).map(t => {
+            const r = t.el.getBoundingClientRect();
+            return { ...t, rect: r, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+        });
+        dragPhysics.sudokuGridRect = dragPhysics.context === 'sudoku-remove'
+            ? (document.getElementById('sudoku-grid')?.getBoundingClientRect() || null)
+            : null;
         dragPhysics.hoveredTarget = null;
 
         document.body.classList.add('haptic-is-dragging');
@@ -612,14 +624,11 @@
             let targetY = dragPhysics.ptrY - dragPhysics.grabOffsetY;
 
             let mag = findMagneticTarget(dragPhysics.ptrX, dragPhysics.ptrY);
-            if (dragPhysics.context === 'sudoku-remove') {
-                const grid = document.getElementById('sudoku-grid');
-                if (grid) {
-                    const gr = grid.getBoundingClientRect();
-                    const isOutside = dragPhysics.ptrX < gr.left || dragPhysics.ptrX > gr.right || dragPhysics.ptrY < gr.top || dragPhysics.ptrY > gr.bottom;
-                    dragPhysics.ghostEl.classList.toggle('phys-drag-discarding', isOutside);
-                    if (isOutside) mag = null;
-                }
+            if (dragPhysics.context === 'sudoku-remove' && dragPhysics.sudokuGridRect) {
+                const gr = dragPhysics.sudokuGridRect;
+                const isOutside = dragPhysics.ptrX < gr.left || dragPhysics.ptrX > gr.right || dragPhysics.ptrY < gr.top || dragPhysics.ptrY > gr.bottom;
+                dragPhysics.ghostEl.classList.toggle('phys-drag-discarding', isOutside);
+                if (isOutside) mag = null;
             }
             const prevEl = dragPhysics.hoveredTarget ? dragPhysics.hoveredTarget.el : null;
             const nextEl = mag ? mag.el : null;
@@ -662,10 +671,8 @@
             dragPhysics.rotX += (goalRotX - dragPhysics.rotX) * 0.28;
 
             const dragScale = mag ? 1.04 : 1.085;
-            dragPhysics.ghostEl.style.left = `${dragPhysics.curX.toFixed(1)}px`;
-            dragPhysics.ghostEl.style.top = `${dragPhysics.curY.toFixed(1)}px`;
             dragPhysics.ghostEl.style.transform =
-                `perspective(820px) rotateX(${dragPhysics.rotX.toFixed(2)}deg) rotateY(${dragPhysics.rotY.toFixed(2)}deg) rotateZ(${dragPhysics.rotZ.toFixed(2)}deg) scale(${dragScale})`;
+                `translate3d(${dragPhysics.curX.toFixed(1)}px, ${dragPhysics.curY.toFixed(1)}px, 0) perspective(820px) rotateX(${dragPhysics.rotX.toFixed(2)}deg) rotateY(${dragPhysics.rotY.toFixed(2)}deg) rotateZ(${dragPhysics.rotZ.toFixed(2)}deg) scale(${dragScale})`;
 
             dragPhysics.rafId = requestAnimationFrame(loop);
         };
@@ -676,6 +683,9 @@
         const reboundEl = dragPhysics._reboundEl || null;
         dragPhysics._reboundEl = null;
         if (reboundEl && ghost && window.BlinkUnifiedPhysics) {
+            ghost.style.left = `${dragPhysics.curX.toFixed(1)}px`;
+            ghost.style.top = `${dragPhysics.curY.toFixed(1)}px`;
+            ghost.style.transform = 'scale(1.04)';
             window.BlinkUnifiedPhysics.animateReboundReturn(ghost, src, reboundEl);
             return;
         }
@@ -691,11 +701,9 @@
             return;
         }
         ghost.classList.remove('haptic-drag-ghost');
-        ghost.style.transition = 'left 220ms cubic-bezier(0.22, 1.22, 0.36, 1), top 220ms cubic-bezier(0.22, 1.22, 0.36, 1), transform 220ms cubic-bezier(0.22, 1.22, 0.36, 1), opacity 180ms ease';
+        ghost.style.transition = 'transform 220ms cubic-bezier(0.22, 1.22, 0.36, 1), opacity 180ms ease';
         requestAnimationFrame(() => {
-            ghost.style.left = `${dst.left.toFixed(1)}px`;
-            ghost.style.top = `${dst.top.toFixed(1)}px`;
-            ghost.style.transform = 'scale(1)';
+            ghost.style.transform = `translate3d(${dst.left.toFixed(1)}px, ${dst.top.toFixed(1)}px, 0) scale(1)`;
         });
         setTimeout(() => {
             ghost.remove();
@@ -917,6 +925,7 @@
         dragPhysics.active = true;
         dragPhysics.dragging = false;
         dragPhysics.pointerId = e.pointerId;
+        dragPhysics.pointerType = e.pointerType || 'mouse';
         dragPhysics.context = hit.context;
         dragPhysics.handIdx = hit.handIdx;
         dragPhysics.sourceEl = hit.el;
@@ -926,72 +935,88 @@
         dragPhysics.ptrY = e.clientY;
     }, { passive: true });
 
-    // Globales Spotlight-Tracking (throttled per rAF) + 3D-Card-Tilt + Drag-Move
+    // Globales Spotlight-Tracking + 3D-Card-Tilt (gebatcht & rAF-gedrosselt ohne Layout-Thrashing)
     let spotlightQueued = false;
     let lastSpotX = 0, lastSpotY = 0;
+    let activeTiltRect = null;
+    let pendingTiltTarget = null;
 
     function flushGlobalSpotlight() {
         spotlightQueued = false;
+
+        // 1. Read-Phase: alle sichtbaren Bento-Card-Rects zuerst einlesen (kein Read/Write-Interleaving)
         const cards = document.querySelectorAll('.aceternity-bento-card');
+        const batch = [];
         for (let i = 0; i < cards.length; i++) {
             const c = cards[i];
             if (c.offsetParent === null) continue;
-            const r = c.getBoundingClientRect();
-            c.style.setProperty('--mouse-x', `${(lastSpotX - r.left).toFixed(0)}px`);
-            c.style.setProperty('--mouse-y', `${(lastSpotY - r.top).toFixed(0)}px`);
+            batch.push({ el: c, rect: c.getBoundingClientRect() });
+        }
+
+        // 3D-Tilt Zielkarte prüfen (ebenfalls in der Read-Phase)
+        const card = pendingTiltTarget && pendingTiltTarget.closest ? pendingTiltTarget.closest(TILT_CARD_SELECTOR) : null;
+        if (card !== activeTiltCard) {
+            if (activeTiltCard) resetCardTilt(activeTiltCard);
+            activeTiltCard = card;
+            activeTiltRect = (card && !card.disabled && !card.classList.contains('haptic-drag-source-hidden'))
+                ? card.getBoundingClientRect()
+                : null;
+        } else if (card && !activeTiltRect) {
+            activeTiltRect = card.getBoundingClientRect();
+        }
+
+        // 2. Write-Phase: alle CSS-Variablen in einem Rutsch schreiben
+        for (let i = 0; i < batch.length; i++) {
+            const { el, rect } = batch[i];
+            el.style.setProperty('--mouse-x', `${(lastSpotX - rect.left).toFixed(0)}px`);
+            el.style.setProperty('--mouse-y', `${(lastSpotY - rect.top).toFixed(0)}px`);
+        }
+
+        if (activeTiltCard && activeTiltRect && activeTiltRect.width > 0 && activeTiltRect.height > 0 && !activeTiltCard.disabled && !activeTiltCard.classList.contains('haptic-drag-source-hidden')) {
+            const rect = activeTiltRect;
+            const rxNorm = Math.max(-1, Math.min(1, ((lastSpotX - rect.left) / rect.width) * 2 - 1));
+            const ryNorm = Math.max(-1, Math.min(1, ((lastSpotY - rect.top) / rect.height) * 2 - 1));
+            const rotY = rxNorm * 11.5;
+            const rotX = -ryNorm * 11.5;
+            const glareX = 50 + rxNorm * 42;
+            const glareY = 50 + ryNorm * 42;
+            const shX = -rxNorm * 10;
+            const shY = 14 - ryNorm * 6;
+
+            activeTiltCard.classList.add('is-tilting');
+            activeTiltCard.style.setProperty('--tilt-rx', `${rotX.toFixed(2)}deg`);
+            activeTiltCard.style.setProperty('--tilt-ry', `${rotY.toFixed(2)}deg`);
+            activeTiltCard.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+            activeTiltCard.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+            activeTiltCard.style.setProperty('--glare-op', '1');
+            activeTiltCard.style.setProperty('--shadow-x', `${shX.toFixed(1)}px`);
+            activeTiltCard.style.setProperty('--shadow-y', `${shY.toFixed(1)}px`);
         }
     }
 
     window.addEventListener('pointermove', (e) => {
-        // 1. Physik-Drag aktualisieren
+        // 1. Physik-Drag aktualisieren (Touch nutzt leicht höhere Schwelle gegen versehentliche Taps)
         if (dragPhysics.active && e.pointerId === dragPhysics.pointerId) {
             dragPhysics.ptrX = e.clientX;
             dragPhysics.ptrY = e.clientY;
             if (!dragPhysics.dragging) {
+                const threshold = dragPhysics.pointerType === 'touch' ? 10 : 7;
                 const dist = Math.hypot(e.clientX - dragPhysics.startX, e.clientY - dragPhysics.startY);
-                if (dist >= 7) {
+                if (dist >= threshold) {
                     beginPhysicsDrag();
                 }
             }
             return;
         }
 
-        // 2. Globales Spotlight auf allen Bento-Cards (Start, Labor, Spielen, Kurs)
+        // 2. Globales Spotlight + 3D-Tilt per rAF gebündelt
         if (e.pointerType === 'mouse') {
             lastSpotX = e.clientX;
             lastSpotY = e.clientY;
+            pendingTiltTarget = e.target;
             if (!spotlightQueued) {
                 spotlightQueued = true;
                 requestAnimationFrame(flushGlobalSpotlight);
-            }
-
-            // 3. Balatro 3D-Tilt & Specular Glare für die Karte unter dem Mauszeiger
-            const card = e.target && e.target.closest ? e.target.closest(TILT_CARD_SELECTOR) : null;
-            if (card !== activeTiltCard) {
-                if (activeTiltCard) resetCardTilt(activeTiltCard);
-                activeTiltCard = card;
-            }
-            if (card && !card.disabled && !card.classList.contains('haptic-drag-source-hidden')) {
-                const rect = card.getBoundingClientRect();
-                if (rect.width > 0 && rect.height > 0) {
-                    const rxNorm = ((e.clientX - rect.left) / rect.width) * 2 - 1;  // -1 .. 1
-                    const ryNorm = ((e.clientY - rect.top) / rect.height) * 2 - 1;  // -1 .. 1
-                    const rotY = rxNorm * 11.5;
-                    const rotX = -ryNorm * 11.5;
-                    const glareX = 50 + rxNorm * 42;
-                    const glareY = 50 + ryNorm * 42;
-                    const shX = -rxNorm * 10;
-                    const shY = 14 - ryNorm * 6;
-
-                    card.classList.add('is-tilting');
-                    card.style.setProperty('--tilt-rx', `${rotX.toFixed(2)}deg`);
-                    card.style.setProperty('--tilt-ry', `${rotY.toFixed(2)}deg`);
-                    card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
-                    card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
-                    card.style.setProperty('--glare-op', '1');
-                    card.style.setProperty('--shadow-x', `${shX.toFixed(1)}px`);
-                    card.style.setProperty('--shadow-y', `${shY.toFixed(1)}px`);
-                }
             }
         }
     }, { passive: true });

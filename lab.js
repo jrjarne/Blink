@@ -1083,20 +1083,33 @@
             };
         }
 
+        const _phaseStatsCache = new Map();
         function getPhaseStats(deckKey, m) {
+            const k = `${deckKey}:${m}`;
+            if (_phaseStatsCache.has(k)) return _phaseStatsCache.get(k);
             const cfg = getPhaseDeckConfig(deckKey);
             const denom = nCr(cfg.n, 5);
             const expected = cfg.totalClusters * (nCr(m, 5) / denom);
             const expectedStrict = cfg.strictClusters * (nCr(m, 5) / denom);
             const probApprox = (m > cfg.capSetMax) ? 100 : Math.min(99.9, (1 - Math.exp(-expected)) * 100);
-            return { expected, expectedStrict, probApprox, cfg };
+            const res = { expected, expectedStrict, probApprox, cfg };
+            _phaseStatsCache.set(k, res);
+            return res;
         }
 
+        let _phaseRenderRaf = null;
         function setPhaseM(val) {
             phaseState.m = Math.max(5, Math.min(25, parseInt(val, 10) || 13));
             const slider = document.getElementById('phase-m-slider');
+            const mBadge = document.getElementById('phase-m-badge');
             if (slider) slider.value = phaseState.m;
-            renderPhaseCurveUI();
+            if (mBadge) mBadge.textContent = `m = ${phaseState.m}`;
+            if (!_phaseRenderRaf) {
+                _phaseRenderRaf = requestAnimationFrame(() => {
+                    _phaseRenderRaf = null;
+                    renderPhaseCurveUI();
+                });
+            }
         }
 
         function setPhaseMetric(metric) {
@@ -1638,11 +1651,12 @@
         }
 
         function vhCanUseSktDrop() {
-            return vhState.isRunning && vhState.turn === 'player' && !vhState.sktMeldedThisTurn && vhState.phase !== 'interrogation' && vhState.phase !== 'ended';
+            return vhState.isRunning && vhState.turn === 'player' && !vhState.sktMeldedThisTurn && (vhState.phase === 'action' || vhState.phase === 'bonus_discard');
         }
 
         function vhOnHandDragStart(event, idx) {
-            if (!vhCanUseSktDrop() || !vhState.playerHand[idx]) {
+            const canDiscard = vhState.isRunning && vhState.turn === 'player' && (vhState.phase === 'action' || vhState.phase === 'bonus_discard');
+            if ((!vhCanUseSktDrop() && !canDiscard) || !vhState.playerHand[idx]) {
                 event.preventDefault();
                 return;
             }
@@ -1737,6 +1751,10 @@
         }
 
         function vhAddSelectedToSktDraft() {
+            if (vhState.isRunning && vhState.turn === 'player' && vhState.phase === 'draw') {
+                showSonnerToast('Schritt 1: Ziehe zuerst eine 6. Karte (Stapel oder M₁), bevor du ein SKT ablegst!', 'warn');
+                return;
+            }
             if (vhState.isRunning && vhState.turn === 'player' && vhState.sktMeldedThisTurn) {
                 showSonnerToast('Pro Runde darf maximal 1 SKT ausgelegt werden.', 'warn');
                 return;
@@ -1746,6 +1764,10 @@
         }
 
         function vhAddIndexToSktDraft(idx) {
+            if (vhState.isRunning && vhState.turn === 'player' && vhState.phase === 'draw') {
+                showSonnerToast('Schritt 1: Ziehe zuerst eine 6. Karte (Stapel oder M₁), bevor du ein SKT ablegst!', 'warn');
+                return;
+            }
             if (vhState.isRunning && vhState.turn === 'player' && vhState.sktMeldedThisTurn) {
                 showSonnerToast('Pro Runde darf maximal 1 SKT ausgelegt werden.', 'warn');
                 return;
@@ -2166,12 +2188,14 @@
             if (draftHint) {
                 draftHint.textContent = vhState.sktMeldedThisTurn
                     ? 'Max. 1 SKT pro Runde erreicht'
-                    : (vhState.sktDraftIndices.length > 0
-                        ? `${vhState.sktDraftIndices.length} / 3 Karten im Prüffeld`
-                        : '3 Karten hierhin ziehen (max. 1/Runde)');
+                    : (isDrawPhase
+                        ? 'Erst 6. Karte ziehen (Schritt 1)'
+                        : (vhState.sktDraftIndices.length > 0
+                            ? `${vhState.sktDraftIndices.length} / 3 Karten im Prüffeld`
+                            : '3 Karten hierhin ziehen (max. 1/Runde)'));
             }
             const sktBox = document.getElementById('vh-player-skt-box');
-            if (sktBox) sktBox.classList.toggle('opacity-75', Boolean(vhState.sktMeldedThisTurn));
+            if (sktBox) sktBox.classList.toggle('opacity-75', Boolean(vhState.sktMeldedThisTurn || isDrawPhase));
             if (dropzoneEl) {
                 let slotsHtml = '';
                 for (let s = 0; s < 3; s++) {
@@ -2204,8 +2228,8 @@
             const canDragSkt = vhCanUseSktDrop();
             if (handCnt) handCnt.textContent = String(vhState.playerHand.filter(Boolean).length);
             if (handHint) handHint.textContent = canDiscard
-                ? 'Klick: Abwerfen · Ins SKT-Feld ziehen: SKT prüfen'
-                : (isDrawPhase ? 'Erst oben 6. Karte ziehen (oder SKT ziehen)' : 'Warte...');
+                ? 'Auf M₁ ziehen oder klicken: Abwerfen · Ins SKT-Feld ziehen: SKT prüfen'
+                : (isDrawPhase ? 'Erst oben 6. Karte ziehen (Stapel oder M₁)' : 'Warte...');
 
             if (handEl) {
                 handEl.innerHTML = vhState.playerHand.map((card, idx) => {
@@ -2232,7 +2256,7 @@
                     return `
                         <div class="flex flex-col items-center">
                             <div role="button" tabindex="0" id="vh-card-${idx}"
-                                 draggable="${canDragSkt && !isInSkt ? 'true' : 'false'}"
+                                 draggable="${((canDiscard && !isLocked) || canDragSkt) && !isInSkt ? 'true' : 'false'}"
                                  ondragstart="vhOnHandDragStart(event, ${idx})"
                                  ondragend="vhOnHandDragEnd(event, ${idx})"
                                  onclick="${isInSkt ? '' : `vhSelectHandCard(${idx})`}"
@@ -4182,10 +4206,19 @@ function selectSudokuCell(idx) {
             if (kSld) kSld.value = mcState.clusterK;
         }
 
+        let _mcParamDebounce = null;
+        function scheduleDebouncedMcSim(delayMs = 110) {
+            clearTimeout(_mcParamDebounce);
+            _mcParamDebounce = setTimeout(() => {
+                _mcParamDebounce = null;
+                runMonteCarloSim();
+            }, delayMs);
+        }
+
         function setMcDeadlockHandSize(val) {
             mcState.deadlockHandSize = Math.max(1, Math.min(6, parseInt(val, 10) || 3));
             syncMcParamsUI();
-            runMonteCarloSim();
+            scheduleDebouncedMcSim(110);
         }
 
         function setMcDeadlockPileDist(dist) {
@@ -4198,7 +4231,7 @@ function selectSudokuCell(idx) {
         function setMcClusterK(val) {
             mcState.clusterK = Math.max(3, Math.min(15, parseInt(val, 10) || 5));
             syncMcParamsUI();
-            runMonteCarloSim();
+            scheduleDebouncedMcSim(110);
         }
 
         function selectMcExperiment(expId) {

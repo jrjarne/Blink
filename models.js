@@ -275,7 +275,8 @@ function setAdvCameraView(mode, instant = false) {
 
 function buildAdvGridAndAxes() {
     if (!advState.gridGroup) return;
-    advState.gridGroup.clear();
+    if (typeof window.disposeThreeGroup === 'function') window.disposeThreeGroup(advState.gridGroup);
+    else advState.gridGroup.clear();
     const isLight = state.theme === 'academic-light' || state.theme === 'arrakis-dune';
     const lineMat = new THREE.LineBasicMaterial({ color: isLight ? 0x64748b : 0x334155, transparent: true, opacity: isLight ? 0.35 : 0.25 });
     const pts = [];
@@ -304,8 +305,13 @@ function buildAdvGridAndAxes() {
 
 function updateAdv3DScene() {
     if (!advState.initialized) return;
-    advState.nodesGroup.clear();
-    advState.linesGroup.clear();
+    if (typeof window.disposeThreeGroup === 'function') {
+        window.disposeThreeGroup(advState.nodesGroup, window.SHARED_3D_GEOS);
+        window.disposeThreeGroup(advState.linesGroup, window.SHARED_3D_GEOS);
+    } else {
+        advState.nodesGroup.clear();
+        advState.linesGroup.clear();
+    }
 
     const isCube = advState.structureMode === 'cube5';
     const cubeData = isCube ? getMagicCubeHighlightData() : null;
