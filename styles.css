@@ -7513,12 +7513,12 @@ body[data-page="game"] #nav-indicator {
   gap: 12px;
 }
 
-/* Links: Geometrisches 3-Punkte-SKT-Emblem + ruhige Wortmarke */
+/* Links: Minimalistische 3-Karten-Triade (rahmenlos) + ruhige Wortmarke */
 .hdr-brand {
   --hdr-accent: var(--border-focus, #22d3ee);
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   padding: 4px 6px 4px 2px;
   background: transparent;
   border: none;
@@ -7527,27 +7527,38 @@ body[data-page="game"] #nav-indicator {
   transition: opacity 160ms ease;
 }
 .hdr-emblem {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-subtle);
-  transition: border-color 200ms ease, background-color 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  border: none;
 }
-.hdr-brand:hover .hdr-emblem {
-  border-color: color-mix(in srgb, var(--hdr-accent) 48%, transparent);
-  background: rgba(255, 255, 255, 0.075);
-  transform: rotate(-6deg);
+.hdr-triad-svg {
+  display: block;
+  overflow: visible;
+}
+.hdr-triad-svg .hdr-card-back,
+.hdr-triad-svg .hdr-card-mid,
+.hdr-triad-svg .hdr-card-front {
+  transform-box: view-box;
+  transform-origin: 18px 22px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hdr-brand:hover .hdr-card-back {
+  transform: rotate(-5deg) translateX(-0.6px);
+}
+.hdr-brand:hover .hdr-card-mid {
+  transform: rotate(-2deg);
+}
+.hdr-brand:hover .hdr-card-front {
+  transform: rotate(3deg) translate(0.5px, -0.4px);
 }
 .hdr-wordmark {
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 14.5px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
 }
 
@@ -7597,8 +7608,8 @@ body[data-page="game"] #nav-indicator {
   justify-content: flex-end;
 }
 .hdr-gear-btn {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -7612,7 +7623,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* Theme-Abstimmung für alle 6 Themes */
-[data-theme="onyx-oled"] .hdr-brand { --hdr-accent: #ededed; }
+[data-theme="onyx-oled"] .hdr-brand { --hdr-accent: #38bdf8; }
 [data-theme="onyx-oled"] .hdr-nav-dock {
   background: rgba(18, 18, 21, 0.82);
   border-color: rgba(255, 255, 255, 0.085);
@@ -7622,13 +7633,8 @@ body[data-page="game"] #nav-indicator {
   border-color: rgba(255, 255, 255, 0.20) !important;
 }
 
-[data-theme="academic-light"] .hdr-brand { --hdr-accent: #c5842a; }
+[data-theme="academic-light"] .hdr-brand { --hdr-accent: #22d3ee; }
 [data-theme="arrakis-dune"] .hdr-brand { --hdr-accent: #0284c7; }
-[data-theme="academic-light"] .hdr-emblem,
-[data-theme="arrakis-dune"] .hdr-emblem {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: var(--border-subtle);
-}
 [data-theme="academic-light"] .hdr-nav-dock,
 [data-theme="arrakis-dune"] .hdr-nav-dock {
   background: rgba(255, 255, 255, 0.74);

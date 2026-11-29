@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLINK — Mathematische Forschungsplattform & Interaktive Modellierung</title>
     <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='24' fill='%2322d3ee'/></svg>">
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0f19'/><g transform='translate(6 10) scale(1.55)'><rect x='9.5' y='5.5' width='12.5' height='17' rx='2.7' transform='rotate(-28 16 21.5)' fill='%23ffffff' fill-opacity='0.12' stroke='%23ffffff' stroke-opacity='0.38' stroke-width='1.35'/><rect x='12' y='5' width='12.5' height='17' rx='2.7' transform='rotate(-10 18 21.5)' fill='%23ffffff' fill-opacity='0.24' stroke='%23ffffff' stroke-opacity='0.68' stroke-width='1.35'/><g transform='rotate(11 21 21.5)'><rect x='15.5' y='4' width='13' height='17.8' rx='2.8' fill='%23ffffff'/><circle cx='19.6' cy='8.1' r='1.85' fill='%2322d3ee'/></g></g></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js (r128) & OrbitControls -->
@@ -42,16 +42,27 @@
     <header class="hdr-bar w-full z-40 shrink-0">
         <div class="hdr-inner">
 
-            <!-- Links: Minimalistisches geometrisches Blink-Emblem + Wortmarke -->
+            <!-- Links: Minimalistische 3-Karten-Triade + Wortmarke -->
             <button type="button" onclick="navigateTo('home')" class="hdr-brand group justify-self-start"
                 aria-label="Zur Blink-Startseite">
                 <span class="hdr-emblem" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <line x1="4.5" y1="18.5" x2="19.5" y2="5.5" stroke="currentColor" stroke-width="1.4"
-                            stroke-linecap="round" opacity="0.45" />
-                        <circle cx="5.5" cy="17.5" r="2.35" fill="currentColor" opacity="0.55" />
-                        <circle cx="12" cy="12" r="2.7" fill="var(--hdr-accent, #22d3ee)" class="hdr-emblem-mid" />
-                        <circle cx="18.5" cy="6.5" r="2.35" fill="currentColor" opacity="0.92" />
+                    <svg width="38" height="31" viewBox="0 0 34 28" fill="none" class="hdr-triad-svg">
+                        <g class="hdr-card-back">
+                            <rect x="9.5" y="5.5" width="12.5" height="17" rx="2.7" transform="rotate(-28 16 21.5)"
+                                fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-opacity="0.34"
+                                stroke-width="1.35" />
+                        </g>
+                        <g class="hdr-card-mid">
+                            <rect x="12" y="5" width="12.5" height="17" rx="2.7" transform="rotate(-10 18 21.5)"
+                                fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.62"
+                                stroke-width="1.35" />
+                        </g>
+                        <g class="hdr-card-front">
+                            <g transform="rotate(11 21 21.5)">
+                                <rect x="15.5" y="4" width="13" height="17.8" rx="2.8" fill="currentColor" />
+                                <circle cx="19.6" cy="8.1" r="1.8" fill="var(--hdr-accent, #22d3ee)" />
+                            </g>
+                        </g>
                     </svg>
                 </span>
                 <span class="hdr-wordmark">Blink</span>
@@ -92,7 +103,7 @@
                 <button type="button" onclick="toggleSettingsModal()" id="settings-gear-btn"
                     class="header-unified-settings-pill hdr-gear-btn group"
                     title="Einstellungen, Profil, Statistik, Cloud &amp; Codierung" aria-label="Einstellungen öffnen">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
                         stroke-linecap="round" stroke-linejoin="round"
                         class="transition-transform duration-300 group-hover:rotate-45 shrink-0">
                         <circle cx="12" cy="12" r="3"></circle>
