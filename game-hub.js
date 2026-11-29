@@ -6,15 +6,16 @@
     if (window.__BLINK_GAME_HUB_READY) return;
     window.__BLINK_GAME_HUB_READY = true;
 
-    const GAME_IDS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade'];
+    const GAME_IDS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
     const ONLINE_CAPABLE = new Set(['arena', 'verhoer', 'daily', 'sudoku']);
-    const PUZZLE_MODES = new Set(['daily', 'sudoku', 'endgame', 'cascade']);
+    const PUZZLE_MODES = new Set(['daily', 'sudoku', 'endgame', 'cascade', 'deduction']);
 
     const SPLIT_SPECS = [
-        { id: 'daily',   board: '#daily-cards-grid', side: '#daily-found-list' },
-        { id: 'sudoku',  board: '#sudoku-grid',      side: '#sdk-pick-x' },
-        { id: 'endgame', board: '#eg-hand-container, #eg-piles-container', side: '#eg-rule-explainer' },
-        { id: 'cascade', board: '#cas-grid',         side: '#cas-current-card' }
+        { id: 'daily',     board: '#daily-cards-grid', side: '#daily-found-list' },
+        { id: 'sudoku',    board: '#sudoku-grid',      side: '#sdk-pick-x' },
+        { id: 'endgame',   board: '#eg-hand-container, #eg-piles-container', side: '#eg-rule-explainer' },
+        { id: 'cascade',   board: '#cas-grid',         side: '#cas-current-card' },
+        { id: 'deduction', board: '#ded-board-host',   side: '#ded-side-dock' }
     ];
 
     const GAME_CATALOG = [
@@ -96,22 +97,50 @@
             online: false,
             playModes: [],
             icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`
+        },
+        {
+            id: 'deduction',
+            group: 'puzzle',
+            title: 'Wer bin ich?',
+            shortSub: 'Logik · 5 Elo-Stufen',
+            lobbyText: 'Erschließe die exakten Koordinaten (X, Y, Z) der verdeckten Karte aus Beziehungs-Hinweisen und Hamming-Abständen.',
+            accent: 'sky',
+            online: false,
+            playModes: [],
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
         }
     ];
 
     const GAME_META = Object.fromEntries(GAME_CATALOG.map(g => [g.id, g]));
 
+    const ELO_DIFF_TIERS = [
+        { id: 'iron',        label: 'Iron',        short: 'Iron', elo: 600,  dot: '#94a3b8' },
+        { id: 'silver',      label: 'Silver',      short: 'Sil',  elo: 925,  dot: '#cbd5e1' },
+        { id: 'gold',        label: 'Gold',        short: 'Gold', elo: 1075, dot: '#facc15' },
+        { id: 'diamond',     label: 'Diamond',     short: 'Dia',  elo: 1650, dot: '#38bdf8' },
+        { id: 'grandmaster', label: 'Grandmaster', short: 'GM',   elo: 2000, dot: '#f472b6' },
+        { id: 'challenger',  label: 'Challenger',  short: 'Chal', elo: 2600, dot: '#ef4444' }
+    ];
+
     const ARENA_DIFF_LEVELS = [
-        { id: 'easy', label: 'Leicht', preset: 'bronze' },
-        { id: 'medium', label: 'Mittel', preset: 'gold' },
-        { id: 'hard', label: 'Schwer', preset: 'diamond' }
+        { id: 'iron',        label: 'Iron',        elo: 600,  preset: 'iron' },
+        { id: 'silver',      label: 'Silver',      elo: 925,  preset: 'silver' },
+        { id: 'gold',        label: 'Gold',        elo: 1075, preset: 'gold' },
+        { id: 'diamond',     label: 'Diamond',     elo: 1650, preset: 'diamond' },
+        { id: 'grandmaster', label: 'Grandmaster', elo: 2000, preset: 'grandmaster' },
+        { id: 'challenger',  label: 'Challenger',  elo: 2600, preset: 'challenger' }
     ];
 
     const SUDOKU_DIFF_LEVELS = [
-        { id: 'easy', label: 'Leicht', emptyCount: 10 },
-        { id: 'medium', label: 'Mittel', emptyCount: 14 },
-        { id: 'hard', label: 'Schwer', emptyCount: 17 }
+        { id: 'iron',        label: 'Iron',        elo: 600,  emptyCount: 8 },
+        { id: 'silver',      label: 'Silver',      elo: 925,  emptyCount: 11 },
+        { id: 'gold',        label: 'Gold',        elo: 1075, emptyCount: 14 },
+        { id: 'diamond',     label: 'Diamond',     elo: 1650, emptyCount: 16 },
+        { id: 'grandmaster', label: 'Grandmaster', elo: 2000, emptyCount: 18 },
+        { id: 'challenger',  label: 'Challenger',  elo: 2600, emptyCount: 21 }
     ];
+
+    const DEDUCTION_DIFF_LEVELS = ELO_DIFF_TIERS.map(t => ({ id: t.id, label: t.label, elo: t.elo }));
 
     const hubState = {
         activeGame: 'arena',
@@ -121,25 +150,31 @@
             daily: 'solo',
             sudoku: 'solo',
             endgame: 'solo',
-            cascade: 'solo'
+            cascade: 'solo',
+            deduction: 'solo'
         },
         puzzleFocus: {
             daily: false,
             sudoku: false,
             endgame: false,
-            cascade: false
+            cascade: false,
+            deduction: false
         },
         puzzleCompletedView: {
             daily: false,
             sudoku: false,
             endgame: false,
-            cascade: false
+            cascade: false,
+            deduction: false
         },
         puzzleAutoExitTimers: {},
-        arenaDiff: 'medium',
+        arenaDiff: 'gold',
         arenaRule: 'normal',
         dailySoloVariant: 'today', // 'today' | 'practice'
-        sudokuDiff: 'easy',
+        sudokuDiff: 'iron',
+        endgameMode: 'normal',
+        endgameDiff: 'iron',
+        deductionDiff: 'iron',
         joinCodeDraft: '',
         restockAlert: false,
         lastArenaRunning: false,
@@ -182,12 +217,12 @@
 
     function resolveArenaBotValue(diffId) {
         const sel = document.getElementById('select-ai-difficulty');
-        const target = ARENA_DIFF_LEVELS.find(d => d.id === diffId) || ARENA_DIFF_LEVELS[1];
+        const target = ARENA_DIFF_LEVELS.find(d => d.id === diffId) || ARENA_DIFF_LEVELS[2];
         if (!sel || !sel.options.length) return target.preset;
         const vals = Array.from(sel.options).map(o => o.value);
         if (vals.includes(target.preset)) return target.preset;
-        if (diffId === 'easy') return vals[0];
-        if (diffId === 'hard') return vals[vals.length - 1];
+        if (diffId === 'iron') return vals[0];
+        if (diffId === 'challenger' || diffId === 'grandmaster') return vals[vals.length - 1];
         return vals[Math.floor(vals.length / 2)];
     }
 
@@ -1423,12 +1458,70 @@
         }
     }
 
+    function runDeductionDemo(stage, token) {
+        if (!stage) return;
+        const refs = [
+            { id: 'A', card: [2, 3, 0], clue: 'Gleiche Anzahl wie A' },
+            { id: 'B', card: [4, 1, 2], clue: 'Gleiche Farbe wie B' },
+            { id: 'C', card: [1, 4, 3], clue: 'Gleiches Symbol wie C' }
+        ];
+        const targetCard = [2, 1, 3];
+
+        stage.innerHTML = `
+            <div class="w-full h-full flex flex-col justify-between gap-2 px-3 py-2.5 text-left">
+                <div class="flex items-center justify-between text-[10px] mono">
+                    <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 font-bold">Wer bin ich? · 5×5×5</span>
+                    <span id="ded-demo-status" class="text-slate-300 font-semibold">Hinweise kombinieren…</span>
+                </div>
+                <div class="flex items-center justify-center gap-2.5 py-1">
+                    ${refs.map(r => `
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[9px] mono text-slate-400 font-bold">${r.id}</span>
+                            <div class="arena-demo-card w-11 h-15">${renderDemoCardHTML(r.card, true)}</div>
+                        </div>
+                    `).join('')}
+                    <span class="text-slate-500 font-bold text-sm">→</span>
+                    <div class="flex flex-col items-center gap-1">
+                        <span class="text-[9px] mono text-cyan-300 font-bold">Ziel</span>
+                        <div id="ded-demo-target" class="arena-demo-card w-12 h-16 flex items-center justify-center border-dashed border-cyan-400/60 bg-slate-900/70">
+                            <span class="text-lg font-extrabold text-cyan-300 mono">?</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="ded-demo-clue" class="text-center text-[10.5px] mono text-sky-300 font-bold min-h-[16px]">
+                    • ${refs[0].clue}
+                </div>
+            </div>
+        `;
+
+        const cycle = () => {
+            const clueEl = stage.querySelector('#ded-demo-clue');
+            const tgtEl = stage.querySelector('#ded-demo-target');
+            const stEl = stage.querySelector('#ded-demo-status');
+            if (!clueEl || !tgtEl) return;
+
+            tgtEl.innerHTML = `<span class="text-lg font-extrabold text-cyan-300 mono">?</span>`;
+            if (stEl) stEl.textContent = 'Hinweise kombinieren…';
+            clueEl.textContent = `• ${refs[0].clue}`;
+
+            scheduleDemo(() => { clueEl.textContent = `• ${refs[1].clue}`; }, 900, token);
+            scheduleDemo(() => { clueEl.textContent = `• ${refs[2].clue}`; }, 1800, token);
+            scheduleDemo(() => {
+                tgtEl.innerHTML = renderDemoCardHTML(targetCard, true);
+                if (stEl) stEl.textContent = '✓ Eindeutig gelöst!';
+                clueEl.textContent = '✓ 2× Rot Mond (2, 1, 3)';
+            }, 2700, token);
+            scheduleDemo(cycle, 4600, token);
+        };
+        cycle();
+    }
+
     function syncArenaLobbyDemo(forceRestart = false) {
         syncVerhoerLobbyLayout();
         if (!lobbyDemo.observersBound && typeof MutationObserver !== 'undefined') {
             lobbyDemo.observersBound = true;
             const obs = new MutationObserver(() => syncArenaLobbyDemo(false));
-            ['page-game', 'game-lobby-overlay', 'vh-lobby-overlay', 'g3-lobby-overlay-daily', 'g3-lobby-overlay-sudoku', 'g3-lobby-overlay-endgame', 'g3-lobby-overlay-cascade'].forEach(id => {
+            ['page-game', 'game-lobby-overlay', 'vh-lobby-overlay', 'g3-lobby-overlay-daily', 'g3-lobby-overlay-sudoku', 'g3-lobby-overlay-endgame', 'g3-lobby-overlay-cascade', 'g3-lobby-overlay-deduction'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] });
             });
@@ -1457,6 +1550,7 @@
         else if (target.mode === 'sudoku') runSudokuDemo(target.stage, token);
         else if (target.mode === 'endgame') runEndgameDemo(target.stage, token);
         else if (target.mode === 'cascade') runCascadeDemo(target.stage, token);
+        else if (target.mode === 'deduction') runDeductionDemo(target.stage, token);
     }
 
     // ------------------------------------------------------------------------
@@ -1708,6 +1802,7 @@
         if (modeId === 'sudoku') return typeof sudokuState !== 'undefined' && Boolean(sudokuState.solved);
         if (modeId === 'endgame') return typeof endgameState !== 'undefined' && Boolean(endgameState.solved);
         if (modeId === 'cascade') return typeof cascadeState !== 'undefined' && Boolean(cascadeState.gameOver);
+        if (modeId === 'deduction') return Boolean(window.BlinkDeduction && window.BlinkDeduction.isSolved());
         return false;
     }
 
@@ -1724,9 +1819,24 @@
             const d = SUDOKU_DIFF_LEVELS.find(x => x.id === hubState.sudokuDiff) || SUDOKU_DIFF_LEVELS[0];
             if (typeof startSudokuGame === 'function') startSudokuGame(d.emptyCount, d.label);
         } else if (id === 'endgame') {
-            if (typeof nextEndgamePuzzle === 'function') nextEndgamePuzzle();
+            if (typeof startEndgameByConfig === 'function') startEndgameByConfig(hubState.endgameMode, hubState.endgameDiff);
+            else if (typeof nextEndgamePuzzle === 'function') nextEndgamePuzzle();
         } else if (id === 'cascade') {
             if (typeof initCascadeGame === 'function') initCascadeGame();
+        } else if (id === 'endgame') {
+            blocks.push(renderSettingBlock('Regeln', renderSeg(
+                [{ id: 'normal', label: 'Standard (2)' }, { id: 'cluster', label: 'Cluster (3)' }],
+                hubState.endgameMode,
+                val => `window.BlinkGameHub.setEndgameMode('${val}')`
+            )));
+            blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
+                hubState.endgameDiff,
+                val => `window.BlinkGameHub.setEndgameDiff('${val}')`
+            )));
+        } else if (id === 'deduction') {
+            if (window.BlinkDeduction && typeof window.BlinkDeduction.startNewPuzzle === 'function') {
+                window.BlinkDeduction.startNewPuzzle(hubState.deductionDiff);
+            }
         }
         if (typeof playSound === 'function') playSound('play');
         if (typeof syncActiveGameModeMusic === 'function') syncActiveGameModeMusic();
@@ -1855,6 +1965,43 @@
             <div class="g3-setting-block">
                 <div class="g3-setting-label">${label}</div>
                 ${controlHtml}
+            </div>
+        `;
+    }
+
+    function renderEloDiffPicker(activeId, onClickFn) {
+        const activeIdx = Math.max(0, ELO_DIFF_TIERS.findIndex(t => t.id === activeId));
+        const activeTier = ELO_DIFF_TIERS[activeIdx] || ELO_DIFF_TIERS[0];
+        const pct = (activeIdx / (ELO_DIFF_TIERS.length - 1)) * 100;
+        const tierIdsJs = JSON.stringify(ELO_DIFF_TIERS.map(t => t.id)).replace(/"/g, "'");
+        return `
+            <div class="g3-elo-slider-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white">
+                        <span class="g3-elo-dot" style="background:${activeTier.dot};box-shadow:0 0 8px ${activeTier.dot}"></span>
+                        <span>${escHtml(activeTier.label)}</span>
+                    </span>
+                    <span class="text-[11px] font-bold mono" style="color:${activeTier.dot}">${activeTier.elo} Elo</span>
+                </div>
+                <div class="g3-elo-range-box">
+                    <div class="g3-elo-track" aria-hidden="true">
+                        <div class="g3-elo-track-fill" style="width:${pct}%;background:${activeTier.dot};box-shadow:0 0 10px ${activeTier.dot}66"></div>
+                    </div>
+                    <input type="range" min="0" max="${ELO_DIFF_TIERS.length - 1}" step="1" value="${activeIdx}"
+                        aria-label="Elo-Stufe wählen"
+                        style="--elo-col:${activeTier.dot};--range-fill:${pct}%"
+                        class="g3-elo-range"
+                        oninput="(function(i){var ids=${tierIdsJs};${onClickFn('__ID__').replace("'__ID__'", 'ids[i]')};})(parseInt(this.value,10))">
+                </div>
+                <div class="g3-elo-ticks mono">
+                    ${ELO_DIFF_TIERS.map((t, idx) => `
+                        <button type="button" onclick="${onClickFn(t.id)}"
+                            class="g3-elo-tick ${idx === activeIdx ? 'is-active' : ''}"
+                            title="${escHtml(t.label)} (${t.elo} Elo)">
+                            ${escHtml(t.short || t.label)}
+                        </button>
+                    `).join('')}
+                </div>
             </div>
         `;
     }
@@ -2068,8 +2215,7 @@
                 )));
             }
             if (choice === 'ai') {
-                blocks.push(renderSettingBlock('Schwierigkeit', renderSeg(
-                    ARENA_DIFF_LEVELS.map(d => ({ id: d.id, label: d.label })),
+                blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
                     hubState.arenaDiff,
                     val => `window.BlinkGameHub.setArenaDiff('${val}')`
                 )));
@@ -2118,8 +2264,7 @@
             }
         } else if (id === 'sudoku') {
             if (!isThisOnlineActive || session.isHost) {
-                blocks.push(renderSettingBlock('Schwierigkeit', renderSeg(
-                    SUDOKU_DIFF_LEVELS.map(d => ({ id: d.id, label: d.label })),
+                blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
                     hubState.sudokuDiff,
                     val => `window.BlinkGameHub.setSudokuDiff('${val}')`
                 )));
@@ -2131,6 +2276,21 @@
                     val => `window.BlinkGameHub.setOnlineTime(${val})`
                 )));
             }
+        } else if (id === 'endgame') {
+            blocks.push(renderSettingBlock('Regeln', renderSeg(
+                [{ id: 'normal', label: 'Standard (2)' }, { id: 'cluster', label: 'Cluster (3)' }],
+                hubState.endgameMode,
+                val => `window.BlinkGameHub.setEndgameMode('${val}')`
+            )));
+            blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
+                hubState.endgameDiff,
+                val => `window.BlinkGameHub.setEndgameDiff('${val}')`
+            )));
+        } else if (id === 'deduction') {
+            blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
+                hubState.deductionDiff,
+                val => `window.BlinkGameHub.setDeductionDiff('${val}')`
+            )));
         }
 
         // Einheitlicher Aktions-Button „▶ Jetzt spielen“ (oder Online-Steuerung)
@@ -2295,6 +2455,26 @@
         renderRightPanel();
     }
 
+    function setDeductionDiff(diffId) {
+        const d = DEDUCTION_DIFF_LEVELS.find(x => x.id === diffId) || DEDUCTION_DIFF_LEVELS[0];
+        hubState.deductionDiff = d.id;
+        if (typeof playSound === 'function') playSound('tick');
+        renderRightPanel();
+    }
+
+    function setEndgameMode(mode) {
+        hubState.endgameMode = mode === 'cluster' ? 'cluster' : 'normal';
+        if (typeof playSound === 'function') playSound('tick');
+        renderRightPanel();
+    }
+
+    function setEndgameDiff(diffId) {
+        const d = ELO_DIFF_TIERS.find(x => x.id === diffId) || ELO_DIFF_TIERS[0];
+        hubState.endgameDiff = d.id;
+        if (typeof playSound === 'function') playSound('tick');
+        renderRightPanel();
+    }
+
     function setOnlineTime(sec) {
         if (window.BlinkMultiplayer && typeof window.BlinkMultiplayer.crSetTime === 'function') {
             window.BlinkMultiplayer.crSetTime(sec);
@@ -2371,7 +2551,9 @@
             clearPuzzleAutoExit('endgame');
             hubState.puzzleCompletedView.endgame = false;
             hubState.puzzleFocus.endgame = true;
-            if (typeof endgameState !== 'undefined' && endgameState.solved && typeof nextEndgamePuzzle === 'function') {
+            if (typeof startEndgameByConfig === 'function') {
+                startEndgameByConfig(hubState.endgameMode, hubState.endgameDiff);
+            } else if (typeof endgameState !== 'undefined' && endgameState.solved && typeof nextEndgamePuzzle === 'function') {
                 nextEndgamePuzzle();
             }
             if (typeof playSound === 'function') playSound('play');
@@ -2384,6 +2566,18 @@
             hubState.puzzleCompletedView.cascade = false;
             hubState.puzzleFocus.cascade = true;
             if (typeof initCascadeGame === 'function') initCascadeGame();
+            if (typeof playSound === 'function') playSound('play');
+            if (typeof syncActiveGameModeMusic === 'function') syncActiveGameModeMusic();
+            renderWorkspaceSidebars();
+            return;
+        }
+        if (id === 'deduction') {
+            clearPuzzleAutoExit('deduction');
+            hubState.puzzleCompletedView.deduction = false;
+            hubState.puzzleFocus.deduction = true;
+            if (window.BlinkDeduction && typeof window.BlinkDeduction.startNewPuzzle === 'function') {
+                window.BlinkDeduction.startNewPuzzle(hubState.deductionDiff);
+            }
             if (typeof playSound === 'function') playSound('play');
             if (typeof syncActiveGameModeMusic === 'function') syncActiveGameModeMusic();
             renderWorkspaceSidebars();
@@ -2630,6 +2824,9 @@
         setArenaDiff,
         setDailySoloVar,
         setSudokuDiff,
+        setEndgameMode,
+        setEndgameDiff,
+        setDeductionDiff,
         setOnlineTime,
         setDailyOnlineVar,
         onTrainedAIChange,
@@ -2641,6 +2838,7 @@
         leaveInlineOnline,
         syncOnlineInline,
         handleOnlineDeepLink,
+        refreshSidebar: renderWorkspaceSidebars,
         isPuzzleActive: (id) => Boolean(isPuzzleInFocus(id)),
         isAnyModeInFocus: () => Boolean(isCurrentModeInFocus())
     };

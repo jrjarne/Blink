@@ -1286,13 +1286,14 @@
             else if (t === 'sudoku' && isPuzzleActive('sudoku') && !sudokuState.solved) startGameMusic('sudoku');
             else if (t === 'endgame' && isPuzzleActive('endgame') && endgameState.status === 'playing') startGameMusic('endgame');
             else if (t === 'cascade' && isPuzzleActive('cascade') && !cascadeState.gameOver) startGameMusic('cascade');
+            else if (t === 'deduction' && isPuzzleActive('deduction') && window.BlinkDeduction && !window.BlinkDeduction.isSolved()) startGameMusic('sudoku');
             else stopGameMusic();
         }
 
         function setGameSubTab(tabName) {
             if (labState.activeGameTab !== tabName) playSound('tick');
             labState.activeGameTab = tabName;
-            ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade'].forEach(t => {
+            ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'].forEach(t => {
                 const btn = document.getElementById(`game-tab-${t}`);
                 const view = document.getElementById(`game-view-${t}`);
                 if (btn) btn.className = `relative z-10 px-3.5 py-1 rounded-full text-xs transition-colors ${t === tabName ? 'pill-btn-active' : 'pill-btn-idle'}`;
@@ -1301,6 +1302,7 @@
             moveSlidingPill('game-mode-tabs', `game-tab-${tabName}`);
             if (typeof syncUrlHash === 'function') syncUrlHash();
             if (tabName === 'verhoer') renderVerhoerStandaloneUI();
+            if (tabName === 'deduction' && window.BlinkDeduction) window.BlinkDeduction.renderDeductionUI();
             syncActiveGameModeMusic();
             safeRenderMathJax();
         }
@@ -2284,19 +2286,7 @@
             // 7. Fortschritt & SKT-/Cluster-Buttons rechts
             const activeVhHand = vhState.playerHand.filter(Boolean);
             const pProg = getMaxClusterSubsetSize(activeVhHand, vhState.playerTrios);
-            const bProg = getMaxClusterSubsetSize(vhState.aiHand, vhState.aiTrios);
             const hasCluster = findValidCluster5FromPool(activeVhHand, vhState.playerTrios) !== null;
-
-            const pill = document.getElementById('vh-progress-pill');
-            const pLbl = document.getElementById('vh-bar-player-lbl');
-            const bLbl = document.getElementById('vh-bar-bot-lbl');
-            const pBar = document.getElementById('vh-bar-player');
-            const bBar = document.getElementById('vh-bar-bot');
-            if (pill) pill.textContent = `${pProg} / 5`;
-            if (pLbl) pLbl.textContent = `${pProg} / 5`;
-            if (bLbl) bLbl.textContent = `${bProg} / 5`;
-            if (pBar) pBar.style.width = `${Math.round((pProg / 5) * 100)}%`;
-            if (bBar) bBar.style.width = `${Math.round((bProg / 5) * 100)}%`;
 
             const btnClu = document.getElementById('vh-btn-cluster');
             const tagClu = document.getElementById('vh-btn-cluster-tag');
@@ -3764,39 +3754,56 @@ function selectSudokuCell(idx) {
             loadEndgamePuzzle(endgameState.currentPuzzle);
         }
 
-        function generateRandomEndgamePuzzle(mode) {
+        function generateRandomEndgamePuzzle(mode, handLen = 4, onlyUniquePath = false) {
             playSound('tick');
-            for (let attempt = 0; attempt < 5000; attempt++) {
+            const maxTries = onlyUniquePath ? 3200 : 5000;
+            for (let attempt = 0; attempt < maxTries; attempt++) {
                 let piles = [], hand = [];
                 if (mode === 'normal') {
                     const pool = shuffleArray(CARDS_125);
                     piles = pool.slice(0, 2);
-                    hand = pool.slice(2, 6);
+                    hand = pool.slice(2, 2 + handLen);
                 } else {
                     const pool = shuffleArray(CARDS_125);
                     piles = drawValidClusterTrioFromDeck(pool);
-                    hand = pool.slice(0, 4);
+                    hand = pool.slice(0, handLen);
                 }
                 const { wins, deads } = analyzeEndgameDFS(piles, hand, mode);
-                if (wins.length >= 1 && wins.length <= 2 && deads.length >= 3) {
+                const maxWins = onlyUniquePath ? 1 : 2;
+                const minDeads = onlyUniquePath ? 5 : 3;
+                if (wins.length >= 1 && wins.length <= maxWins && deads.length >= minDeads) {
                     const winFirst = new Set(wins.map(w => `${w[0].card.join(',')}-${w[0].pileIdx}`));
                     const trapFirst = deads.filter(d => d.length > 0 && !winFirst.has(`${d[0].card.join(',')}-${d[0].pileIdx}`));
                     if (trapFirst.length >= 2) {
                         const firstMove = wins[0][0];
                         loadEndgamePuzzle({
                             id: 'custom-' + Date.now(),
-                            title: `Zufalls-Endspiel · 4 Züge (${mode === 'cluster' ? 'Cluster' : 'Standard'})`,
+                            title: `${onlyUniquePath ? 'Challenger-Endspiel' : 'Zufalls-Endspiel'} · ${handLen} Züge (${mode === 'cluster' ? 'Cluster' : 'Standard'})`,
                             mode,
                             piles,
                             hand,
-                            hint: `Der entscheidende erste Zug ist (${firstMove.card.join(',')}) auf Stapel M${firstMove.pileIdx + 1}.`
+                            hint: `Der einzig mögliche erste Zug ist (${firstMove.card.join(',')}) auf Stapel M${firstMove.pileIdx + 1}.`
                         });
                         return;
                     }
                 }
             }
-            const fallback = ENDGAME_PUZZLES.find(p => p.mode === mode) || ENDGAME_PUZZLES[0];
+            const fallback = ENDGAME_PUZZLES.filter(p => p.mode === mode).slice(-1)[0] || ENDGAME_PUZZLES[0];
             loadEndgamePuzzle(fallback);
+        }
+
+        function startEndgameByConfig(mode = 'normal', diffId = 'iron') {
+            const safeMode = mode === 'cluster' ? 'cluster' : 'normal';
+            endgameState.activeMode = safeMode;
+            if (diffId === 'challenger') {
+                generateRandomEndgamePuzzle(safeMode, 7, true);
+                return;
+            }
+            const levelMap = { iron: 1, silver: 2, gold: 3, diamond: 4, grandmaster: 5 };
+            const targetLevel = levelMap[diffId] || 1;
+            const modePuzzles = ENDGAME_PUZZLES.filter(p => p.mode === safeMode);
+            const match = modePuzzles.find(p => p.level === targetLevel) || modePuzzles[0];
+            if (match) loadEndgamePuzzle(match);
         }
 
         function selectEndgameHandCard(idx) {
@@ -3957,42 +3964,10 @@ function selectSudokuCell(idx) {
                 }
             }
 
-            const swNorm = document.getElementById('eg-switch-normal');
-            const swClu = document.getElementById('eg-switch-cluster');
-            if (swNorm && swClu) {
-                const modeIsClu = endgameState.activeMode === 'cluster';
-                swNorm.className = !modeIsClu
-                    ? 'py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 transition'
-                    : 'py-1.5 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition';
-                swClu.className = modeIsClu
-                    ? 'py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 transition'
-                    : 'py-1.5 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition';
-            }
-
             const modePuzzles = ENDGAME_PUZZLES.filter(item => item.mode === endgameState.activeMode);
             const solvedInMode = modePuzzles.filter(item => endgameState.solvedIds.has(item.id)).length;
-            const listEl = document.getElementById('eg-puzzle-list');
             const solvedEl = document.getElementById('eg-solved-counter');
             if (solvedEl) solvedEl.textContent = `${solvedInMode} / ${modePuzzles.length} gelöst`;
-            if (listEl) {
-                listEl.innerHTML = modePuzzles.map(item => {
-                    const globalIdx = ENDGAME_PUZZLES.indexOf(item);
-                    const active = item.id === puz.id;
-                    const done = endgameState.solvedIds.has(item.id);
-                    const activeCls = endgameState.activeMode === 'cluster'
-                        ? 'border-purple-400/60 bg-purple-500/10 text-white'
-                        : 'border-cyan-400/60 bg-cyan-500/10 text-white';
-                    return `
-                        <button onclick="playSound('tick'); loadEndgamePuzzle(${globalIdx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${active ? activeCls : 'border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.06] text-slate-300'}">
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold truncate">${item.title}</div>
-                                <div class="text-[10px] mono text-slate-500">${item.diffLabel}</div>
-                            </div>
-                            <span class="w-2 h-2 rounded-full shrink-0 ${done ? 'bg-emerald-400' : (active ? (endgameState.activeMode === 'cluster' ? 'bg-purple-400' : 'bg-cyan-400') : 'bg-slate-700')}"></span>
-                        </button>
-                    `;
-                }).join('');
-            }
         }
 
        // --- D) MONTE-CARLO-SIMULATIONSLABOR (LIVE-KONVERGENZ & INTERAKTIVE PARAMETER) ---

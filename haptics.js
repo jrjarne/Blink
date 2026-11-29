@@ -1240,25 +1240,6 @@
         if (!modal || modal.dataset.insetUpgraded === '1') return;
         modal.dataset.insetUpgraded = '1';
 
-        // Block 0: Spielername als eigene Apple-Inset-Group (Profil-Zeile)
-        const nameInput = document.getElementById('settings-player-name-input');
-        if (nameInput && nameInput.parentElement && !nameInput.closest('.apple-inset-group')) {
-            const nameSection = nameInput.parentElement;
-            nameSection.classList.remove('pb-2', 'border-b', 'border-slate-800');
-            const group = document.createElement('div');
-            group.className = 'apple-inset-group';
-            const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-3';
-            const rowLbl = document.createElement('span');
-            rowLbl.className = 'text-xs text-slate-300 shrink-0';
-            rowLbl.textContent = 'Anzeigename';
-            nameInput.className = 'apple-inset-name-input flex-1 min-w-0 bg-transparent text-right text-xs font-bold text-white placeholder-slate-500 focus:outline-none';
-            row.appendChild(rowLbl);
-            row.appendChild(nameInput);
-            group.appendChild(row);
-            nameSection.appendChild(group);
-        }
-
         // Block 1: Design-Theme (vorhandenes 3er-Grid direkt als Gruppe stylen)
         const themeBtn = document.getElementById('theme-btn-onyx-oled');
         if (themeBtn && themeBtn.parentElement) {
@@ -1287,9 +1268,7 @@
     // ------------------------------------------------------------------------
     function upgradeSegmentedControlRails() {
         const anchorIds = [
-            'sdk-diff-10',
             'sdk-mode-card',
-            'eg-switch-normal',
             'mc-dist-any',
             'phase-met-prob',
             'brain-rule-normal',

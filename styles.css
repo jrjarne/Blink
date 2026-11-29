@@ -1467,26 +1467,6 @@ input[type="range"]::-moz-range-thumb {
   border-color: rgba(24, 24, 27, 0.10) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 26px -14px rgba(15, 23, 42, 0.10) !important;
 }
-.modal-pill-cta {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.26) 0%, rgba(34, 211, 238, 0.10) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.42);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px -8px rgba(34, 211, 238, 0.48);
-}
-.modal-pill-cta:hover {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.36) 0%, rgba(34, 211, 238, 0.16) 100%);
-  border-color: rgba(34, 211, 238, 0.60);
-}
-[data-theme="onyx-oled"] .modal-pill-cta {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 20px -8px rgba(0, 0, 0, 0.72);
-}
-[data-theme="onyx-oled"] .modal-pill-cta:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
-}
-[data-theme="academic-light"] .modal-pill-cta:hover { background: #111111; }
 [data-theme="academic-light"] .apple-inset-name-input { color: #111111 !important; }
 
 /* --- MOBILE & TABLET RESPONSIVE OPTIMIERUNG (SMARTPHONE-LAYOUT) --- */
@@ -2741,28 +2721,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #111111;
 }
 
-/* --- MULTIPLAYER 2.0 — QR-CODE · VERHÖR ONLINE · KURSRAUM & KAHOOT-PODIUM --- */
-.mp-live-pill-btn {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.18) 0%, rgba(34, 211, 238, 0.06) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.36);
-  color: #e0f2fe;
-}
-.mp-live-pill-btn:hover {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.28) 0%, rgba(34, 211, 238, 0.12) 100%);
-  border-color: rgba(34, 211, 238, 0.58);
-  color: #ffffff;
-}
-.mp-live-pill-btn.is-connected {
-  background: linear-gradient(180deg, rgba(52, 211, 153, 0.24) 0%, rgba(52, 211, 153, 0.09) 100%);
-  border-color: rgba(52, 211, 153, 0.55);
-  color: #d1fae5;
-}
-[data-theme="onyx-oled"] .mp-live-pill-btn {
-  background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.16); color: #ededed;
-}
-[data-theme="onyx-oled"] .mp-live-pill-btn:hover { background: rgba(255, 255, 255, 0.14); }
-[data-theme="academic-light"] .mp-live-pill-btn { box-shadow: 0 2px 8px -3px rgba(15, 23, 42, 0.12); }
-[data-theme="academic-light"] .mp-live-pill-btn:hover { border-color: #18181b; }
+/* --- MULTIPLAYER 2.0 — QR-CODE & KURSRAUM --- */
 .mp-qr-frame {
   padding: 8px;
   border-radius: 16px;
@@ -2798,68 +2757,6 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="academic-light"] .cr-live-bar {
   background: #ffffff; border-color: rgba(24, 24, 27, 0.14); box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.12);
 }
-.cr-player-tile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  animation: fadeUpIn 240ms var(--spring-balatro) forwards;
-}
-[data-theme="academic-light"] .cr-player-tile { background: #ffffff; border-color: rgba(24, 24, 27, 0.10); }
-.cr-podium-stage {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-  padding: 10px 4px 0;
-}
-.cr-podium-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-}
-.cr-podium-block {
-  width: 100%;
-  border-radius: 16px 16px 10px 10px;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  animation: fadeUpIn 420ms var(--spring-balatro) forwards;
-}
-.cr-podium-block.rank-1 {
-  min-height: 112px;
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(217, 119, 6, 0.12) 100%);
-  border-color: rgba(250, 204, 21, 0.55);
-}
-.cr-podium-block.rank-2 {
-  min-height: 88px;
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.22) 0%, rgba(148, 163, 184, 0.08) 100%);
-  border-color: rgba(226, 232, 240, 0.42);
-}
-.cr-podium-block.rank-3 {
-  min-height: 74px;
-  background: linear-gradient(180deg, rgba(251, 146, 60, 0.22) 0%, rgba(194, 65, 12, 0.09) 100%);
-  border-color: rgba(251, 146, 60, 0.45);
-}
-[data-theme="academic-light"] .cr-podium-block.rank-1 {
-  background: linear-gradient(180deg, #fef08a 0%, #fde68a 100%); border-color: #eab308;
-}
-[data-theme="academic-light"] .cr-podium-block.rank-2 {
-  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%); border-color: #94a3b8;
-}
-[data-theme="academic-light"] .cr-podium-block.rank-3 {
-  background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%); border-color: #f97316;
-}
 .cr-lb-row {
   display: flex;
   align-items: center;
@@ -2886,26 +2783,6 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   100% { opacity: 1; transform: scale(1); }
 }
 .cr-countdown-num { animation: crCountPop 420ms var(--spring-balatro) forwards; }
-#mp-qr-zoom-modal > div, #vh-online-modal > div, #cr-modal > div {
-  backdrop-filter: blur(32px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 34px 80px -20px rgba(0, 0, 0, 0.82) !important;
-}
-
-/* --- CLOUD-KONTO STATUS-PUNKT & PROFIL-TAB-SCHIENE --- */
-.cloud-status-dot {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: #64748b;
-  border: 2px solid #0b1120;
-  transition: background-color 200ms ease, box-shadow 200ms ease;
-}
-.cloud-status-dot.is-online { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
-[data-theme="academic-light"] .cloud-status-dot { border-color: #f2f3ef; }
 
 /* --- PARTIE-ANALYSE & ZUG-REPLAY SHEET (ALLE 3 THEMES) --- */
 #match-analysis-modal > div {
@@ -5103,55 +4980,14 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 .vh-cluster-cta-btn {
   height: 32px !important;
   padding: 0 14px !important;
-  border-radius: 9999px !important;
   font-size: 11.5px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
   letter-spacing: 0.02em !important;
   gap: 6px !important;
-  background: #22d3ee !important;
-  border: 1px solid rgba(255, 255, 255, 0.34) !important;
-  color: #041016 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -6px rgba(34, 211, 238, 0.58) !important;
-}
-.vh-cluster-cta-btn * { color: inherit !important; }
-.vh-cluster-cta-btn:not(:disabled):hover {
-  filter: brightness(1.07);
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 22px -6px rgba(34, 211, 238, 0.68) !important;
 }
 .vh-cluster-cta-btn.is-idle, .vh-cluster-cta-btn:disabled {
-  opacity: 0.42 !important; box-shadow: none !important; transform: none !important;
-}
-[data-theme="onyx-oled"] .vh-cluster-cta-btn {
-  background: #ededed !important;
-  border-color: #ffffff !important;
-  color: #0c0c0e !important;
-  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px -6px rgba(255, 255, 255, 0.28) !important;
-}
-[data-theme="academic-light"] .vh-cluster-cta-btn {
-  background: linear-gradient(135deg, #d79c3a 0%, #bf7828 100%) !important;
-  border-color: rgba(164, 102, 28, 0.38) !important;
-  color: #fffdf8 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 16px -6px rgba(191, 120, 40, 0.52) !important;
-}
-[data-theme="gargantua-interstellar"] .vh-cluster-cta-btn {
-  background: linear-gradient(135deg, #fcd34d 0%, #ea580c 100%) !important;
-  border-color: rgba(254, 243, 199, 0.42) !important;
-  color: #160b04 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 6px 18px -6px rgba(245, 158, 11, 0.55) !important;
-}
-[data-theme="arrakis-dune"] .vh-cluster-cta-btn {
-  background: #0284c7 !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
-  box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.48) !important;
-}
-[data-theme="kachow-cars"] .vh-cluster-cta-btn {
-  background: #e11d2e !important;
-  border-color: rgba(250, 204, 21, 0.60) !important;
-  color: #ffffff !important;
-  box-shadow: 0 6px 18px -6px rgba(225, 29, 46, 0.58) !important;
+  opacity: 0.42 !important;
 }
 
 /* --- 1. FIX: START-OVERLAY BÜNDIG OHNE ABGESCHNITTENE OBERKANTE --- */
@@ -8142,4 +7978,995 @@ body[data-page="ai"] {
   background: #e11d48;
   border-color: #e11d48;
   color: #ffffff;
+}
+
+/* ========================================================================== */
+/* SPIELMODUS 7: VERDECKTE DEDUKTION (6-THEME-KOMPATIBEL)                     */
+/* ========================================================================== */
+.ded-stage {
+  background: rgba(2, 6, 23, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+@keyframes dedRevealFlip {
+  0%   { transform: rotateY(90deg) scale(0.92); }
+  100% { transform: rotateY(0deg) scale(1); }
+}
+.ded-clue-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ded-clue-icon {
+  width: 16px;
+  text-align: center;
+  font-weight: 800;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+.ded-clue-pill.is-ok {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+.ded-clue-pill.is-ok .ded-clue-icon { color: #34d399; }
+.ded-clue-pill.is-bad {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(251, 113, 133, 0.55);
+  color: #fecdd3;
+}
+.ded-clue-pill.is-bad .ded-clue-icon { color: #fb7185; }
+.ded-clue-body {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.4;
+}
+.ded-math-pill {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #bae6fd;
+}
+.ded-math-pill sub {
+  font-size: 0.72em;
+  line-height: 0;
+  margin-left: 1px;
+}
+.ded-clue-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+[data-theme="academic-light"] .ded-math-pill,
+[data-theme="arrakis-dune"] .ded-math-pill {
+  background: rgba(37, 99, 235, 0.10);
+  border-color: rgba(37, 99, 235, 0.30);
+  color: #1d4ed8;
+}
+
+.ded-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ded-pick-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-active);
+  background: var(--surface-active);
+}
+.ded-pick-btn.is-sel {
+  background: var(--surface-active) !important;
+  border-color: var(--border-active) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+.ded-pick-btn.is-elim {
+  opacity: 0.32;
+  text-decoration: line-through;
+  background: transparent;
+  border-style: dashed;
+}
+.ded-shake {
+  animation: dedShakeAnim 0.28s ease;
+}
+@keyframes dedShakeAnim {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Light-Theme Overrides (Academic Light & Arrakis Dune) */
+[data-theme="academic-light"] .ded-stage,
+[data-theme="arrakis-dune"] .ded-stage,
+[data-theme="academic-light"] .ded-picker-well,
+[data-theme="arrakis-dune"] .ded-picker-well {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: var(--border-subtle);
+}
+[data-theme="academic-light"] .ded-target-card.is-hidden-card,
+[data-theme="arrakis-dune"] .ded-target-card.is-hidden-card {
+  background: rgba(15, 23, 42, 0.04);
+}
+[data-theme="academic-light"] .ded-clue-pill,
+[data-theme="arrakis-dune"] .ded-clue-pill,
+[data-theme="academic-light"] .ded-pick-btn,
+[data-theme="arrakis-dune"] .ded-pick-btn {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--border-subtle);
+}
+[data-theme="academic-light"] .ded-pick-btn.is-sel,
+[data-theme="arrakis-dune"] .ded-pick-btn.is-sel {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+[data-theme="academic-light"] .ded-clue-pill.is-bad,
+[data-theme="arrakis-dune"] .ded-clue-pill.is-bad {
+  color: #be123c;
+}
+
+/* 5-Stufen-Elo-Slider (alle Modi mit Schwierigkeitsgrad) */
+.g3-elo-slider-wrap {
+  padding: 9px 11px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.g3-elo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.g3-elo-range-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: calc(83.333333% + 16px);
+  margin: 0 auto;
+  height: 20px;
+}
+.g3-elo-track {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+.g3-elo-track-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.16s ease, background-color 0.16s ease;
+}
+[data-theme] input[type="range"].g3-elo-range,
+input[type="range"].g3-elo-range {
+  position: relative;
+  z-index: 2;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none;
+  cursor: pointer;
+}
+[data-theme] input[type="range"].g3-elo-range::-webkit-slider-runnable-track,
+input[type="range"].g3-elo-range::-webkit-slider-runnable-track {
+  height: 16px !important;
+  background: transparent !important;
+  border: none !important;
+}
+[data-theme] input[type="range"].g3-elo-range::-moz-range-track,
+input[type="range"].g3-elo-range::-moz-range-track {
+  height: 16px !important;
+  background: transparent !important;
+  border: none !important;
+}
+[data-theme] input[type="range"].g3-elo-range::-webkit-slider-thumb,
+input[type="range"].g3-elo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px !important;
+  height: 16px !important;
+  margin-top: 0 !important;
+  border-radius: 999px;
+  background: #ffffff !important;
+  border: 2.5px solid var(--elo-col, #38bdf8) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+[data-theme] input[type="range"].g3-elo-range:hover::-webkit-slider-thumb,
+input[type="range"].g3-elo-range:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+[data-theme] input[type="range"].g3-elo-range::-moz-range-thumb,
+input[type="range"].g3-elo-range::-moz-range-thumb {
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 999px;
+  background: #ffffff !important;
+  border: 2.5px solid var(--elo-col, #38bdf8) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+  cursor: pointer;
+}
+.g3-elo-ticks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+
+/* Blink-Arena Lobby: Obere Gegner-Leiste & untere Spieler-Leiste vor Spielstart ausblenden */
+#game-view-arena .lg\:col-span-8:has(#game-lobby-overlay:not(.hidden)) > div:first-child,
+#game-view-arena .lg\:col-span-8:has(#game-lobby-overlay:not(.hidden)) > div:last-child {
+  display: none !important;
+}
+.g3-elo-tick {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0.65;
+  cursor: pointer;
+  text-align: center;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+.g3-elo-tick:hover {
+  opacity: 1;
+  color: var(--text-primary);
+}
+.g3-elo-tick.is-active {
+  opacity: 1;
+  color: var(--text-primary);
+  font-weight: 800;
+}
+[data-theme="academic-light"] .g3-elo-slider-wrap,
+[data-theme="arrakis-dune"] .g3-elo-slider-wrap {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: var(--border-subtle);
+}
+[data-theme="academic-light"] .g3-elo-track,
+[data-theme="arrakis-dune"] .g3-elo-track {
+  background: rgba(15, 23, 42, 0.14);
+}
+[data-theme="academic-light"] .g3-elo-slider-wrap .text-white,
+[data-theme="arrakis-dune"] .g3-elo-slider-wrap .text-white {
+  color: var(--text-primary) !important;
+}
+
+/* Ästhetisches Upgrade: Deduktion Spotlight, farbige A-D Chips & Orb-Farben */
+.ded-stage-glow {
+  position: absolute;
+  top: -30px;
+  left: 18%;
+  width: 280px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.14) 0%, transparent 72%);
+  filter: blur(28px);
+}
+.ded-elo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--text-primary);
+}
+.ded-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ded-ref-A { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.48); color: #7dd3fc; }
+.ded-ref-B { background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.48); color: #fde68a; }
+.ded-ref-C { background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.48); color: #d8b4fe; }
+.ded-ref-D { background: rgba(52, 211, 153, 0.18); border: 1px solid rgba(52, 211, 153, 0.48); color: #6ee7b7; }
+.ded-ref-E { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(251, 113, 133, 0.48); color: #fda4af; }
+[data-theme="academic-light"] .ded-ref-A, [data-theme="arrakis-dune"] .ded-ref-A { color: #0369a1; }
+[data-theme="academic-light"] .ded-ref-B, [data-theme="arrakis-dune"] .ded-ref-B { color: #b45309; }
+[data-theme="academic-light"] .ded-ref-C, [data-theme="arrakis-dune"] .ded-ref-C { color: #7e22ce; }
+[data-theme="academic-light"] .ded-ref-D, [data-theme="arrakis-dune"] .ded-ref-D { color: #047857; }
+[data-theme="academic-light"] .ded-ref-E, [data-theme="arrakis-dune"] .ded-ref-E { color: #be123c; }
+.ded-ref-wrap {
+  transition: transform 0.18s ease;
+}
+.ded-ref-wrap:hover {
+  transform: translateY(-2px);
+}
+.ded-color-orb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Großzügige Referenzkarten links + Sudoku-Stil Live-Vorschau im rechten Dock */
+.ded-ref-card-lg {
+  width: 98px;
+  height: 136px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.30);
+}
+@media (max-width: 640px) {
+  .ded-ref-card-lg { width: 76px; height: 106px; padding: 4px; }
+}
+.ded-clue-pill-lg {
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.ded-dock-preview {
+  width: 72px;
+  height: 100px;
+  border-radius: 11px;
+  padding: 5px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.ded-dock-preview.is-hidden-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px dashed rgba(56, 189, 248, 0.45);
+}
+.ded-dock-preview.is-draft {
+  background: #ffffff;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  box-shadow: 0 8px 18px rgba(56, 189, 248, 0.20);
+}
+.ded-dock-preview.is-solved {
+  background: #ffffff;
+  border: 2px solid #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22), 0 10px 22px rgba(0, 0, 0, 0.32);
+  animation: dedRevealFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme="academic-light"] .ded-dock-preview.is-hidden-card,
+[data-theme="arrakis-dune"] .ded-dock-preview.is-hidden-card {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+/* Ergänzungen für .ws-seg-rail & .ded-pick-btn (Theme-Abstimmung) */
+.ws-seg-rail,
+div:has(> #sdk-mode-card) {
+  background: var(--surface-inset) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 9999px !important;
+  padding: 3px !important;
+  box-shadow: none !important;
+}
+[id^="sdk-mode-"],
+[id^="mc-dist-"],
+[id^="phase-met-"],
+[id^="brain-rule-"],
+.ws-seg-rail > button,
+.apple-cam-rail > button {
+  border-radius: 9999px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+[id^="sdk-mode-"]:hover,
+[id^="mc-dist-"]:hover,
+[id^="phase-met-"]:hover,
+[id^="brain-rule-"]:hover,
+.ws-seg-rail > button:hover,
+.apple-cam-rail > button:hover {
+  color: var(--text-primary) !important;
+}
+.ws-seg-rail > button.bg-white,
+.ws-seg-rail > button.is-active {
+  background: var(--surface-active) !important;
+  border-color: var(--border-active) !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+[data-theme="academic-light"] .ws-seg-rail,
+[data-theme="academic-light"] div:has(> #sdk-mode-card),
+[data-theme="arrakis-dune"] .ws-seg-rail,
+[data-theme="arrakis-dune"] div:has(> #sdk-mode-card) {
+  background: rgba(44, 30, 56, 0.06) !important;
+  border-color: var(--border-subtle) !important;
+}
+[data-theme="academic-light"] .ws-seg-rail > button.bg-white,
+[data-theme="academic-light"] .ws-seg-rail > button.is-active,
+[data-theme="academic-light"] .ded-pick-btn.is-sel,
+[data-theme="arrakis-dune"] .ws-seg-rail > button.bg-white,
+[data-theme="arrakis-dune"] .ws-seg-rail > button.is-active,
+[data-theme="arrakis-dune"] .ded-pick-btn.is-sel {
+  background: #ffffff !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 2px 8px -3px rgba(44, 30, 56, 0.14) !important;
+}
+[data-theme="gargantua-interstellar"] .ws-seg-rail > button.bg-white,
+[data-theme="gargantua-interstellar"] .ws-seg-rail > button.is-active,
+[data-theme="gargantua-interstellar"] .ded-pick-btn.is-sel {
+  background: rgba(245, 158, 11, 0.24) !important;
+  border-color: rgba(251, 191, 36, 0.52) !important;
+  color: #fffbeb !important;
+}
+[data-theme="kachow-cars"] .ws-seg-rail > button.bg-white,
+[data-theme="kachow-cars"] .ws-seg-rail > button.is-active,
+[data-theme="kachow-cars"] .ded-pick-btn.is-sel {
+  background: #e11d2e !important;
+  border-color: rgba(250, 204, 21, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* Spielregeln-Modal: Split-Sidebar im Modus-Rail-Stil + konstante Höhe */
+.ginfo-shell {
+  padding: 0 !important;
+}
+.ginfo-nav .g3-mode-btn {
+  padding: 7px 10px;
+}
+@media (max-width: 767px) {
+  .ginfo-sidebar {
+    max-height: 220px;
+  }
+  .ginfo-nav {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .ginfo-nav .g3-rail-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ginfo-nav .g3-rail-heading {
+    display: none;
+  }
+  .ginfo-nav .g3-mode-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+/* ========================================================================== */
+/* SUPER-CLEANER, EINHEITLICHER BUTTON- & SWITCH-STIL (REFERENZ: .g3-abort-btn)*/
+/* Flach, minimalistisch, 1px Border, kein Farbverlauf, kein Glossy-Shadow    */
+/* ========================================================================== */
+
+/* 1. Primäre & Akzent-Buttons (z.B. „Fertig“, „Jetzt spielen“, „Cluster rufen“, CTAs) */
+.modal-pill-cta,
+.vh-cluster-cta-btn,
+.mp-live-pill-btn,
+button.bg-cyan-400,
+button.bg-cyan-500,
+button.bg-amber-400,
+button.bg-amber-500,
+button.bg-purple-500,
+button#btn-main-start-game,
+button#vh-btn-start,
+button#ded-check-btn {
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: rgba(34, 211, 238, 0.16) !important;
+  border: 1px solid rgba(34, 211, 238, 0.44) !important;
+  color: #cffafe !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease !important;
+}
+.modal-pill-cta *,
+.vh-cluster-cta-btn *,
+.mp-live-pill-btn *,
+button.bg-cyan-400 *,
+button.bg-cyan-500 *,
+button.bg-amber-400 *,
+button.bg-amber-500 *,
+button.bg-purple-500 *,
+button#btn-main-start-game *,
+button#vh-btn-start *,
+button#ded-check-btn * {
+  color: inherit !important;
+}
+.modal-pill-cta:not(:disabled):hover,
+.vh-cluster-cta-btn:not(:disabled):hover,
+.mp-live-pill-btn:not(:disabled):hover,
+button.bg-cyan-400:not(:disabled):hover,
+button.bg-cyan-500:not(:disabled):hover,
+button.bg-amber-400:not(:disabled):hover,
+button.bg-amber-500:not(:disabled):hover,
+button.bg-purple-500:not(:disabled):hover,
+button#btn-main-start-game:not(:disabled):hover,
+button#vh-btn-start:not(:disabled):hover,
+button#ded-check-btn:not(:disabled):hover {
+  background-image: none !important;
+  background: rgba(34, 211, 238, 0.26) !important;
+  border-color: rgba(34, 211, 238, 0.68) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Emerald / Erfolg-Buttons (z.B. Verbundene Live-Pille, grüne Aktionen) */
+button.bg-emerald-400,
+button.bg-emerald-500,
+.mp-live-pill-btn.is-connected {
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.44) !important;
+  color: #d1fae5 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+button.bg-emerald-400 *,
+button.bg-emerald-500 *,
+.mp-live-pill-btn.is-connected * {
+  color: inherit !important;
+}
+button.bg-emerald-400:not(:disabled):hover,
+button.bg-emerald-500:not(:disabled):hover,
+.mp-live-pill-btn.is-connected:not(:disabled):hover {
+  background-image: none !important;
+  background: rgba(16, 185, 129, 0.26) !important;
+  border-color: rgba(52, 211, 153, 0.68) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* 2. Neutrale / Sekundäre Action-Buttons */
+.g3-action-btn,
+.apple-set-test-btn,
+.game-rules-pill-btn,
+.apple-hud-toggle-btn,
+.apple-replay-btn,
+.apple-fullspace-btn,
+.home-bento-cta,
+button#btn-stocken,
+button#btn-close-creator {
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+.g3-action-btn:not(:disabled):hover,
+.apple-set-test-btn:not(:disabled):hover,
+.game-rules-pill-btn:not(:disabled):hover,
+.apple-hud-toggle-btn:not(:disabled):hover,
+.apple-replay-btn:not(:disabled):hover,
+.apple-fullspace-btn:not(:disabled):hover,
+.group:hover .home-bento-cta,
+button#btn-stocken:not(:disabled):hover,
+button#btn-close-creator:not(:disabled):hover {
+  background-image: none !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.g3-action-btn.is-deadlock {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  color: #fde68a !important;
+}
+.g3-action-btn.is-deadlock:not(:disabled):hover {
+  background: rgba(245, 158, 11, 0.26) !important;
+  border-color: rgba(251, 191, 36, 0.70) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Danger / Abbruch-Buttons (identisch zu .g3-abort-btn) */
+.g3-abort-btn,
+.blink-confirm-danger-btn,
+button#btn-abort-game,
+button#vh-btn-abort {
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: rgba(244, 63, 94, 0.12) !important;
+  border: 1px solid rgba(244, 63, 94, 0.38) !important;
+  color: #fda4af !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+.g3-abort-btn:not(:disabled):hover,
+.blink-confirm-danger-btn:not(:disabled):hover,
+button#btn-abort-game:not(:disabled):hover,
+button#vh-btn-abort:not(:disabled):hover {
+  background-image: none !important;
+  background: rgba(244, 63, 94, 0.22) !important;
+  border-color: rgba(244, 63, 94, 0.62) !important;
+  color: #ffe4e6 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* 4. Theme-Anpassungen (alle 6 Themes, komplett flach & ohne Farbverlauf) */
+[data-theme="onyx-oled"] .modal-pill-cta,
+[data-theme="onyx-oled"] .vh-cluster-cta-btn,
+[data-theme="onyx-oled"] .mp-live-pill-btn,
+[data-theme="onyx-oled"] button.bg-cyan-400,
+[data-theme="onyx-oled"] button.bg-cyan-500,
+[data-theme="onyx-oled"] button.bg-amber-400,
+[data-theme="onyx-oled"] button.bg-amber-500,
+[data-theme="onyx-oled"] button.bg-purple-500,
+[data-theme="onyx-oled"] button#btn-main-start-game,
+[data-theme="onyx-oled"] button#vh-btn-start,
+[data-theme="onyx-oled"] button#ded-check-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
+  color: #ffffff !important;
+}
+[data-theme="onyx-oled"] .modal-pill-cta:not(:disabled):hover,
+[data-theme="onyx-oled"] .vh-cluster-cta-btn:not(:disabled):hover,
+[data-theme="onyx-oled"] .mp-live-pill-btn:not(:disabled):hover,
+[data-theme="onyx-oled"] button.bg-cyan-400:not(:disabled):hover,
+[data-theme="onyx-oled"] button.bg-cyan-500:not(:disabled):hover,
+[data-theme="onyx-oled"] button.bg-amber-400:not(:disabled):hover,
+[data-theme="onyx-oled"] button.bg-amber-500:not(:disabled):hover,
+[data-theme="onyx-oled"] button.bg-purple-500:not(:disabled):hover,
+[data-theme="onyx-oled"] button#btn-main-start-game:not(:disabled):hover,
+[data-theme="onyx-oled"] button#vh-btn-start:not(:disabled):hover,
+[data-theme="onyx-oled"] button#ded-check-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.52) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="academic-light"] .modal-pill-cta,
+[data-theme="academic-light"] .vh-cluster-cta-btn,
+[data-theme="academic-light"] .mp-live-pill-btn,
+[data-theme="academic-light"] button.bg-cyan-400,
+[data-theme="academic-light"] button.bg-cyan-500,
+[data-theme="academic-light"] button.bg-amber-400,
+[data-theme="academic-light"] button.bg-amber-500,
+[data-theme="academic-light"] button.bg-purple-500,
+[data-theme="academic-light"] button#btn-main-start-game,
+[data-theme="academic-light"] button#vh-btn-start,
+[data-theme="academic-light"] button#ded-check-btn {
+  background: rgba(191, 120, 40, 0.12) !important;
+  border-color: rgba(191, 120, 40, 0.38) !important;
+  color: #7c4a12 !important;
+}
+[data-theme="academic-light"] .modal-pill-cta:not(:disabled):hover,
+[data-theme="academic-light"] .vh-cluster-cta-btn:not(:disabled):hover,
+[data-theme="academic-light"] .mp-live-pill-btn:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-cyan-400:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-cyan-500:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-amber-400:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-amber-500:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-purple-500:not(:disabled):hover,
+[data-theme="academic-light"] button#btn-main-start-game:not(:disabled):hover,
+[data-theme="academic-light"] button#vh-btn-start:not(:disabled):hover,
+[data-theme="academic-light"] button#ded-check-btn:not(:disabled):hover {
+  background: rgba(191, 120, 40, 0.22) !important;
+  border-color: rgba(191, 120, 40, 0.58) !important;
+  color: #5c350a !important;
+}
+[data-theme="academic-light"] button.bg-emerald-400,
+[data-theme="academic-light"] button.bg-emerald-500,
+[data-theme="academic-light"] .mp-live-pill-btn.is-connected {
+  background: rgba(42, 133, 91, 0.12) !important;
+  border-color: rgba(42, 133, 91, 0.38) !important;
+  color: #166534 !important;
+}
+[data-theme="academic-light"] button.bg-emerald-400:not(:disabled):hover,
+[data-theme="academic-light"] button.bg-emerald-500:not(:disabled):hover,
+[data-theme="academic-light"] .mp-live-pill-btn.is-connected:not(:disabled):hover {
+  background: rgba(42, 133, 91, 0.22) !important;
+  border-color: rgba(42, 133, 91, 0.58) !important;
+  color: #14532d !important;
+}
+
+[data-theme="gargantua-interstellar"] .modal-pill-cta,
+[data-theme="gargantua-interstellar"] .vh-cluster-cta-btn,
+[data-theme="gargantua-interstellar"] .mp-live-pill-btn,
+[data-theme="gargantua-interstellar"] button.bg-cyan-400,
+[data-theme="gargantua-interstellar"] button.bg-cyan-500,
+[data-theme="gargantua-interstellar"] button.bg-amber-400,
+[data-theme="gargantua-interstellar"] button.bg-amber-500,
+[data-theme="gargantua-interstellar"] button.bg-purple-500,
+[data-theme="gargantua-interstellar"] button#btn-main-start-game,
+[data-theme="gargantua-interstellar"] button#vh-btn-start,
+[data-theme="gargantua-interstellar"] button#ded-check-btn {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.46) !important;
+  color: #fef3c7 !important;
+}
+[data-theme="gargantua-interstellar"] .modal-pill-cta:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] .vh-cluster-cta-btn:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] .mp-live-pill-btn:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button.bg-cyan-400:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button.bg-cyan-500:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button.bg-amber-400:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button.bg-amber-500:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button.bg-purple-500:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button#btn-main-start-game:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button#vh-btn-start:not(:disabled):hover,
+[data-theme="gargantua-interstellar"] button#ded-check-btn:not(:disabled):hover {
+  background: rgba(251, 191, 36, 0.26) !important;
+  border-color: rgba(251, 191, 36, 0.68) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="arrakis-dune"] .modal-pill-cta,
+[data-theme="arrakis-dune"] .vh-cluster-cta-btn,
+[data-theme="arrakis-dune"] .mp-live-pill-btn,
+[data-theme="arrakis-dune"] button.bg-cyan-400,
+[data-theme="arrakis-dune"] button.bg-cyan-500,
+[data-theme="arrakis-dune"] button.bg-amber-400,
+[data-theme="arrakis-dune"] button.bg-amber-500,
+[data-theme="arrakis-dune"] button.bg-purple-500,
+[data-theme="arrakis-dune"] button#btn-main-start-game,
+[data-theme="arrakis-dune"] button#vh-btn-start,
+[data-theme="arrakis-dune"] button#ded-check-btn {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border-color: rgba(2, 132, 199, 0.38) !important;
+  color: #0369a1 !important;
+}
+[data-theme="arrakis-dune"] .modal-pill-cta:not(:disabled):hover,
+[data-theme="arrakis-dune"] .vh-cluster-cta-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .mp-live-pill-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] button.bg-cyan-400:not(:disabled):hover,
+[data-theme="arrakis-dune"] button.bg-cyan-500:not(:disabled):hover,
+[data-theme="arrakis-dune"] button.bg-amber-400:not(:disabled):hover,
+[data-theme="arrakis-dune"] button.bg-amber-500:not(:disabled):hover,
+[data-theme="arrakis-dune"] button.bg-purple-500:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#btn-main-start-game:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#vh-btn-start:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#ded-check-btn:not(:disabled):hover {
+  background: rgba(2, 132, 199, 0.22) !important;
+  border-color: rgba(2, 132, 199, 0.58) !important;
+  color: #0c4a6e !important;
+}
+
+[data-theme="kachow-cars"] .modal-pill-cta,
+[data-theme="kachow-cars"] .vh-cluster-cta-btn,
+[data-theme="kachow-cars"] .mp-live-pill-btn,
+[data-theme="kachow-cars"] button.bg-cyan-400,
+[data-theme="kachow-cars"] button.bg-cyan-500,
+[data-theme="kachow-cars"] button.bg-amber-400,
+[data-theme="kachow-cars"] button.bg-amber-500,
+[data-theme="kachow-cars"] button.bg-purple-500,
+[data-theme="kachow-cars"] button#btn-main-start-game,
+[data-theme="kachow-cars"] button#vh-btn-start,
+[data-theme="kachow-cars"] button#ded-check-btn {
+  background: rgba(225, 29, 46, 0.18) !important;
+  border-color: rgba(225, 29, 46, 0.48) !important;
+  color: #ffe4e6 !important;
+}
+[data-theme="kachow-cars"] .modal-pill-cta:not(:disabled):hover,
+[data-theme="kachow-cars"] .vh-cluster-cta-btn:not(:disabled):hover,
+[data-theme="kachow-cars"] .mp-live-pill-btn:not(:disabled):hover,
+[data-theme="kachow-cars"] button.bg-cyan-400:not(:disabled):hover,
+[data-theme="kachow-cars"] button.bg-cyan-500:not(:disabled):hover,
+[data-theme="kachow-cars"] button.bg-amber-400:not(:disabled):hover,
+[data-theme="kachow-cars"] button.bg-amber-500:not(:disabled):hover,
+[data-theme="kachow-cars"] button.bg-purple-500:not(:disabled):hover,
+[data-theme="kachow-cars"] button#btn-main-start-game:not(:disabled):hover,
+[data-theme="kachow-cars"] button#vh-btn-start:not(:disabled):hover,
+[data-theme="kachow-cars"] button#ded-check-btn:not(:disabled):hover {
+  background: rgba(225, 29, 46, 0.28) !important;
+  border-color: rgba(250, 204, 21, 0.62) !important;
+  color: #ffffff !important;
+}
+
+/* Neutrale & Danger Buttons in hellen Themes */
+[data-theme="academic-light"] .g3-action-btn,
+[data-theme="academic-light"] .apple-set-test-btn,
+[data-theme="academic-light"] .game-rules-pill-btn,
+[data-theme="academic-light"] .apple-hud-toggle-btn,
+[data-theme="academic-light"] .apple-replay-btn,
+[data-theme="academic-light"] .apple-fullspace-btn,
+[data-theme="academic-light"] .home-bento-cta,
+[data-theme="academic-light"] button#btn-stocken,
+[data-theme="academic-light"] button#btn-close-creator,
+[data-theme="arrakis-dune"] .g3-action-btn,
+[data-theme="arrakis-dune"] .apple-set-test-btn,
+[data-theme="arrakis-dune"] .game-rules-pill-btn,
+[data-theme="arrakis-dune"] .apple-hud-toggle-btn,
+[data-theme="arrakis-dune"] .apple-replay-btn,
+[data-theme="arrakis-dune"] .apple-fullspace-btn,
+[data-theme="arrakis-dune"] .home-bento-cta,
+[data-theme="arrakis-dune"] button#btn-stocken,
+[data-theme="arrakis-dune"] button#btn-close-creator {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: var(--text-primary) !important;
+}
+[data-theme="academic-light"] .g3-action-btn:not(:disabled):hover,
+[data-theme="academic-light"] .apple-set-test-btn:not(:disabled):hover,
+[data-theme="academic-light"] .game-rules-pill-btn:not(:disabled):hover,
+[data-theme="academic-light"] .apple-hud-toggle-btn:not(:disabled):hover,
+[data-theme="academic-light"] .apple-replay-btn:not(:disabled):hover,
+[data-theme="academic-light"] .apple-fullspace-btn:not(:disabled):hover,
+[data-theme="academic-light"] .group:hover .home-bento-cta,
+[data-theme="academic-light"] button#btn-stocken:not(:disabled):hover,
+[data-theme="academic-light"] button#btn-close-creator:not(:disabled):hover,
+[data-theme="arrakis-dune"] .g3-action-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .apple-set-test-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .game-rules-pill-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .apple-hud-toggle-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .apple-replay-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .apple-fullspace-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .group:hover .home-bento-cta,
+[data-theme="arrakis-dune"] button#btn-stocken:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#btn-close-creator:not(:disabled):hover {
+  background: rgba(15, 23, 42, 0.10) !important;
+  border-color: rgba(15, 23, 42, 0.28) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="academic-light"] .g3-abort-btn,
+[data-theme="academic-light"] .blink-confirm-danger-btn,
+[data-theme="academic-light"] button#btn-abort-game,
+[data-theme="academic-light"] button#vh-btn-abort,
+[data-theme="arrakis-dune"] .g3-abort-btn,
+[data-theme="arrakis-dune"] .blink-confirm-danger-btn,
+[data-theme="arrakis-dune"] button#btn-abort-game,
+[data-theme="arrakis-dune"] button#vh-btn-abort {
+  background: rgba(225, 29, 72, 0.10) !important;
+  border-color: rgba(225, 29, 72, 0.34) !important;
+  color: #be123c !important;
+}
+[data-theme="academic-light"] .g3-abort-btn:not(:disabled):hover,
+[data-theme="academic-light"] .blink-confirm-danger-btn:not(:disabled):hover,
+[data-theme="academic-light"] button#btn-abort-game:not(:disabled):hover,
+[data-theme="academic-light"] button#vh-btn-abort:not(:disabled):hover,
+[data-theme="arrakis-dune"] .g3-abort-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] .blink-confirm-danger-btn:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#btn-abort-game:not(:disabled):hover,
+[data-theme="arrakis-dune"] button#vh-btn-abort:not(:disabled):hover {
+  background: rgba(225, 29, 72, 0.18) !important;
+  border-color: rgba(225, 29, 72, 0.55) !important;
+  color: #9f1239 !important;
+}
+
+/* 5. Toggle-Switches (input[type="checkbox"]) & Slider-Knöpfe: flach & minimalistisch */
+input[type="checkbox"] {
+  background-image: none !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+input[type="checkbox"]::after {
+  background-image: none !important;
+  background: rgba(226, 232, 240, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
+}
+input[type="checkbox"]:checked {
+  background-image: none !important;
+  background: rgba(34, 211, 238, 0.22) !important;
+  border-color: rgba(34, 211, 238, 0.54) !important;
+  box-shadow: none !important;
+}
+input[type="checkbox"]:checked::after {
+  background-image: none !important;
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+}
+[data-theme="onyx-oled"] input[type="checkbox"]:checked {
+  background: rgba(255, 255, 255, 0.20) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+[data-theme="academic-light"] input[type="checkbox"],
+[data-theme="arrakis-dune"] input[type="checkbox"] {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+[data-theme="academic-light"] input[type="checkbox"]::after,
+[data-theme="arrakis-dune"] input[type="checkbox"]::after {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+[data-theme="academic-light"] input[type="checkbox"]:checked {
+  background: rgba(191, 120, 40, 0.24) !important;
+  border-color: rgba(191, 120, 40, 0.55) !important;
+}
+[data-theme="academic-light"] input[type="checkbox"]:checked::after {
+  background: #7c4a12 !important;
+  border-color: #7c4a12 !important;
+}
+[data-theme="arrakis-dune"] input[type="checkbox"]:checked {
+  background: rgba(2, 132, 199, 0.24) !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+}
+[data-theme="arrakis-dune"] input[type="checkbox"]:checked::after {
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
+}
+[data-theme="gargantua-interstellar"] input[type="checkbox"]:checked {
+  background: rgba(251, 191, 36, 0.24) !important;
+  border-color: rgba(251, 191, 36, 0.58) !important;
+}
+[data-theme="kachow-cars"] input[type="checkbox"]:checked {
+  background: rgba(225, 29, 46, 0.28) !important;
+  border-color: rgba(225, 29, 46, 0.65) !important;
+}
+
+input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
+  background-image: none !important;
+  background: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-theme="academic-light"] input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb,
+[data-theme="arrakis-dune"] input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.28) !important;
 }

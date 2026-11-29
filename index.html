@@ -1043,6 +1043,7 @@
                                     <option value="diamond">Diamond · 1650 Elo</option>
                                     <option value="master">Master · 1850 Elo</option>
                                     <option value="grandmaster">Grandmaster · 2000 Elo</option>
+                                    <option value="challenger">Challenger · 2600 Elo</option>
                                 </select>
                             </div>
 
@@ -1800,47 +1801,11 @@
                     </div>
 
                     <div class="lg:col-span-4 space-y-4">
-                        <div class="aceternity-bento-card p-5 space-y-4">
-                            <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
-                                <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mono">Level und
-                                    Modi</span>
-                                <span id="eg-solved-counter" class="text-[11px] mono font-bold text-emerald-300">0 / 5
-                                    gelöst</span>
-                            </div>
-
-                            <!-- Switch: Standard vs. Cluster -->
-                            <div class="grid grid-cols-2 p-1 rounded-full bg-slate-950/80 border border-white/10 gap-1">
-                                <button type="button" id="eg-switch-normal" onclick="setEndgameMode('normal')"
-                                    class="py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 transition">Standard
-                                    (2)</button>
-                                <button type="button" id="eg-switch-cluster" onclick="setEndgameMode('cluster')"
-                                    class="py-1.5 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition">Cluster
-                                    (3)</button>
-                            </div>
-
-                            <div id="eg-puzzle-list" class="space-y-2"></div>
-                        </div>
-
-                        <div class="aceternity-bento-card p-5 space-y-3">
-                            <div class="text-[10.5px] font-bold uppercase tracking-widest text-slate-400 mono">
-                                Endlos-Generator (Geprüft)</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">
-                                Berechnet live eine knifflige 4-Zug-Situation mit echten Deadlock-Fallen und
-                                garantierter Lösung.
-                            </p>
-                            <div class="grid grid-cols-2 gap-2 pt-1">
-                                <button onclick="generateRandomEndgamePuzzle('normal')"
-                                    class="py-2.5 rounded-full bg-white text-slate-950 ring-1 ring-black/10 hover:bg-cyan-300 font-bold text-xs transition">Neu
-                                    · Standard</button>
-                                <button onclick="generateRandomEndgamePuzzle('cluster')"
-                                    class="py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 font-semibold text-xs transition">Neu
-                                    · Cluster</button>
-                            </div>
-                        </div>
-
                         <div
-                            class="rounded-2xl border border-white/[0.07] bg-slate-950/60 p-4 text-[11.5px] text-slate-400 leading-relaxed space-y-1.5">
-                            <div class="font-bold text-slate-200 mono text-[10.5px] uppercase tracking-wider">Zug-Regel
+                            class="rounded-2xl border border-white/[0.07] bg-slate-950/60 p-4 text-[11.5px] text-slate-400 leading-relaxed space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-slate-200 mono text-[10.5px] uppercase tracking-wider">Zug-Regel</span>
+                                <span id="eg-solved-counter" class="text-[11px] mono font-bold text-emerald-300">0 / 5 gelöst</span>
                             </div>
                             <p id="eg-rule-explainer">Im Standard-Modus muss die abgelegte Karte mindestens 1
                                 Eigenschaft mit dem Zielstapel teilen ($d_H \le 2$).</p>
@@ -1969,6 +1934,18 @@
                                     class="text-purple-300">Strenges Cluster (Gerade):</strong> +250 Pkt. ·
                                 Kettenreaktionen geben Combo-Multiplikator + Extra-Aufladung.</p>
                         </div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SPIELMODUS 7: VERDECKTE DEDUKTION (LOGIK-RÄTSEL · 3 STUFEN)      -->
+                <!-- ================================================================ -->
+                <section id="game-view-deduction" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-8 aceternity-bento-card p-5 sm:p-6">
+                        <div id="ded-board-host"></div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-4">
+                        <div id="ded-side-dock"></div>
                     </div>
                 </section>
 
@@ -2825,56 +2802,82 @@
 
     <!-- MODAL: SPIEL-INFO (APPLE LIQUID-GLASS SHEET · ALLE 6 SPIELMODI) -->
     <div id="game-info-modal" onclick="if(event.target === this) toggleModalState(this.id)"
-        class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-5 transition-opacity duration-200 opacity-0">
+        class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden items-center justify-center p-2.5 sm:p-5 transition-opacity duration-200 opacity-0">
         <div
-            class="apple-settings-sheet apple-rules-sheet fu-card rounded-[28px] max-w-[840px] w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto transition-transform duration-200 scale-95">
-            <!-- Kopfzeile -->
-            <div class="apple-set-header flex items-center justify-between gap-3 pb-3.5">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="apple-set-title-badge" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                        </svg>
-                    </span>
+            class="apple-settings-sheet ios-set-shell ginfo-shell fu-card rounded-[28px] max-w-[940px] w-full shadow-2xl overflow-hidden transition-transform duration-200 scale-95 flex flex-col md:flex-row md:h-[580px] max-h-[90dvh]">
+
+            <!-- LINKE SIDEBAR: SPIELMODUS-AUSWAHL (IDENTISCH ZUR SPIELEN-SIDEBAR) -->
+            <aside class="ios-set-sidebar ginfo-sidebar md:w-[238px] shrink-0 flex flex-col p-4 gap-3">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-[17px] font-extrabold text-white heading-font tracking-tight">Spielregeln</h2>
+                    <button type="button" onclick="toggleGameInfoModal()"
+                        class="md:hidden modal-pill-cta px-3.5 py-1 rounded-full font-bold text-xs transition">Fertig</button>
+                </div>
+
+                <nav class="ginfo-nav flex-1 min-h-0 overflow-y-auto space-y-3" aria-label="Spielmodus wählen">
+                    <div class="g3-rail-group">
+                        <div class="g3-rail-heading">Duelle</div>
+                        <button type="button" onclick="setGameInfoModalTab('arena')" id="game-info-tab-arena"
+                            class="g3-mode-btn g3-accent-cyan is-active">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+                            <span class="g3-mode-name">Blink-Arena</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('verhoer')" id="game-info-tab-verhoer"
+                            class="g3-mode-btn g3-accent-amber">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+                            <span class="g3-mode-name">Das Verhör</span>
+                        </button>
+                    </div>
+
+                    <div class="g3-rail-group">
+                        <div class="g3-rail-heading">Rätsel</div>
+                        <button type="button" onclick="setGameInfoModalTab('daily')" id="game-info-tab-daily"
+                            class="g3-mode-btn g3-accent-emerald">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                            <span class="g3-mode-name">Daily Challenge</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('sudoku')" id="game-info-tab-sudoku"
+                            class="g3-mode-btn g3-accent-purple">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg></span>
+                            <span class="g3-mode-name">Blink-Sudoku</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('endgame')" id="game-info-tab-endgame"
+                            class="g3-mode-btn g3-accent-sky">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span>
+                            <span class="g3-mode-name">Endgame-Puzzles</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('cascade')" id="game-info-tab-cascade"
+                            class="g3-mode-btn g3-accent-rose">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+                            <span class="g3-mode-name">Cluster-Cascade</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('deduction')" id="game-info-tab-deduction"
+                            class="g3-mode-btn g3-accent-sky">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
+                            <span class="g3-mode-name">Wer bin ich?</span>
+                        </button>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- RECHTER DETAILBEREICH (KONSTANTE HÖHE · SCROLLBARER INHALT) -->
+            <div class="ios-set-detail ginfo-detail flex-1 min-w-0 flex flex-col min-h-0">
+                <div class="ios-set-detail-head apple-set-header flex flex-wrap items-center justify-between gap-2.5 px-5 py-3.5 shrink-0">
                     <div class="min-w-0">
-                        <h2 class="text-base sm:text-[17px] font-extrabold text-white heading-font leading-tight">
-                            Spielregeln</h2>
-                        <p id="game-info-subtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5">Blink-Arena ·
+                        <h3 id="game-info-active-title" class="text-sm sm:text-base font-extrabold text-white heading-font leading-tight truncate">
+                            Blink-Arena
+                        </h3>
+                        <p id="game-info-subtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">Blink-Arena ·
                             Standard- &amp; Cluster-Regeln</p>
                     </div>
+                    <button type="button" onclick="toggleGameInfoModal()"
+                        class="hidden md:inline-flex modal-pill-cta px-4 py-1.5 rounded-full font-bold text-xs tracking-wide transition shrink-0">
+                        Fertig
+                    </button>
                 </div>
-                <button type="button" onclick="toggleGameInfoModal()"
-                    class="modal-pill-cta px-4 py-1.5 rounded-full font-bold text-xs tracking-wide transition shrink-0">
-                    Fertig
-                </button>
-            </div>
 
-            <!-- Modus-Umschalter oben für alle 6 Spielmodi -->
-            <div class="overflow-x-auto pb-0.5 apple-rules-tabs-scroll">
-                <div id="game-info-mode-tabs"
-                    class="relative inline-flex items-center bg-slate-950/85 p-1 rounded-full border border-white/10 gap-1 whitespace-nowrap">
-                    <div id="game-info-sliding-pill" class="sliding-pill-bg sliding-pill-cyan"></div>
-                    <button type="button" onclick="setGameInfoModalTab('arena')" id="game-info-tab-arena"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-active">Blink-Arena</button>
-                    <button type="button" onclick="setGameInfoModalTab('verhoer')" id="game-info-tab-verhoer"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-idle">Das
-                        Verhör</button>
-                    <button type="button" onclick="setGameInfoModalTab('daily')" id="game-info-tab-daily"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-idle">Daily
-                        Challenge</button>
-                    <button type="button" onclick="setGameInfoModalTab('sudoku')" id="game-info-tab-sudoku"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-idle">Blink-Sudoku</button>
-                    <button type="button" onclick="setGameInfoModalTab('endgame')" id="game-info-tab-endgame"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-idle">Endgames</button>
-                    <button type="button" onclick="setGameInfoModalTab('cascade')" id="game-info-tab-cascade"
-                        class="relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors pill-btn-idle">Cluster-Cascade</button>
-                </div>
-            </div>
-
-            <!-- Inhaltsbereich mit stabiler Mindesthöhe (kein Springen beim Wechseln) -->
-            <div class="apple-rules-body">
+                <!-- Inhaltsbereich mit stabiler Höhe -->
+                <div class="apple-rules-body flex-1 min-h-0 overflow-y-auto p-5">
 
                 <!-- 1. BLINK-ARENA -->
                 <div id="game-info-view-arena" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
@@ -3386,7 +3389,82 @@
                     </div>
                 </div>
 
+                <!-- TAB 7: WER BIN ICH? (VERDECKTE DEDUKTION) -->
+                <div id="game-info-view-deduction" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <div class="space-y-1.5">
+                        <div class="apple-set-section-label">Spielziel &amp; Bedienung</div>
+                        <div class="apple-inset-group">
+                            <div class="apple-rule-row">
+                                <span class="apple-set-icon icon-blue" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="text-[12px] font-bold text-white leading-snug">Die verdeckte Karte finden</div>
+                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Gesucht ist genau <strong class="text-white">eine eindeutige Karte</strong> aus dem 125er-Raum (5×5×5), die nicht identisch mit den offenen Referenzkarten <strong class="text-white">A–E</strong> ist und alle Hinweise erfüllt.</p>
+                                </div>
+                            </div>
+
+                            <div class="apple-rule-row">
+                                <span class="apple-set-icon icon-emerald" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="text-[12px] font-bold text-white leading-snug">Karten-Auswahl &amp; Ausschließen</div>
+                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Wähle rechts <strong class="text-white">Anzahl (X)</strong>, <strong class="text-white">Farbe (Y)</strong> und <strong class="text-white">Symbol (Z)</strong>. Mit <strong class="text-white">Rechtsklick</strong> oder dem Modus <strong class="text-white">✕ Ausschließen</strong> streichst du unmögliche Werte durch — bei einem Fehlversuch werden verletzte Hinweise rot markiert.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="apple-set-section-label">Hinweise &amp; 5 Elo-Stufen</div>
+                        <div class="apple-inset-group">
+                            <div class="apple-rule-compact-row">
+                                <span class="apple-set-icon icon-blue" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                                    </svg>
+                                </span>
+                                <div class="text-[11.5px] text-slate-300 leading-snug"><strong class="text-white">Hamming-Abstand d<sub>H</sub>(?, A):</strong> Anzahl der <em>unterschiedlichen</em> Merkmale zwischen der gesuchten Karte und A (1, 2 oder 3).</div>
+                            </div>
+                            <div class="apple-rule-compact-row">
+                                <span class="apple-set-icon icon-purple" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                        <polyline points="2 17 12 22 22 17"></polyline>
+                                    </svg>
+                                </span>
+                                <div class="text-[11.5px] text-slate-300 leading-snug"><strong class="text-white">SKT (Grandmaster):</strong> Drei Karten bilden genau dann ein SKT, wenn sie in <em>allen drei Merkmalen</em> paarweise komplett verschieden sind.</div>
+                            </div>
+                            <div class="apple-rule-compact-row">
+                                <span class="apple-set-icon icon-amber" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                        <polyline points="17 6 23 6 23 12"></polyline>
+                                    </svg>
+                                </span>
+                                <div class="text-[11.5px] text-slate-300 leading-snug"><strong class="text-white">Elo-Progression:</strong> Von Übereinstimmungen &amp; Ausschluss (<strong class="text-white">Iron</strong>) über reine d<sub>H</sub> ≥ 2-Triangulation &amp; XOR (<strong class="text-white">Gold/Diamond</strong>) bis zu SKT-Ketten (<strong class="text-white">Grandmaster</strong>).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
+        </div>
         </div>
     </div>
 
@@ -4161,6 +4239,7 @@
     <script defer src="multiplayer.js"></script>
     <script defer src="realtime-p2p.js"></script>
     <script defer src="cloud-auth.js"></script>
+    <script defer src="deduction.js"></script>
     <script defer src="game-hub.js"></script>
     <script defer src="profile-sync.js"></script>
 </body>

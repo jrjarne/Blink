@@ -1026,13 +1026,6 @@
                 pill.classList.toggle('sliding-pill-cyan', !isAdv);
                 pill.classList.toggle('sliding-pill-purple', isAdv);
             }
-            const dot = document.getElementById('models-meta-dot');
-            const metaText = document.getElementById('models-meta-text');
-            if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${isAdv ? 'bg-purple-400' : 'bg-cyan-400'}`;
-            if (metaText) metaText.textContent = isAdv
-                ? 'Vektorraum F₅³ · 125 Karten'
-                : (state.showFullSpace ? '5×6×6 Vollraum · 180 Karten' : '5×6×6 Raum · 60 Spielkarten');
-
             moveSlidingPill('models-mode-tabs', `model-tab-${modelPageId}`);
         }
 
@@ -1180,14 +1173,25 @@
             }
         }
 
-        const GAME_INFO_TABS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade'];
+        const GAME_INFO_TABS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
         const GAME_INFO_SUBTITLES = {
-            arena:   'Blink-Arena · Standard- (2 Stapel) & Cluster-Regeln (3 Stapel)',
-            verhoer: 'Das Verhör · Taktisches Cluster-Duell im F₅³ (125 Karten)',
-            daily:   'Daily Challenge · Alle versteckten 5er-Cluster im 4×3-Feld',
-            sudoku:  'Blink-Sudoku · 5×5 Magisches Quadrat im F₅³',
-            endgame: 'Endgame-Puzzles · Perfekte Zugfolge ohne Deadlock',
-            cascade: 'Cluster-Cascade · 5×5 Fallspiel mit Kettenreaktionen'
+            arena:     'Blink-Arena · Standard- (2 Stapel) & Cluster-Regeln (3 Stapel)',
+            verhoer:   'Das Verhör · Taktisches Cluster-Duell im F₅³ (125 Karten)',
+            daily:     'Daily Challenge · Alle versteckten 5er-Cluster im 4×3-Feld',
+            sudoku:    'Blink-Sudoku · 5×5 Magisches Quadrat im F₅³',
+            endgame:   'Endgame-Puzzles · Perfekte Zugfolge ohne Deadlock',
+            cascade:   'Cluster-Cascade · 5×5 Fallspiel mit Kettenreaktionen',
+            deduction: 'Wer bin ich? · Logische Deduktion im 5×5×5-Raum (125 Karten)'
+        };
+
+        const GAME_INFO_TITLES = {
+            arena:     'Blink-Arena',
+            verhoer:   'Das Verhör',
+            daily:     'Daily Challenge',
+            sudoku:    'Blink-Sudoku',
+            endgame:   'Endgame-Puzzles',
+            cascade:   'Cluster-Cascade',
+            deduction: 'Wer bin ich?'
         };
 
         function setGameInfoModalTab(tab = 'arena', silent = false) {
@@ -1197,21 +1201,15 @@
             GAME_INFO_TABS.forEach(t => {
                 const btn = document.getElementById(`game-info-tab-${t}`);
                 const view = document.getElementById(`game-info-view-${t}`);
-                if (btn) btn.className = `relative z-10 px-3 py-1 rounded-full text-[11px] transition-colors ${t === validTab ? 'pill-btn-active' : 'pill-btn-idle'}`;
+                if (btn) btn.classList.toggle('is-active', t === validTab);
                 if (view) view.classList.toggle('hidden', t !== validTab);
             });
 
-            const pill = document.getElementById('game-info-sliding-pill');
-            const isPurple = ['verhoer', 'sudoku', 'cascade'].includes(validTab);
-            if (pill) {
-                pill.classList.toggle('sliding-pill-cyan', !isPurple);
-                pill.classList.toggle('sliding-pill-purple', isPurple);
-            }
-
+            const titleEl = document.getElementById('game-info-active-title');
+            if (titleEl) titleEl.textContent = GAME_INFO_TITLES[validTab] || 'Spielregeln';
             const sub = document.getElementById('game-info-subtitle');
             if (sub) sub.textContent = GAME_INFO_SUBTITLES[validTab] || '';
 
-            requestAnimationFrame(() => moveSlidingPill('game-info-mode-tabs', `game-info-tab-${validTab}`));
             safeRenderMathJax(document.getElementById(`game-info-view-${validTab}`));
         }
 

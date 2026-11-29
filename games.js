@@ -47,7 +47,8 @@ const BOT_ANCHOR_ELOS = {
     emerald: 1450,
     diamond: 1650,
     master: 1850,
-    grandmaster: 2000
+    grandmaster: 2000,
+    challenger: 2600
 };
 
 const BOT_DIFFICULTY_PRESETS = {
@@ -59,7 +60,8 @@ const BOT_DIFFICULTY_PRESETS = {
     emerald: { intervalMs: 1900, label: 'Blink-Bot (Emerald)' },
     diamond: { intervalMs: 1500, label: 'Blink-Bot (Diamond)' },
     master: { intervalMs: 1150, label: 'Blink-Bot (Master)' },
-    grandmaster: { intervalMs: 880, label: 'Blink-Bot (Grandmaster)' }
+    grandmaster: { intervalMs: 880, label: 'Blink-Bot (Grandmaster)' },
+    challenger: { intervalMs: 420, label: 'Blink-Bot (Challenger)' }
 };
 
 function loadPlayerEloState() {
@@ -1456,7 +1458,6 @@ function syncGameConfigUI() {
     const oppZone = document.getElementById('opponent-zone');
     const aiHandCont = document.getElementById('ai-hand-container');
     const aiWrap = document.getElementById('score-ai-wrapper');
-    const soloZone = document.getElementById('solo-zone');
     const btnStocken = document.getElementById('btn-stocken');
     const autoDrawWrap = document.getElementById('auto-draw-label-wrap');
     const nameEl = document.getElementById('opponent-name-label');
@@ -1481,7 +1482,6 @@ function syncGameConfigUI() {
     if (oppZone) oppZone.classList.toggle('hidden', !hasOpponent);
     if (aiHandCont) aiHandCont.classList.toggle('hidden', !hasOpponent);
     if (aiWrap) aiWrap.classList.toggle('hidden', !hasOpponent);
-    if (soloZone) soloZone.classList.toggle('hidden', hasOpponent);
     if (btnStocken) btnStocken.classList.toggle('hidden', isVerhoer);
     if (autoDrawWrap) autoDrawWrap.classList.toggle('hidden', isVerhoer || isOnline);
     if (isOnline && nameEl) {
@@ -1493,8 +1493,6 @@ function syncGameConfigUI() {
 
     const pile1Wrap = document.getElementById('center-pile-1-wrapper');
     const pile2Wrap = document.getElementById('center-pile-2-wrapper');
-    const verhoerControls = document.getElementById('verhoer-table-controls');
-    const verhoerPill = document.getElementById('verhoer-phase-pill');
     const lblPile0 = document.getElementById('label-pile-0');
 
     if (pile1Wrap) {
@@ -1504,13 +1502,6 @@ function syncGameConfigUI() {
     if (pile2Wrap) {
         pile2Wrap.classList.toggle('hidden', !isCluster);
         pile2Wrap.classList.toggle('flex', isCluster);
-    }
-    if (verhoerControls) {
-        verhoerControls.classList.toggle('hidden', !isVerhoer);
-        verhoerControls.classList.toggle('flex', isVerhoer);
-    }
-    if (verhoerPill) {
-        verhoerPill.classList.toggle('hidden', !isVerhoer);
     }
     if (lblPile0) {
         lblPile0.textContent = isVerhoer ? 'Ablagestapel M₁' : 'Stapel M₁';
