@@ -395,18 +395,71 @@
                     }
 
                 } else if (type === 'flip') {
-                    playTempleOrgan(ctx, 87.31, now, 0.28, 0.22, 0.75, { volume: 0.070, maxFilter: 1250, wet: 0.90, fullStops: true });
-                    playTempleOrgan(ctx, 98.00, now + 0.36, 0.26, 0.20, 0.78, { volume: 0.072, maxFilter: 1550, wet: 0.92, fullStops: true });
+                    // Überlagerungs-Schutz beim schnellen Klicken auf die Hero-Karten:
+                    // Voller Orgel+Wellen-Sound nur mit Cooldown; schnelle Klicks spielen einzelne,
+                    // aufsteigende, knackige Töne ohne Klang-Matsch.
+                    const tMs = performance.now();
+                    if (!window._heroFlipSoundState) {
+                        window._heroFlipSoundState = { lastWaveMs: 0, lastNoteMs: 0 };
+                    }
+                    const st = window._heroFlipSoundState;
+                    const turbo = typeof window._currentHeroTurbo === 'number' ? window._currentHeroTurbo : 0;
 
-                    const wave = [
-                        { f: 440.00, t: 0.00, p: -0.40 },
-                        { f: 659.25, t: 0.11, p:  0.40 },
-                        { f: 493.88, t: 0.22, p: -0.35 },
-                        { f: 659.25, t: 0.33, p:  0.35 },
-                        { f: 523.25, t: 0.44, p: -0.25 },
-                        { f: 659.25, t: 0.55, p:  0.25 }
-                    ];
-                    wave.forEach(n => playCornfieldKey(ctx, n.f, now + n.t, 0.92, 0.058, n.p, 0.86));
+                    if (turbo >= 10) {
+                        // 10. Turbo-Spin: Einmaliger, klarer 5er-Cluster-Akkord
+                        st.lastWaveMs = tMs;
+                        st.lastNoteMs = tMs;
+                        const chord = [440.00, 523.25, 659.25, 783.99, 880.00];
+                        chord.forEach((f, idx) => {
+                            playCornfieldKey(ctx, f, now + idx * 0.045, 1.35, 0.052, (idx - 2) * 0.22, 0.88);
+                        });
+                        playTempleOrgan(ctx, 110.00, now, 0.20, 0.35, 1.10, { volume: 0.055, maxFilter: 1350, wet: 0.90, fullStops: true });
+                    } else if (turbo === 0 && (tMs - st.lastWaveMs) > 1350) {
+                        // Normaler erster Klick: voller eleganter Flip-Sound (mit Cooldown)
+                        st.lastWaveMs = tMs;
+                        st.lastNoteMs = tMs;
+                        playTempleOrgan(ctx, 87.31, now, 0.24, 0.18, 0.65, { volume: 0.058, maxFilter: 1180, wet: 0.88, fullStops: true });
+                        const wave = [
+                            { f: 440.00, t: 0.00, p: -0.35 },
+                            { f: 659.25, t: 0.10, p:  0.35 },
+                            { f: 493.88, t: 0.20, p: -0.25 },
+                            { f: 659.25, t: 0.30, p:  0.25 }
+                        ];
+                        wave.forEach(n => playCornfieldKey(ctx, n.f, now + n.t, 0.72, 0.050, n.p, 0.86));
+                    } else if ((tMs - st.lastNoteMs) > 95) {
+                        // Schneller Turbo-Spin: ein sauberer, ansteigender Ton ohne Überlagerung
+                        st.lastNoteMs = tMs;
+                        const scale = [440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                        const freq = scale[Math.min(scale.length - 1, Math.max(0, turbo))];
+                        const pan = (turbo % 2 === 0 ? -0.25 : 0.25);
+                        playCornfieldKey(ctx, freq, now, 0.42, 0.052, pan, 0.80);
+                    }
+
+                } else if (type === 'clusterDepart') {
+                    // Subtiler, sanfter Ausflug-Sound (zartes absteigendes Echo + hauchdünner Luftzug)
+                    playCornfieldKey(ctx, 659.25, now, 0.72, 0.026, -0.32, 0.88);
+                    playCornfieldKey(ctx, 440.00, now + 0.11, 0.90, 0.020, 0.32, 0.90);
+
+                    const bufLen = Math.floor(ctx.sampleRate * 0.48);
+                    const nBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+                    const data = nBuf.getChannelData(0);
+                    for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1);
+                    const src = ctx.createBufferSource();
+                    src.buffer = nBuf;
+                    const flt = ctx.createBiquadFilter();
+                    flt.type = 'bandpass';
+                    flt.Q.setValueAtTime(1.8, now);
+                    flt.frequency.setValueAtTime(920, now);
+                    flt.frequency.exponentialRampToValueAtTime(240, now + 0.46);
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.0001, now);
+                    g.gain.linearRampToValueAtTime(0.018, now + 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+                    src.connect(flt);
+                    flt.connect(g);
+                    g.connect(ctx.destination);
+                    src.start(now);
+                    src.stop(now + 0.48);
 
                 } else if (type === 'error') {
                     // Unpassende Karte: gedämpfter, dunkler Orchester-Vorhalt in a-Moll (klar hörbar, aber Teil des Themes)

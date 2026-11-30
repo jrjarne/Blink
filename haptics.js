@@ -1677,6 +1677,7 @@
         let dragRotX = 0;
         let dragRotY = 0;
         let shuffleFlash = 0;
+        let clusterFanMode = false;
         let surgeTimer = null;
         let ptrX = 0;
         let ptrY = 0;
@@ -1778,11 +1779,19 @@
             applyFocusClasses(null);
         });
 
-        // 4. Shuffle-Impuls beim Klick auf die Hero-Karten
+        // 4. Shuffle-Impuls & Epischer 5er-Cluster-Fächer
         window.BlinkHeroPhysics = {
+            setClusterFanMode(active) {
+                clusterFanMode = Boolean(active);
+                wrapper.classList.toggle('is-cluster-fan-active', clusterFanMode);
+                if (clusterFanMode) {
+                    shuffleFlash = 1.65;
+                    ensureRunning();
+                }
+            },
             onShuffle(turboLevel = 0) {
-                const boost = 1 + Math.min(4, turboLevel) * 0.24;
-                shuffleFlash = Math.min(1.6, 1.0 + turboLevel * 0.16);
+                const boost = 1 + Math.min(9, turboLevel) * 0.16;
+                shuffleFlash = Math.min(1.8, 1.0 + turboLevel * 0.10);
                 wrapper.classList.remove('is-cinema-surge');
                 void wrapper.offsetWidth;
                 wrapper.classList.add('is-cinema-surge');
@@ -1841,21 +1850,25 @@
             const wrapW = cachedWrapW;
             const mobScale = wrapW < 310 ? 0.70 : (wrapW < 370 ? 0.84 : 1.0);
 
-            // Gruppen-Zielwinkel (sanfte Trägheit + freies 3D-Drag-Drehen)
+            // Gruppen-Zielwinkel (sanfte Trägheit + freies 3D-Drag-Drehen; beim 5er-Andocken ruhig & stabil)
             const focusDamp = focusedSide ? 0.58 : 1.0;
-            const targetGroupRx = isDragging
-                ? (22 + dragRotX)
-                : (22 - (isHovering ? ptrY * 18 * focusDamp : 0));
-            const targetGroupRy = isDragging
-                ? (-24 + dragRotY)
-                : (-24 + (isHovering ? ptrX * 26 * focusDamp : 0));
-            const targetPanX = isDragging ? dragRotY * 0.28 : (isHovering ? ptrX * 8 : 0);
-            const targetPanY = isDragging ? -dragRotX * 0.24 : (isHovering ? ptrY * 6 : 0);
+            const targetGroupRx = clusterFanMode
+                ? 14
+                : (isDragging
+                    ? (22 + dragRotX)
+                    : (22 - (isHovering ? ptrY * 18 * focusDamp : 0)));
+            const targetGroupRy = clusterFanMode
+                ? -8
+                : (isDragging
+                    ? (-24 + dragRotY)
+                    : (-24 + (isHovering ? ptrX * 26 * focusDamp : 0)));
+            const targetPanX = clusterFanMode ? 12 : (isDragging ? dragRotY * 0.28 : (isHovering ? ptrX * 8 : 0));
+            const targetPanY = clusterFanMode ? -2 : (isDragging ? -dragRotX * 0.24 : (isHovering ? ptrY * 6 : 0));
 
-            stepSpring(groupSprings.rotX, targetGroupRx, isDragging ? 140 : 92, isDragging ? 16 : 13.5, dt);
-            stepSpring(groupSprings.rotY, targetGroupRy, isDragging ? 140 : 92, isDragging ? 16 : 13.5, dt);
-            stepSpring(groupSprings.panX, targetPanX, 85, 13.0, dt);
-            stepSpring(groupSprings.panY, targetPanY, 85, 13.0, dt);
+            stepSpring(groupSprings.rotX, targetGroupRx, clusterFanMode ? 55 : (isDragging ? 140 : 92), clusterFanMode ? 12 : (isDragging ? 16 : 13.5), dt);
+            stepSpring(groupSprings.rotY, targetGroupRy, clusterFanMode ? 55 : (isDragging ? 140 : 92), clusterFanMode ? 12 : (isDragging ? 16 : 13.5), dt);
+            stepSpring(groupSprings.panX, targetPanX, 75, 13.0, dt);
+            stepSpring(groupSprings.panY, targetPanY, 75, 13.0, dt);
 
             const gRx = groupSprings.rotX.v;
             const gRy = groupSprings.rotY.v;
@@ -1877,44 +1890,55 @@
                 if (!slot || !card || !cs) return;
 
                 const spec = CARD_SPEC[side];
-                const b = spec.base;
+                const b = clusterFanMode
+                    ? (side === 'left'
+                        ? { x: -100, y: 14, z: 20, rz: -9 }
+                        : (side === 'right'
+                            ? { x: 100, y: 14, z: 20, rz: 9 }
+                            : { x: 0, y: 0, z: 62, rz: 0 }))
+                    : spec.base;
 
                 // Organisches, phasenversetztes Schweben
-                const breathe = reducedMotion ? 0 : Math.sin(tSec * 1.15 + spec.floatPhase);
+                const breathe = reducedMotion ? 0 : Math.sin(tSec * 1.25 + spec.floatPhase);
                 const floatY = breathe * spec.floatAmp * (focusedSide === side ? 0.35 : 1.0);
-                const floatRz = reducedMotion ? 0 : Math.cos(tSec * 0.9 + spec.floatPhase) * spec.floatRot;
+                const floatRz = reducedMotion ? 0 : Math.cos(tSec * 0.95 + spec.floatPhase) * spec.floatRot;
+                const clusterRx = 0;
+                const clusterRy = 0;
+                const clusterPulseS = clusterFanMode ? 1.02 : null;
 
                 // Magnetisches Auffächern bei Container-Hover / Drag
-                const fanMult = isDragging ? 1.45 : (isHovering ? 1.0 : 0);
+                const fanMult = clusterFanMode ? 0 : (isDragging ? 1.45 : (isHovering ? 1.0 : 0));
                 const fanX = fanMult * (side === 'left' ? -18 : (side === 'right' ? 18 : 0));
                 const fanY = fanMult && side === 'center' ? -5 * fanMult : 0;
                 const fanZ = fanMult && side === 'center' ? 12 * fanMult : 0;
                 const fanRz = fanMult * (side === 'left' ? -3.6 : (side === 'right' ? 3.6 : 0));
 
                 // Tiefen-Parallaxe relativ zur Maus
-                const parX = isHovering ? ptrX * spec.parallax.x : 0;
-                const parY = isHovering ? ptrY * spec.parallax.y : 0;
+                const parX = isHovering ? ptrX * spec.parallax.x * (clusterFanMode ? 0.45 : 1) : 0;
+                const parY = isHovering ? ptrY * spec.parallax.y * (clusterFanMode ? 0.45 : 1) : 0;
                 const parRx = isHovering ? -ptrY * spec.parallax.rx * 1.25 : 0;
                 const parRy = isHovering ? ptrX * spec.parallax.ry * 1.25 : 0;
 
                 // Einzelkarten-Fokus
-                const foc = (!isDragging && focusedSide) ? FOCUS_OFFSETS[focusedSide][side] : null;
+                const foc = (!isDragging && !clusterFanMode && focusedSide) ? FOCUS_OFFSETS[focusedSide][side] : null;
                 const tx = (b.x + fanX + parX + (foc ? foc.x : 0)) * mobScale;
                 const ty = (b.y + fanY + parY + floatY + (foc ? foc.y : 0)) * mobScale;
                 const tz = (b.z + fanZ + (foc ? foc.z : 0)) * mobScale;
-                const trx = parRx + (foc ? foc.rx : 0);
-                const tryDeg = parRy + (foc ? foc.ry : 0);
+                const trx = parRx + clusterRx + (foc ? foc.rx : 0);
+                const tryDeg = parRy + clusterRy + (foc ? foc.ry : 0);
                 const trz = b.rz + fanRz + floatRz + (foc ? foc.rz : 0);
-                const ts = foc ? foc.s : (isHovering ? 1.02 : 1.0);
-                const tGlareOp = (focusedSide === side || isDragging) ? 1.0 : (isHovering ? 0.62 : 0.14);
+                const ts = clusterPulseS !== null ? clusterPulseS : (foc ? foc.s : (isHovering ? 1.02 : 1.0));
+                const tGlareOp = clusterFanMode ? 0.85 : ((focusedSide === side || isDragging) ? 1.0 : (isHovering ? 0.62 : 0.14));
 
-                stepSpring(cs.x, tx, spec.k, spec.d, dt);
-                stepSpring(cs.y, ty, spec.k, spec.d, dt);
-                stepSpring(cs.z, tz, spec.k, spec.d, dt);
-                stepSpring(cs.rx, trx, spec.k * 0.9, spec.d, dt);
-                stepSpring(cs.ry, tryDeg, spec.k * 0.9, spec.d, dt);
-                stepSpring(cs.rz, trz, spec.k * 0.85, spec.d, dt);
-                stepSpring(cs.s, ts, spec.k, spec.d, dt);
+                const kUse = clusterFanMode ? 34 : spec.k;
+                const dUse = clusterFanMode ? 9.4 : spec.d;
+                stepSpring(cs.x, tx, kUse, dUse, dt);
+                stepSpring(cs.y, ty, kUse, dUse, dt);
+                stepSpring(cs.z, tz, kUse, dUse, dt);
+                stepSpring(cs.rx, trx, kUse * 0.9, dUse, dt);
+                stepSpring(cs.ry, tryDeg, kUse * 0.9, dUse, dt);
+                stepSpring(cs.rz, trz, kUse * 0.85, dUse, dt);
+                stepSpring(cs.s, ts, kUse, dUse, dt);
                 stepSpring(cs.glareOp, tGlareOp, 110, 18, dt);
 
                 slot.style.setProperty('--hs-x', `${cs.x.v.toFixed(2)}px`);

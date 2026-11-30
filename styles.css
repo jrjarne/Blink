@@ -8970,3 +8970,86 @@ input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
   background: #ffffff !important;
   border: 1px solid rgba(15, 23, 42, 0.28) !important;
 }
+
+/* ========================================================================== */
+/* HERO 10x TURBO-SPIN: SHOOT-IN VON BEIDEN BILDSCHIRMRÄNDERN & ANDOCKEN      */
+/* ========================================================================== */
+.hero-cluster-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 460px;
+  height: 220px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.24) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 74%);
+  filter: blur(28px);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-cluster-aura.is-active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.hero-slot.hero-bonus-slot {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 140px !important;
+  height: 196px !important;
+  z-index: 9 !important;
+  opacity: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition:
+    transform 1150ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 520ms ease-out !important;
+}
+/* Start weit außerhalb des linken & rechten Bildschirmrands */
+.hero-slot.bonus-far-left {
+  transform: translate3d(-78vw, -24px, 36px) rotateY(16deg) rotateZ(-30deg) scale(1.02);
+}
+.hero-slot.bonus-far-right {
+  transform: translate3d(78vw, -24px, 36px) rotateY(-16deg) rotateZ(30deg) scale(1.02);
+}
+/* Langsames, ästhetisches Hereingleiten & Andocken neben die 3 Hero-Karten */
+.hero-slot.bonus-far-left.is-docked {
+  opacity: 1 !important;
+  transform: translate3d(-202px, 30px, -8px) rotateY(6deg) rotateZ(-18deg) scale(0.98);
+}
+.hero-slot.bonus-far-right.is-docked {
+  opacity: 1 !important;
+  transform: translate3d(202px, 30px, -8px) rotateY(-6deg) rotateZ(18deg) scale(0.98);
+}
+/* Ruhiges Mitschweben auf dem inneren Flipper (kollidiert nie mit dem Slot-Transform!) */
+.hero-slot.hero-bonus-slot.is-holding .hero-card-flipper {
+  animation: heroDockBob 2.2s ease-in-out infinite alternate;
+}
+/* Sauberes, ruckelfreies Wegschweben zurück aus dem Bildschirmrand */
+.hero-slot.bonus-far-left.is-departing {
+  opacity: 0 !important;
+  transition:
+    transform 920ms cubic-bezier(0.45, 0.04, 0.72, 0.28),
+    opacity 620ms 180ms ease-in !important;
+  transform: translate3d(-78vw, -16px, 24px) rotateY(16deg) rotateZ(-30deg) scale(0.96);
+}
+.hero-slot.bonus-far-right.is-departing {
+  opacity: 0 !important;
+  transition:
+    transform 920ms cubic-bezier(0.45, 0.04, 0.72, 0.28),
+    opacity 620ms 180ms ease-in !important;
+  transform: translate3d(78vw, -16px, 24px) rotateY(-16deg) rotateZ(30deg) scale(0.96);
+}
+
+.hero-slot.hero-bonus-slot .hero-card-face {
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 24px -4px rgba(251, 191, 36, 0.38) !important;
+}
+
+@keyframes heroDockBob {
+  0%   { transform: translateY(0px); }
+  100% { transform: translateY(-10px); }
+}

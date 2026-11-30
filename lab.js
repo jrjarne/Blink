@@ -4812,14 +4812,128 @@ window.onload = function () {
             el.textContent = `Zuletzt geändert: ${dateStr} · ${timeStr} Uhr`;
         }
     })();
-let heroSpinCount = 0;
+        let heroSpinCount = 0;
         let heroLastClickTime = 0;
         let heroTurboLevel = 0;
         let heroFlipTimers = [];
         let heroBadgeTimer = null;
+        let heroClusterFloatActive = false;
+
+        function generateValidHeroCluster5() {
+            const shuffleNums = () => {
+                const a = [0, 1, 2, 3, 4];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            };
+            const pX = shuffleNums();
+            const pY = shuffleNums();
+            const pZ = shuffleNums();
+            return [0, 1, 2, 3, 4].map(i => [pX[i], pY[i], pZ[i]]);
+        }
+
+        function triggerHeroFiveCardCluster(cluster5) {
+            const wrapper = document.getElementById('hero-3d-wrapper');
+            const group = wrapper ? wrapper.querySelector('.hero-card-group') : null;
+            const badge = document.getElementById('hero-cluster-badge');
+            if (!wrapper || !group) return;
+
+            heroClusterFloatActive = true;
+
+            // Vorherige Bonus-Elemente aufräumen
+            group.querySelectorAll('.hero-slot.hero-bonus-slot').forEach(el => el.remove());
+            wrapper.querySelectorAll('.hero-cluster-aura').forEach(el => el.remove());
+
+            // 1. Pulsierende Licht-Aura hinter dem 5er-Fächer
+            const aura = document.createElement('div');
+            aura.className = 'hero-cluster-aura';
+            aura.setAttribute('aria-hidden', 'true');
+            wrapper.insertBefore(aura, group);
+
+            // 2. Hauptkarten langsam & majestätisch auffächern, vergrößern & flattern lassen
+            if (window.BlinkHeroPhysics && typeof window.BlinkHeroPhysics.setClusterFanMode === 'function') {
+                window.BlinkHeroPhysics.setClusterFanMode(true);
+            }
+
+            // 3. Zwei äußere Karten mit echten 3D-Kanten erzeugen
+            const edgeHtml = [-1.6, -0.8, 0, 0.8, 1.6]
+                .map(z => `<div class="hero-card-edge-slice${z === 0 ? ' is-core' : ''}" aria-hidden="true" style="transform:translateZ(${z}px)"></div>`)
+                .join('');
+
+            const bonusConfigs = [
+                { cls: 'bonus-far-left', card: cluster5[0] },
+                { cls: 'bonus-far-right', card: cluster5[4] }
+            ];
+
+            const created = bonusConfigs.map(cfg => {
+                const slot = document.createElement('div');
+                slot.className = `hero-slot hero-bonus-slot ${cfg.cls}`;
+                slot.innerHTML = `
+                    <div class="hero-card-flipper">
+                        <div class="hero-card ${cfg.cls}">
+                            ${edgeHtml}
+                            <div class="hero-card-face front">${renderLargePlayingCardInner(cfg.card, true)}</div>
+                        </div>
+                    </div>
+                `;
+                group.appendChild(slot);
+                return slot;
+            });
+
+            if (badge) {
+                if (heroBadgeTimer) clearTimeout(heroBadgeTimer);
+                badge.textContent = `Turbo-Spin ×10 · ★ 5er-Cluster!`;
+                badge.classList.remove('text-slate-300', 'text-cyan-400', 'text-emerald-400');
+                badge.classList.add('text-amber-300');
+                badge.style.opacity = '1';
+            }
+
+            // 4. Beide Karten gleiten ruhig & ästhetisch vom linken & rechten Bildschirmrand herein
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    created.forEach(s => s.classList.add('is-docked'));
+                });
+            });
+
+            // Beim Andock-Moment (~1050 ms): sanfter Lichtimpuls + ruhiges Mitschweben
+            setTimeout(() => {
+                aura.classList.add('is-active');
+                created.forEach(s => s.classList.add('is-holding'));
+                if (window.BlinkHaptics && typeof window.BlinkHaptics.burst === 'function') {
+                    window.BlinkHaptics.burst(wrapper, 'amber', 22);
+                }
+            }, 1050);
+
+            // 5. Nach ~3,6 Sekunden sauber & ruckelfrei wieder aus dem Bildschirmrand gleiten lassen
+            setTimeout(() => {
+                playSound('clusterDepart');
+                aura.classList.remove('is-active');
+                created.forEach(s => {
+                    s.classList.remove('is-docked');
+                    s.classList.add('is-departing');
+                });
+                if (window.BlinkHeroPhysics && typeof window.BlinkHeroPhysics.setClusterFanMode === 'function') {
+                    window.BlinkHeroPhysics.setClusterFanMode(false);
+                }
+                setTimeout(() => {
+                    created.forEach(s => s.remove());
+                    aura.remove();
+                    heroClusterFloatActive = false;
+                    heroTurboLevel = 0;
+                    if (badge) {
+                        badge.style.opacity = '';
+                        badge.textContent = `Klicken für ein neues SKT · Ziehen zum Drehen`;
+                        badge.classList.remove('text-amber-300', 'text-emerald-400');
+                        badge.classList.add('text-slate-300');
+                    }
+                }, 980);
+            }, 3650);
+        }
 
         window.shuffleHeroCluster = function(isInitial = false) {
-            if (!isInitial && window.__heroSuppressNextClick) return;
+            if (!isInitial && (window.__heroSuppressNextClick || heroClusterFloatActive)) return;
             const sides = ['left', 'center', 'right'];
             const badge = document.getElementById('hero-cluster-badge');
 
@@ -4840,29 +4954,40 @@ let heroSpinCount = 0;
             const dt = now - heroLastClickTime;
             heroLastClickTime = now;
 
-            // Bei schnellem Weiterklicken beschleunigt sich die Drehung (Turbo-Schwung)
-            if (dt < 650) {
-                heroTurboLevel = Math.min(5, heroTurboLevel + 1);
+            // Bei schnellem Weiterklicken beschleunigt sich die Drehung bis Turbo-Spin ×10
+            if (dt < 1000) {
+                heroTurboLevel = Math.min(10, heroTurboLevel + 1);
             } else {
                 heroTurboLevel = 0;
             }
 
-            const durationSec = Math.max(0.22, 0.78 - heroTurboLevel * 0.11);
+            const isTenthTrigger = (heroTurboLevel === 10);
+            window._currentHeroTurbo = isTenthTrigger ? 10 : heroTurboLevel;
+
+            const durationSec = Math.max(0.18, 0.76 - heroTurboLevel * 0.06);
             const staggerMs = heroTurboLevel >= 2 ? 0 : Math.max(0, 65 - heroTurboLevel * 30);
 
             playSound('flip');
 
-            heroSpinCount += 1; if (window.BlinkHeroPhysics) window.BlinkHeroPhysics.onShuffle(heroTurboLevel);
+            heroSpinCount += 1;
+            if (window.BlinkHeroPhysics) window.BlinkHeroPhysics.onShuffle(heroTurboLevel);
             const deg = heroSpinCount * 180;
             const targetSide = (heroSpinCount % 2 === 1) ? 'back' : 'front';
 
-            const deck = shuffleArray(CARDS_125.length > 0 ? CARDS_125 : CARDS_60);
-            const trio = drawValidClusterTrioFromDeck(deck);
+            let trio;
+            let bonusCluster5 = null;
+            if (isTenthTrigger) {
+                bonusCluster5 = generateValidHeroCluster5();
+                trio = [bonusCluster5[1], bonusCluster5[2], bonusCluster5[3]];
+            } else {
+                const deck = shuffleArray(CARDS_125.length > 0 ? CARDS_125 : CARDS_60);
+                trio = drawValidClusterTrioFromDeck(deck);
+            }
 
-            if (badge) {
+            if (badge && !isTenthTrigger) {
                 if (heroBadgeTimer) clearTimeout(heroBadgeTimer);
-                badge.textContent = heroTurboLevel >= 3 ? `Turbo-Spin ×${heroTurboLevel + 1}!` : `Neues SKT generiert!`;
-                badge.classList.remove('text-slate-300', 'text-cyan-400');
+                badge.textContent = heroTurboLevel >= 1 ? `Turbo-Spin ×${heroTurboLevel}!` : `Neues SKT generiert!`;
+                badge.classList.remove('text-slate-300', 'text-cyan-400', 'text-amber-300');
                 badge.classList.add('text-emerald-400');
                 heroBadgeTimer = setTimeout(() => {
                     badge.textContent = `Klicken für ein neues SKT · Ziehen zum Drehen`;
@@ -4895,6 +5020,10 @@ let heroSpinCount = 0;
                     heroFlipTimers.push(setTimeout(applySpin, i * staggerMs));
                 }
             });
+
+            if (isTenthTrigger && bonusCluster5) {
+                triggerHeroFiveCardCluster(bonusCluster5);
+            }
         };
 
        // Direkt beim Laden einmal initialisieren (inklusive Reveal-Animation)
