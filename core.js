@@ -2847,3 +2847,97 @@
         }, true);
 
         // ============================================================================
+        // PERSÖNLICHE BESTZEITEN & 1-KLICK „NÄCHSTES RÄTSEL“-FLOW (SUDOKU · ENDGAME · DEDUKTION)
+        // ============================================================================
+        (function initBlinkPuzzleRecords() {
+            const STORAGE_KEY = 'blink_puzzle_records_v1';
+            const TIERS = [
+                { id: 'iron',        label: 'Iron',        sudokuEmpty: 8 },
+                { id: 'silver',      label: 'Silver',      sudokuEmpty: 11 },
+                { id: 'gold',        label: 'Gold',        sudokuEmpty: 14 },
+                { id: 'diamond',     label: 'Diamond',     sudokuEmpty: 16 },
+                { id: 'grandmaster', label: 'Grandmaster', sudokuEmpty: 18 },
+                { id: 'challenger',  label: 'Challenger',  sudokuEmpty: 21 }
+            ];
+
+            function loadAll() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch { return {}; }
+            }
+
+            function saveAll(data) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+            }
+
+            function formatTime(ms) {
+                const safe = Math.max(0, Number(ms) || 0);
+                const totalSec = safe / 1000;
+                const mins = Math.floor(totalSec / 60);
+                const secs = Math.floor(totalSec % 60);
+                const tenths = Math.floor((safe % 1000) / 100);
+                return `${mins}:${String(secs).padStart(2, '0')}.${tenths}`;
+            }
+
+            function getNextTier(diffId) {
+                const idx = TIERS.findIndex(t => t.id === diffId);
+                if (idx < 0 || idx >= TIERS.length - 1) return null;
+                return TIERS[idx + 1];
+            }
+
+            function getTierById(diffId) {
+                return TIERS.find(t => t.id === diffId) || TIERS[0];
+            }
+
+            function inferSudokuTier(emptyCount) {
+                if (emptyCount >= 20) return TIERS[5];
+                if (emptyCount >= 17) return TIERS[4];
+                if (emptyCount >= 15) return TIERS[3];
+                if (emptyCount >= 13) return TIERS[2];
+                if (emptyCount >= 10) return TIERS[1];
+                return TIERS[0];
+            }
+
+            function recordSolve(mode, key, elapsedMs, moves = null) {
+                const all = loadAll();
+                const fullKey = `${mode}:${key}`;
+                const prev = all[fullKey] || null;
+                const safeMs = Math.max(100, Math.round(Number(elapsedMs) || 0));
+                const isNewRecord = !prev || !prev.bestMs || safeMs < prev.bestMs;
+                const nextRec = {
+                    bestMs: isNewRecord ? safeMs : prev.bestMs,
+                    bestMoves: (moves !== null && (!prev || prev.bestMoves == null || moves < prev.bestMoves)) ? moves : (prev ? prev.bestMoves : moves),
+                    solvedCount: (prev ? (prev.solvedCount || 0) : 0) + 1,
+                    lastMs: safeMs,
+                    updatedAt: Date.now()
+                };
+                all[fullKey] = nextRec;
+                saveAll(all);
+                return {
+                    elapsedMs: safeMs,
+                    bestMs: nextRec.bestMs,
+                    prevBestMs: prev ? prev.bestMs : null,
+                    isNewRecord,
+                    solvedCount: nextRec.solvedCount,
+                    moves
+                };
+            }
+
+            function getRecord(mode, key) {
+                const all = loadAll();
+                return all[`${mode}:${key}`] || null;
+            }
+
+            window.BlinkPuzzleRecords = {
+                TIERS,
+                formatTime,
+                getNextTier,
+                getTierById,
+                inferSudokuTier,
+                recordSolve,
+                getRecord
+            };
+        })();
+
+        // ============================================================================

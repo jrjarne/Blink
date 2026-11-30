@@ -436,6 +436,8 @@
         dedState.eliminated = { x: new Set(), y: new Set(), z: new Set() };
         dedState.elimMode = false;
         dedState.solved = false;
+        dedState.startedAt = performance.now();
+        dedState.lastSolveMeta = null;
         dedState.attempts = 0;
         dedState.hintsUsed = 0;
         dedState.lastCheckFailed = false;
@@ -547,10 +549,19 @@
             dedState.stats.byDiff[p.difficulty] = (dedState.stats.byDiff[p.difficulty] || 0) + 1;
             saveStats();
 
+            const recApi = window.BlinkPuzzleRecords;
+            const elapsedMs = dedState.startedAt ? (performance.now() - dedState.startedAt) : 0;
+            dedState.lastSolveMeta = recApi
+                ? recApi.recordSolve('deduction', p.difficulty, elapsedMs, dedState.attempts)
+                : null;
+
             const tAnz = PALETTE_X[p.target[0]]?.word || p.target[0];
             const tCol = PALETTE_Y[p.target[1]]?.name || p.target[1];
             const tSym = PALETTE_Z[p.target[2]]?.name || p.target[2];
-            dedState.feedback = `✓ Perfekt deduziert! Die verdeckte Karte ist (${p.target.join(',')}) · ${tAnz} ${tCol} ${tSym}.`;
+            const timeTag = (recApi && dedState.lastSolveMeta)
+                ? ` · ${recApi.formatTime(dedState.lastSolveMeta.elapsedMs)}${dedState.lastSolveMeta.isNewRecord ? ' (🏆 Neue Bestzeit!)' : ''}`
+                : '';
+            dedState.feedback = `✓ Perfekt deduziert! Die verdeckte Karte ist (${p.target.join(',')}) · ${tAnz} ${tCol} ${tSym}${timeTag}.`;
             dedState.feedbackTone = 'ok';
             if (typeof playSound === 'function') playSound('win');
             renderDeductionUI();
@@ -864,15 +875,33 @@
                 </div>
 
                 <!-- Prominenter Prüf- / Nächstes-Rätsel-Button -->
-                <div class="pt-1">
-                    ${dedState.solved ? `
-                        <button type="button" onclick="window.BlinkDeduction.startNewPuzzle()"
-                            class="w-full py-2.5 px-4 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg">
-                            Nächstes Rätsel →
-                        </button>
-                    ` : `
+                <div class="pt-1 space-y-2">
+                    ${dedState.solved ? (() => {
+                        const recApi = window.BlinkPuzzleRecords;
+                        const nextTier = recApi ? recApi.getNextTier(p.difficulty) : null;
+                        const sm = dedState.lastSolveMeta;
+                        const recordLine = (recApi && sm)
+                            ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-[11px] mono">
+                                <span class="font-bold text-emerald-200">Zeit: ${recApi.formatTime(sm.elapsedMs)}</span>
+                                <span class="${sm.isNewRecord ? 'text-amber-300 font-bold' : 'text-slate-300'}">${sm.isNewRecord ? '🏆 Neue Bestzeit!' : `Bestzeit: ${recApi.formatTime(sm.bestMs)}`}</span>
+                               </div>`
+                            : '';
+                        return `
+                            ${recordLine}
+                            <button type="button" onclick="window.BlinkDeduction.startNewPuzzle()"
+                                class="modal-pill-cta w-full py-2.5 px-4 rounded-full font-extrabold text-xs tracking-wide transition">
+                                Nächstes Rätsel →
+                            </button>
+                            ${nextTier ? `
+                                <button type="button" onclick="if(window.BlinkGameHub&&window.BlinkGameHub.setDeductionDiff) window.BlinkGameHub.setDeductionDiff('${nextTier.id}'); window.BlinkDeduction.startNewPuzzle('${nextTier.id}')"
+                                    class="g3-action-btn w-full py-2 px-4 rounded-full font-bold text-xs tracking-wide transition">
+                                    Nächste Stufe (${nextTier.label}) ↑
+                                </button>
+                            ` : ''}
+                        `;
+                    })() : `
                         <button type="button" onclick="window.BlinkDeduction.submitGuess()"
-                            class="w-full py-2.5 px-4 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg">
+                            class="modal-pill-cta w-full py-2.5 px-4 rounded-full font-extrabold text-xs tracking-wide transition">
                             ✓ Lösung prüfen
                         </button>
                     `}

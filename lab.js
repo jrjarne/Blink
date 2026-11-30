@@ -3118,6 +3118,10 @@
             sudokuState.emptyCount = emptyCount;
             sudokuState.diffName = diffName;
             sudokuState.solved = false;
+            sudokuState.startedAt = performance.now();
+            sudokuState.moves = 0;
+            const winBanner = document.getElementById('sdk-win-banner');
+            if (winBanner) winBanner.classList.add('hidden');
             sudokuState.solution = generateMagicSquare25();
             sudokuState.board = sudokuState.solution.map(c => [...c]);
             sudokuState.fixed = new Array(25).fill(true);
@@ -3503,12 +3507,51 @@ function selectSudokuCell(idx) {
             renderSudokuPickerUI();
 
             if (!sudokuState.solved && validRows === 5 && validCols === 5 && validDiags === 2 && !hasDuplicate) {
- sudokuState.solved = true;
- if (typeof stopGameMusic === 'function') stopGameMusic();
- playSound('win');
- if (window.BlinkHaptics) window.BlinkHaptics.burst(document.getElementById('sudoku-grid'), 'purple', 30);
- showSonnerToast('Magisches Quadrat komplett gelöst! Alle 12 Linien sind gültige Cluster.', 'success');
- }
+                sudokuState.solved = true;
+                if (typeof stopGameMusic === 'function') stopGameMusic();
+                playSound('win');
+                if (window.BlinkHaptics) window.BlinkHaptics.burst(document.getElementById('sudoku-grid'), 'purple', 30);
+
+                const recApi = window.BlinkPuzzleRecords;
+                const tier = recApi ? recApi.inferSudokuTier(sudokuState.emptyCount) : { id: 'iron', label: sudokuState.diffName || 'Iron' };
+                const elapsedMs = sudokuState.startedAt ? (performance.now() - sudokuState.startedAt) : 0;
+                const res = recApi ? recApi.recordSolve('sudoku', tier.id, elapsedMs, sudokuState.moves || null) : null;
+                const nextTier = recApi ? recApi.getNextTier(tier.id) : null;
+
+                const winBanner = document.getElementById('sdk-win-banner');
+                const winMeta = document.getElementById('sdk-win-meta');
+                const winActions = document.getElementById('sdk-win-actions');
+                if (winBanner && winMeta && winActions && recApi) {
+                    const timeStr = recApi.formatTime(res.elapsedMs);
+                    const bestStr = recApi.formatTime(res.bestMs);
+                    winMeta.innerHTML = `
+                        <span class="font-extrabold">✓ Gelöst in <span class="mono">${timeStr}</span></span>
+                        <span class="opacity-40">·</span>
+                        <span class="mono text-[11px] ${res.isNewRecord ? 'text-amber-300 font-bold' : 'opacity-85'}">
+                            ${res.isNewRecord ? '🏆 Neue Bestzeit!' : `Bestzeit (${tier.label}): ${bestStr}`}
+                        </span>
+                    `;
+                    winActions.innerHTML = `
+                        <button type="button" onclick="playSound('tick'); startSudokuGame(${sudokuState.emptyCount}, '${tier.label}')"
+                            class="modal-pill-cta px-3.5 py-1.5 rounded-full font-bold text-xs transition">
+                            Nächstes Rätsel →
+                        </button>
+                        ${nextTier ? `
+                            <button type="button" onclick="playSound('tick'); if(window.BlinkGameHub&&window.BlinkGameHub.setSudokuDiff) window.BlinkGameHub.setSudokuDiff('${nextTier.id}'); startSudokuGame(${nextTier.sudokuEmpty}, '${nextTier.label}')"
+                                class="g3-action-btn px-3.5 py-1.5 rounded-full font-bold text-xs transition">
+                                Nächste Stufe (${nextTier.label}) ↑
+                            </button>
+                        ` : ''}
+                    `;
+                    winBanner.classList.remove('hidden');
+                }
+                showSonnerToast(
+                    res && res.isNewRecord
+                        ? `Sudoku gelöst in ${recApi.formatTime(res.elapsedMs)} — 🏆 Neue Bestzeit!`
+                        : 'Magisches Quadrat komplett gelöst! Alle 12 Linien sind gültige Cluster.',
+                    'success'
+                );
+            }
         }
 
      // --- C) TAKTISCHER TRAININGSMODUS (ENDGAME-PUZZLES: 5× STANDARD & 5× CLUSTER) ---
@@ -3740,6 +3783,13 @@ function selectSudokuCell(idx) {
             endgameState.selectedHandIdx = null;
             endgameState.movesMade = 0;
             endgameState.status = 'playing';
+            endgameState.startedAt = performance.now();
+            if (!endgameState.diffId) {
+                const lvlToId = { 1: 'iron', 2: 'silver', 3: 'gold', 4: 'diamond', 5: 'grandmaster' };
+                endgameState.diffId = lvlToId[puz.level] || 'iron';
+            }
+            const egWinBanner = document.getElementById('eg-win-banner');
+            if (egWinBanner) egWinBanner.classList.add('hidden');
 
             const fb = document.getElementById('eg-feedback-text');
             if (fb) fb.textContent = `Lege alle ${puz.hand.length} Handkarten in der richtigen Reihenfolge ab, ohne ein Deadlock auszulösen.`;
@@ -3795,6 +3845,7 @@ function selectSudokuCell(idx) {
         function startEndgameByConfig(mode = 'normal', diffId = 'iron') {
             const safeMode = mode === 'cluster' ? 'cluster' : 'normal';
             endgameState.activeMode = safeMode;
+            endgameState.diffId = diffId || 'iron';
             if (diffId === 'challenger') {
                 generateRandomEndgamePuzzle(safeMode, 7, true);
                 return;
@@ -3804,6 +3855,22 @@ function selectSudokuCell(idx) {
             const modePuzzles = ENDGAME_PUZZLES.filter(p => p.mode === safeMode);
             const match = modePuzzles.find(p => p.level === targetLevel) || modePuzzles[0];
             if (match) loadEndgamePuzzle(match);
+        }
+
+        function startNextEndgamePuzzle(nextDiffId = null) {
+            const mode = endgameState.activeMode || 'normal';
+            const targetDiff = nextDiffId || endgameState.diffId || 'iron';
+            if (nextDiffId && window.BlinkGameHub && typeof window.BlinkGameHub.setEndgameDiff === 'function') {
+                window.BlinkGameHub.setEndgameDiff(nextDiffId);
+            }
+            endgameState.diffId = targetDiff;
+            if (!nextDiffId) {
+                // Gleiche Stufe: generiere ein frisches Zufalls-Endspiel mit passender Zugzahl
+                const lenMap = { iron: 3, silver: 4, gold: 4, diamond: 5, grandmaster: 6, challenger: 7 };
+                generateRandomEndgamePuzzle(mode, lenMap[targetDiff] || 4, targetDiff === 'challenger');
+                return;
+            }
+            startEndgameByConfig(mode, targetDiff);
         }
 
         function selectEndgameHandCard(idx) {
@@ -3851,8 +3918,45 @@ function selectSudokuCell(idx) {
  endgameState.solvedIds.add(endgameState.currentPuzzle.id);
  localStorage.setItem('blink_endgame_solved_v1', JSON.stringify([...endgameState.solvedIds]));
  }
+ const recApi = window.BlinkPuzzleRecords;
+ const diffId = endgameState.diffId || 'iron';
+ const tier = recApi ? recApi.getTierById(diffId) : { id: diffId, label: diffId };
+ const nextTier = recApi ? recApi.getNextTier(diffId) : null;
+ const elapsedMs = endgameState.startedAt ? (performance.now() - endgameState.startedAt) : 0;
+ const res = recApi ? recApi.recordSolve('endgame', `${mode}:${diffId}`, elapsedMs, endgameState.movesMade) : null;
+
+ const egBanner = document.getElementById('eg-win-banner');
+ const egMeta = document.getElementById('eg-win-meta');
+ const egActions = document.getElementById('eg-win-actions');
+ if (egBanner && egMeta && egActions && recApi) {
+     egMeta.innerHTML = `
+         <span class="font-extrabold">✓ Gelöst in <span class="mono">${recApi.formatTime(res.elapsedMs)}</span></span>
+         <span class="opacity-40">·</span>
+         <span class="mono text-[11px] ${res.isNewRecord ? 'text-amber-300 font-bold' : 'opacity-85'}">
+             ${res.isNewRecord ? '🏆 Neue Bestzeit!' : `Bestzeit (${tier.label}): ${recApi.formatTime(res.bestMs)}`}
+         </span>
+     `;
+     egActions.innerHTML = `
+         <button type="button" onclick="startNextEndgamePuzzle(null)"
+             class="modal-pill-cta px-3.5 py-1.5 rounded-full font-bold text-xs transition">
+             Nächstes Rätsel →
+         </button>
+         ${nextTier ? `
+             <button type="button" onclick="startNextEndgamePuzzle('${nextTier.id}')"
+                 class="g3-action-btn px-3.5 py-1.5 rounded-full font-bold text-xs transition">
+                 Nächste Stufe (${nextTier.label}) ↑
+             </button>
+         ` : ''}
+     `;
+     egBanner.classList.remove('hidden');
+ }
  if (fb) fb.textContent = `Perfekt gelöst! Alle ${endgameState.currentPuzzle.hand.length} Handkarten ohne Deadlock ausgespielt.`;
- showSonnerToast('Endgame-Puzzle gelöst!', 'success');
+ showSonnerToast(
+     res && res.isNewRecord
+         ? `Endgame gelöst in ${recApi.formatTime(res.elapsedMs)} — 🏆 Neue Bestzeit!`
+         : 'Endgame-Puzzle gelöst!',
+     'success'
+ );
  } else {
  const anyMoveLeft = endgameState.hand.some(c =>
  endgameState.piles.some((_, pIdx) => canPlayEndgameCard(c, endgameState.piles, pIdx, mode))
