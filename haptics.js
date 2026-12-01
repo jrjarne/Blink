@@ -1436,8 +1436,8 @@
             positionTooltipSmart(tip, rect.width, xPct);
         }
 
-        stage.addEventListener('pointermove', (e) => handlePointer(e, e.buttons === 1));
-        stage.addEventListener('pointerdown', (e) => handlePointer(e, true));
+        stage.addEventListener('pointermove', (e) => handlePointer(e, e.buttons === 1), { passive: true });
+        stage.addEventListener('pointerdown', (e) => handlePointer(e, true), { passive: true });
         stage.addEventListener('pointerleave', () => {
             lastHoverM = null;
             line.style.opacity = '0';

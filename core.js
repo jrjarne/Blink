@@ -1082,7 +1082,14 @@
             moveSlidingPill('models-mode-tabs', `model-tab-${modelPageId}`);
         }
 
-        window.addEventListener('resize', syncAllSlidingPills);
+        let _pillResizeRaf = 0;
+        window.addEventListener('resize', () => {
+            if (_pillResizeRaf) return;
+            _pillResizeRaf = requestAnimationFrame(() => {
+                _pillResizeRaf = 0;
+                syncAllSlidingPills();
+            });
+        }, { passive: true });
 
         const CARDS_60 = [
             [1,4,0],[4,2,2],[1,5,2],[0,2,4],[4,1,1],[0,0,5],[0,1,3],[0,2,0],[4,4,0],[4,4,3],
@@ -2991,6 +2998,88 @@
                 recordSolve,
                 getRecord
             };
+        })();
+
+        // ============================================================================
+        // APPLE-FEINSCHLIFF: iOS-SHEET-TIEFE & ROLLENDE ZAHLEN (NUMBER ROLL)
+        // ============================================================================
+        (function initApplePolish() {
+            // 1. iOS-Sheet-Tiefe: erkennt jedes geöffnete Modal automatisch (gecachte Knoten)
+            let modalNodes = [];
+            function syncSheetDepth() {
+                let anyOpen = false;
+                for (let i = 0; i < modalNodes.length; i++) {
+                    if (!modalNodes[i].classList.contains('hidden')) {
+                        anyOpen = true;
+                        break;
+                    }
+                }
+                document.body.classList.toggle('ios-sheet-open', anyOpen);
+            }
+
+            // 2. Rollende Zahlen (sanfter Richtungs-Roll bei Zahlenänderung ohne Reflow-Thrashing)
+            const WATCHED_IDS = [
+                'player-deck-count',
+                'vh-deck-count',
+                'ai-total-remaining',
+                'score-player-total',
+                'score-ai-total',
+                'eg-solved-counter',
+                'eg-moves-pill',
+                'mc-clu-k-val',
+                'mc-conv-status',
+                'sdk-stat-rows',
+                'sdk-stat-cols',
+                'sdk-stat-diags'
+            ];
+
+            function parseLeadingNum(txt) {
+                const m = String(txt || '').match(/-?\d+(?:[.,]\d+)?/);
+                return m ? parseFloat(m[0].replace(',', '.')) : null;
+            }
+
+            function triggerRoll(el, prevVal, nextVal) {
+                const dirCls = (prevVal !== null && nextVal !== null && nextVal < prevVal)
+                    ? 'num-roll-down'
+                    : 'num-roll-up';
+                el.classList.remove('num-roll-up', 'num-roll-down');
+                requestAnimationFrame(() => {
+                    el.classList.add(dirCls);
+                });
+            }
+
+            function setup() {
+                modalNodes = Array.from(document.querySelectorAll('[id$="-modal"]'));
+                const modalObserver = new MutationObserver(syncSheetDepth);
+                for (let i = 0; i < modalNodes.length; i++) {
+                    modalObserver.observe(modalNodes[i], { attributes: true, attributeFilter: ['class'] });
+                }
+                syncSheetDepth();
+
+                WATCHED_IDS.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    let lastText = el.textContent;
+                    let lastNum = parseLeadingNum(lastText);
+                    const obs = new MutationObserver(() => {
+                        const curText = el.textContent;
+                        if (curText === lastText) return;
+                        const curNum = parseLeadingNum(curText);
+                        triggerRoll(el, lastNum, curNum);
+                        lastText = curText;
+                        lastNum = curNum;
+                    });
+                    obs.observe(el, { characterData: true, childList: true });
+                });
+            }
+
+            window.BlinkApplePolish = { syncSheetDepth, triggerRoll };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', setup);
+            } else {
+                setup();
+            }
         })();
 
         // ============================================================================

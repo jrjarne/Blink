@@ -3142,14 +3142,6 @@
             sudokuState.selectedCell = sudokuState.fixed.findIndex(f => !f);
             if (window.BlinkUnifiedPhysics) requestAnimationFrame(() => window.BlinkUnifiedPhysics.animateGridDealWave('#sudoku-grid > button', 14));
 
-            [10, 14, 17].forEach(n => {
-                const btn = document.getElementById(`sdk-diff-${n}`);
-                if (!btn) return;
-                btn.className = n === emptyCount
-                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-950 transition'
-                    : 'px-3 py-1 rounded-full text-xs font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition';
-            });
-
             renderSudokuUI();
             syncActiveGameModeMusic();
         }

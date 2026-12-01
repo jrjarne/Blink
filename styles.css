@@ -1,6 +1,6 @@
-/* ============================================================================
-   BLINK PLATFORM — BEREINIGTES STYLESHEET (100% KASKADEN-IDENTISCH)
-   Automatisch dedupliziert: 0 überschriebene Duplikate, 0 doppelte Keyframes
+﻿/* ============================================================================
+   BLINK PLATFORM â€” BEREINIGTES STYLESHEET (100% KASKADEN-IDENTISCH)
+   Automatisch dedupliziert: 0 Ã¼berschriebene Duplikate, 0 doppelte Keyframes
    ============================================================================ */
 
 
@@ -71,7 +71,7 @@
   outline: none !important;
 }
 
-/* --- MODERNE, MINIMALISTISCHE DROPDOWNS & POPOVER-MENÜS --- */
+/* --- MODERNE, MINIMALISTISCHE DROPDOWNS & POPOVER-MENÃœS --- */
 .fu-select {
   appearance: none;
   -webkit-appearance: none;
@@ -747,7 +747,7 @@ canvas {
 [data-theme="foerde-midnight"] .sliding-pill-cyan { box-shadow: 0 0 18px rgba(34, 211, 238, 0.6); }
 [data-theme="foerde-midnight"] .sliding-pill-purple { box-shadow: 0 0 18px rgba(168, 85, 247, 0.6); }
 
-/* --- KOMPROMISSLOSE HAPTIK (BALATRO × APPLE TACTILE SYSTEM) --- */
+/* --- KOMPROMISSLOSE HAPTIK (BALATRO Ã— APPLE TACTILE SYSTEM) --- */
 :root {
   --spring-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --spring-balatro: cubic-bezier(0.22, 1.28, 0.36, 1);
@@ -978,7 +978,7 @@ body.haptic-is-dragging, body.haptic-is-dragging * {
   box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.16);
 }
 
-/* --- UI 2027 UPGRADE — LIQUID GLASS · HARDWARE DEPTH · SPATIAL MOTION · ⌘K --- */
+/* --- UI 2027 UPGRADE â€” LIQUID GLASS Â· HARDWARE DEPTH Â· SPATIAL MOTION Â· âŒ˜K --- */
 h1, h2, h3, .heading-font {
   letter-spacing: -0.032em; text-wrap: balance;
 }
@@ -1071,14 +1071,14 @@ body.modal-sheet-open > #models-shared-bar {
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 [data-theme="onyx-oled"] .pill-btn-active { color: #ffffff !important; }
-[data-theme="onyx-oled"] [id^="sdk-diff-"].bg-white, [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
-[data-theme="onyx-oled"] [id^="eg-switch-"].bg-white, [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
+[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
+[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
 [data-theme="onyx-oled"] [id^="phase-met-"].bg-white, [data-theme="onyx-oled"] [id^="brain-rule-"].bg-white {
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
-[data-theme="academic-light"] [id^="sdk-diff-"].bg-white,
+[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="sdk-mode-"].bg-white,
-[data-theme="academic-light"] [id^="eg-switch-"].bg-white,
+[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="mc-dist-"].bg-white,
 [data-theme="academic-light"] [id^="phase-met-"].bg-white,
 [data-theme="academic-light"] [id^="brain-rule-"].bg-white {
@@ -1231,7 +1231,7 @@ input[type="range"]::-moz-range-thumb {
   background: rgba(255, 255, 255, 0.96); border-color: rgba(24, 24, 27, 0.16);
 }
 
-/* --- UI 2027 FINAL POLISH — INSET GROUPS · CONCENTRIC · CHARTS --- */
+/* --- UI 2027 FINAL POLISH â€” INSET GROUPS Â· CONCENTRIC Â· CHARTS --- */
 .aceternity-bento-card .rounded-2xl, .fu-card .rounded-2xl {
   border-radius: 15px;
 }
@@ -1409,7 +1409,7 @@ input[type="range"]::-moz-range-thumb {
 }
 [data-theme="academic-light"] .apple-chart-tt-foot { border-top-color: rgba(24, 24, 27, 0.08); }
 
-/* --- MODELL-ANSICHTEN LIQUID GLASS · KARTEN-TILT-LIFT · MODAL-PILLS --- */
+/* --- MODELL-ANSICHTEN LIQUID GLASS Â· KARTEN-TILT-LIFT Â· MODAL-PILLS --- */
 #card-list-grid > button:hover, #adv-cards-grid > div:hover {
   --card-lift: -5px; --card-scale: 1.03; z-index: 12;
 }
@@ -1536,7 +1536,7 @@ mjx-container[display="true"] {
   #page-advanced-model > div:first-child, #page-lesson > div:first-child, #page-lab > div:first-child {
     padding: 6px 10px !important; gap: 6px !important;
   }
-  #models-mode-tabs, #game-mode-tabs, #lesson-mode-tabs, #lab-mode-tabs, #adv-struct-tabs,
+  #models-mode-tabs, #game-mode-tabs, #lab-mode-tabs, #adv-struct-tabs,
   #basic-layout-tabs, #basic-2d-tabs {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -1551,7 +1551,7 @@ mjx-container[display="true"] {
   #basic-2d-tabs::-webkit-scrollbar {
     display: none;
   }
-  #models-mode-tabs button, #game-mode-tabs button, #lesson-mode-tabs button, #lab-mode-tabs button,
+  #models-mode-tabs button, #game-mode-tabs button button, #lab-mode-tabs button,
   #adv-struct-tabs button, #basic-layout-tabs button, #basic-2d-tabs button {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
@@ -1664,7 +1664,7 @@ mjx-container[display="true"] {
   #ma-quality-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 
-/* --- HERO 3D PHYSIK-ENGINE — FEDER-PARALLAXE · EINZELFOKUS · 3D-KANTE · SCHATTEN --- */
+/* --- HERO 3D PHYSIK-ENGINE â€” FEDER-PARALLAXE Â· EINZELFOKUS Â· 3D-KANTE Â· SCHATTEN --- */
 .hero-3d-container.hero-physics-active { position: relative; perspective: 1180px; }
 .hero-3d-container.hero-physics-active .hero-card-group { transition: none !important; will-change: transform; }
 .hero-3d-container.hero-physics-active .hero-slot.left,
@@ -1759,7 +1759,7 @@ mjx-container[display="true"] {
   background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.09) 50%, transparent 78%);
 }
 
-/* --- ERWEITERTE SPIEL- & UI-PHYSIK — LIQUID STRETCH · CASCADE · DAILY · SUDOKU --- */
+/* --- ERWEITERTE SPIEL- & UI-PHYSIK â€” LIQUID STRETCH Â· CASCADE Â· DAILY Â· SUDOKU --- */
 .sliding-pill-bg.is-liquid-spring, #nav-indicator.is-liquid-spring {
   transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease, opacity 180ms ease !important;
   will-change: transform, width;
@@ -1843,14 +1843,14 @@ mjx-container[display="true"] {
   box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.22), 0 10px 22px -8px rgba(15, 23, 42, 0.25) !important;
 }
 
-/* --- HERO-KARTEN FREI ÜBER DEN BOX-RAND SCHWEBEN LASSEN (KEIN CLIPPING) --- */
+/* --- HERO-KARTEN FREI ÃœBER DEN BOX-RAND SCHWEBEN LASSEN (KEIN CLIPPING) --- */
 .aceternity-bento-card:has(#hero-3d-wrapper) { overflow: visible !important; z-index: 20; }
 .aceternity-bento-card:has(#hero-3d-wrapper)::before { border-radius: inherit; }
 .aceternity-bento-card:has(#hero-3d-wrapper) > .blur-2xl { inset: 0; height: auto; clip-path: inset(0 round 1.5rem); }
 .hero-3d-container { overflow: visible !important; }
 #page-home { overflow-x: hidden; }
 
-/* --- EINHEITLICHE KARTENPHYSIK FÜR ALLE 6 SPIELMODI --- */
+/* --- EINHEITLICHE KARTENPHYSIK FÃœR ALLE 6 SPIELMODI --- */
 .game-card, #center-pile-0, #center-pile-1, #center-pile-2, #vh-discard-pile, [id^="vh-card-"] {
   position: relative;
   overflow: hidden;
@@ -1977,7 +1977,7 @@ mjx-container[display="true"] {
 }
 .phys-deck-recoil { animation: physDeckRecoil 240ms var(--spring-apple) !important; }
 
-/* --- ABLAGESTAPEL & HANDKARTEN IMMER GERADE (KEIN SCHIEFSTAND · KEIN VERSCHIEBEN) --- */
+/* --- ABLAGESTAPEL & HANDKARTEN IMMER GERADE (KEIN SCHIEFSTAND Â· KEIN VERSCHIEBEN) --- */
 .game-card, #center-pile-0, #center-pile-1, #center-pile-2, #vh-discard-pile, [id^="vh-card-"],
 [id^="eg-pile-"] {
   --tilt-rx: 0deg !important;
@@ -1999,7 +1999,7 @@ mjx-container[display="true"] {
 /* --- FIX: GEZOGENE KARTE NIEMALS DURCH CSS-ANIMATION/POSITION NACH OBEN LINKS --- */
 .haptic-drag-ghost { position: fixed !important; animation: none !important; transition: none !important; }
 
-/* --- APPLE SETTINGS SHEET — BREITES 2-SPALTEN-LAYOUT & VISUELLE THEME-VORSCHAU --- */
+/* --- APPLE SETTINGS SHEET â€” BREITES 2-SPALTEN-LAYOUT & VISUELLE THEME-VORSCHAU --- */
 .apple-settings-sheet {
   background: rgba(11, 16, 28, 0.84) !important; border: 1px solid rgba(255, 255, 255, 0.13) !important;
 }
@@ -2191,7 +2191,7 @@ mjx-container[display="true"] {
   .apple-theme-name { font-size: 10.5px; }
 }
 
-/* --- APPLE PROFIL-SHEET — MENSCHLICHER CHARAKTER-EDITOR (ALLE 6 THEMES) --- */
+/* --- APPLE PROFIL-SHEET â€” MENSCHLICHER CHARAKTER-EDITOR (ALLE 6 THEMES) --- */
 .profile-preview-stage {
   background: rgba(6, 10, 20, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2325,7 +2325,7 @@ mjx-container[display="true"] {
   background: rgba(255, 255, 255, 0.68); border-color: rgba(24, 24, 27, 0.10); color: #585854;
 }
 
-/* --- APPLE SHEETS — CODIERUNG · SPIELREGELN · ELO-RANGLISTE (ALLE 3 THEMES) --- */
+/* --- APPLE SHEETS â€” CODIERUNG Â· SPIELREGELN Â· ELO-RANGLISTE (ALLE 3 THEMES) --- */
 .apple-mapping-table-wrap { padding: 0 !important; }
 .apple-mapping-table { width: 100%; min-width: 500px; }
 .apple-mapping-table thead tr {
@@ -2444,7 +2444,7 @@ mjx-container[display="true"] {
 .apple-elo-badges-row { border-top: 1px solid rgba(255, 255, 255, 0.07); }
 [data-theme="academic-light"] .apple-elo-badges-row { border-top-color: rgba(24, 24, 27, 0.08); }
 
-/* --- REGELBUTTONS IN ALLEN 6 MODI · FIXE GRÖSSE FÜR CODIERUNG & REGELMENÜ --- */
+/* --- REGELBUTTONS IN ALLEN 6 MODI Â· FIXE GRÃ–SSE FÃœR CODIERUNG & REGELMENÃœ --- */
 .game-rules-pill-btn {
   background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.11); color: #cbd5e1;
 }
@@ -2472,7 +2472,7 @@ mjx-container[display="true"] {
   .apple-mapping-table-wrap { height: auto !important; min-height: 328px !important; max-height: none !important; }
 }
 
-/* --- MODELL-REITER 2027 UPGRADE — LIQUID GLASS HUDS · SPLIT-VIEW · THEME-MATRIZEN --- */
+/* --- MODELL-REITER 2027 UPGRADE â€” LIQUID GLASS HUDS Â· SPLIT-VIEW Â· THEME-MATRIZEN --- */
 body[data-page="basic-model"] { --ambient-c1: rgba(34, 211, 238, 0.13); --ambient-c2: rgba(56, 189, 248, 0.08); }
 body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --ambient-c2: rgba(34, 211, 238, 0.08); }
 .split-resizer-bar { width: 1px; background-color: rgba(255, 255, 255, 0.08); }
@@ -2721,7 +2721,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #111111;
 }
 
-/* --- MULTIPLAYER 2.0 — QR-CODE & KURSRAUM --- */
+/* --- MULTIPLAYER 2.0 â€” QR-CODE & KURSRAUM --- */
 .mp-qr-frame {
   padding: 8px;
   border-radius: 16px;
@@ -2818,7 +2818,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-/* --- VERHÖR: ZUG-POPUP („DU BIST DRAN!“) & AKTIVER HANDKARTEN-FOKUS --- */
+/* --- VERHÃ–R: ZUG-POPUP (â€žDU BIST DRAN!â€œ) & AKTIVER HANDKARTEN-FOKUS --- */
 .vh-turn-toast {
   position: fixed;
   top: 84px;
@@ -2858,7 +2858,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-/* Minimalistisches Verhör-Overlay (alle 6 Themes) */
+/* Minimalistisches VerhÃ¶r-Overlay (alle 6 Themes) */
 @keyframes vhIntEnter {
   from { opacity: 0; transform: translateY(6px) scale(0.985); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -3151,7 +3151,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 }
 [data-theme="onyx-oled"] .h2h-summary-banner { background: #101012; border-color: rgba(255, 255, 255, 0.12); }
 
-/* --- VERHÖR: KOMPAKTE HANDREIHE · PRÄGNANTER CLUSTER-BUTTON · PRÜF-HIGHLIGHT --- */
+/* --- VERHÃ–R: KOMPAKTE HANDREIHE Â· PRÃ„GNANTER CLUSTER-BUTTON Â· PRÃœF-HIGHLIGHT --- */
 .vh-hand-compact-row {
   display: flex;
   flex-wrap: wrap;
@@ -3175,7 +3175,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   z-index: 16;
 }
 
-/* --- SUNRISE ON THE REAPING — HELLES PANEM-THEME (ERSETZT ACADEMIC-LIGHT) --- */
+/* --- SUNRISE ON THE REAPING â€” HELLES PANEM-THEME (ERSETZT ACADEMIC-LIGHT) --- */
 [data-theme="academic-light"] {
   --bg-base: #f7eef4;
   --bg-surface: rgba(255, 253, 251, 0.84);
@@ -3479,7 +3479,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: #ffffff !important; background-color: #ffffff !important;
 }
 
-/* --- MINI-VORSCHAUEN FÜR DIE 3 NEUEN THEMES (IMMER ECHTE FARBEN) --- */
+/* --- MINI-VORSCHAUEN FÃœR DIE 3 NEUEN THEMES (IMMER ECHTE FARBEN) --- */
 .theme-preview-gargantua {
   background: radial-gradient(circle at 50% 62%, rgba(251, 191, 36, 0.44), rgba(234, 88, 12, 0.22) 38%, transparent 66%), #070504 !important;
   border-color: rgba(245, 158, 11, 0.42) !important;
@@ -3513,7 +3513,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 .theme-preview-kachow .tp-pill { background: #e11d2e !important; opacity: 1 !important; }
 .theme-preview-kachow .tp-card { background: #17171c !important; border: 1px solid rgba(225, 29, 46, 0.30); }
 
-/* --- THEME 4: GARGANTUA · INTERSTELLAR (SCHWARZES LOCH · AMBER · KUPFER · STERNE) --- */
+/* --- THEME 4: GARGANTUA Â· INTERSTELLAR (SCHWARZES LOCH Â· AMBER Â· KUPFER Â· STERNE) --- */
 [data-theme="gargantua-interstellar"] {
   --bg-base: #060403;
   --bg-surface: rgba(20, 13, 8, 0.80);
@@ -3611,7 +3611,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: rgba(18, 11, 7, 0.90) !important; border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
-/* --- THEME 5: ARRAKIS · DUNE (CLEAN DESERT MINIMAL · SANDSTEIN · SPICE-BLAU) --- */
+/* --- THEME 5: ARRAKIS Â· DUNE (CLEAN DESERT MINIMAL Â· SANDSTEIN Â· SPICE-BLAU) --- */
 [data-theme="arrakis-dune"] {
   --bg-base: #f2e9dc;
   --bg-surface: rgba(255, 252, 247, 0.88);
@@ -3796,7 +3796,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: #ffffff !important; background-color: #ffffff !important;
 }
 
-/* --- THEME 6: KA-CHOW! · MODERN MOTORSPORT (CARBON-ASPHALT · RENNROT · BLITZGELB) --- */
+/* --- THEME 6: KA-CHOW! Â· MODERN MOTORSPORT (CARBON-ASPHALT Â· RENNROT Â· BLITZGELB) --- */
 [data-theme="kachow-cars"] {
   --bg-base: #0d0d10;
   --bg-surface: rgba(22, 22, 26, 0.86);
@@ -3918,7 +3918,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: #ffffff !important; background-color: #ffffff !important;
 }
 
-/* --- KONTRAST- & LESBARKEITS-FIX FÜR ALLE NEUEN THEMES --- */
+/* --- KONTRAST- & LESBARKEITS-FIX FÃœR ALLE NEUEN THEMES --- */
 [data-theme="arrakis-dune"] #panel-3d > div.absolute,
 [data-theme="arrakis-dune"] #panel-adv-3d > div.absolute {
   background: rgba(255, 251, 244, 0.88) !important;
@@ -3969,7 +3969,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background-color: rgba(2, 132, 199, 0.12) !important; color: #0369a1 !important; font-weight: 700;
 }
 [data-theme="arrakis-dune"] .apple-hud-toggle-btn, [data-theme="arrakis-dune"] .apple-set-test-btn,
-[data-theme="arrakis-dune"] .game-rules-pill-btn, [data-theme="arrakis-dune"] .apple-replay-btn,
+[data-theme="arrakis-dune"] .game-rules-pill-btn,
 [data-theme="arrakis-dune"] .apple-fullspace-btn, [data-theme="arrakis-dune"] .apple-filter-chip,
 [data-theme="arrakis-dune"] .apple-mat-cell, [data-theme="arrakis-dune"] .apple-chain-chip,
 [data-theme="arrakis-dune"] .profile-hair-btn, [data-theme="arrakis-dune"] .profile-chip {
@@ -3979,7 +3979,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 }
 [data-theme="arrakis-dune"] .apple-hud-toggle-btn:hover,
 [data-theme="arrakis-dune"] .apple-set-test-btn:hover,
-[data-theme="arrakis-dune"] .game-rules-pill-btn:hover, [data-theme="arrakis-dune"] .apple-replay-btn:hover,
+[data-theme="arrakis-dune"] .game-rules-pill-btn:hover,
 [data-theme="arrakis-dune"] .apple-fullspace-btn:hover,
 [data-theme="arrakis-dune"] .apple-filter-chip:hover, [data-theme="arrakis-dune"] .profile-hair-btn:hover,
 [data-theme="arrakis-dune"] .profile-chip:hover {
@@ -4015,9 +4015,9 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="arrakis-dune"] .apple-inset-name-input {
   color: #241911 !important; background: transparent !important; border-color: transparent !important;
 }
-[data-theme="arrakis-dune"] [id^="sdk-diff-"].bg-white,
+[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="sdk-mode-"].bg-white,
-[data-theme="arrakis-dune"] [id^="eg-switch-"].bg-white,
+[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="mc-dist-"].bg-white,
 [data-theme="arrakis-dune"] [id^="phase-met-"].bg-white,
 [data-theme="arrakis-dune"] [id^="brain-rule-"].bg-white,
@@ -4177,9 +4177,9 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="gargantua-interstellar"] .vh-cluster-cta-btn * {
   color: #160b04 !important;
 }
-[data-theme="gargantua-interstellar"] [id^="sdk-diff-"].bg-white,
+[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="sdk-mode-"].bg-white,
-[data-theme="gargantua-interstellar"] [id^="eg-switch-"].bg-white,
+[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="mc-dist-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="phase-met-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="brain-rule-"].bg-white {
@@ -4189,9 +4189,9 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="kachow-cars"] .modal-pill-cta *, [data-theme="kachow-cars"] .vh-cluster-cta-btn * {
   color: #ffffff !important;
 }
-[data-theme="kachow-cars"] [id^="sdk-diff-"].bg-white,
+[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="sdk-mode-"].bg-white,
-[data-theme="kachow-cars"] [id^="eg-switch-"].bg-white,
+[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="mc-dist-"].bg-white,
 [data-theme="kachow-cars"] [id^="phase-met-"].bg-white,
 [data-theme="kachow-cars"] [id^="brain-rule-"].bg-white {
@@ -4294,7 +4294,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   }
 }
 
-/* Desktop & Laptop (3-Spalten-PC-Ansicht ab 1180px): einheitliche Fensterhöhe & KEIN Scrollen */
+/* Desktop & Laptop (3-Spalten-PC-Ansicht ab 1180px): einheitliche FensterhÃ¶he & KEIN Scrollen */
 @media (min-width: 1180px) {
   :root {
     --g3-stage-h: clamp(480px, calc(100dvh - 104px), 840px);
@@ -4330,7 +4330,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     padding-right: 2px;
   }
 
-  /* Einheitliche Fenster-Größe & Proportion für ALLE 6 Spielmodi */
+  /* Einheitliche Fenster-GrÃ¶ÃŸe & Proportion fÃ¼r ALLE 6 Spielmodi */
   #game-view-arena:not(.hidden),
   #game-view-verhoer:not(.hidden),
   #game-view-daily:not(.hidden),
@@ -4341,7 +4341,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     max-height: var(--g3-stage-h) !important;
   }
 
-  /* 1. Blink-Arena: exakte Bühnenhöhe, zentrierte & größere Handkarten unter den Ablagestapeln */
+  /* 1. Blink-Arena: exakte BÃ¼hnenhÃ¶he, zentrierte & grÃ¶ÃŸere Handkarten unter den Ablagestapeln */
   #game-view-arena > .grid {
     height: 100% !important;
   }
@@ -4394,7 +4394,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     width: clamp(68px, 10.2dvh, 94px) !important;
   }
 
-  /* 2. Das Verhör: 1 großes Fenster in der Lobby, volle Bühnenhöhe ohne Scrollen im Fokusmodus */
+  /* 2. Das VerhÃ¶r: 1 groÃŸes Fenster in der Lobby, volle BÃ¼hnenhÃ¶he ohne Scrollen im Fokusmodus */
   #game-view-verhoer:not(.hidden) {
     display: flex !important;
     flex-direction: column !important;
@@ -4439,7 +4439,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   #vh-player-trios { max-height: calc(var(--g3-stage-h) - 210px) !important; }
   #vh-bot-trios { max-height: calc(var(--g3-stage-h) - 265px) !important; }
 
-  /* 3–6. Daily Challenge, Blink-Sudoku, Endgame-Puzzles & Cluster-Cascade: identische Bühnenhöhe & 0 Scrollen */
+  /* 3â€“6. Daily Challenge, Blink-Sudoku, Endgame-Puzzles & Cluster-Cascade: identische BÃ¼hnenhÃ¶he & 0 Scrollen */
   #game-view-daily .g3-puzzle-board-host,
   #game-view-sudoku .g3-puzzle-board-host,
   #game-view-endgame .g3-puzzle-board-host,
@@ -4461,7 +4461,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     margin-bottom: 0 !important;
   }
 
-  /* Daily 4×3 proportional in Bühnenhöhe */
+  /* Daily 4Ã—3 proportional in BÃ¼hnenhÃ¶he */
   #daily-cards-grid {
     width: 100% !important;
     max-width: min(680px, calc((var(--g3-stage-h) - 165px) * 1.06)) !important;
@@ -4469,7 +4469,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     gap: clamp(6px, 1dvh, 12px) !important;
   }
 
-  /* Blink-Sudoku 5×5 proportional in Bühnenhöhe (nie höher als die Bühne!) */
+  /* Blink-Sudoku 5Ã—5 proportional in BÃ¼hnenhÃ¶he (nie hÃ¶her als die BÃ¼hne!) */
   #sudoku-grid,
   .g3-shell.is-focus-puzzle #sudoku-grid {
     width: 100% !important;
@@ -4478,7 +4478,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     gap: clamp(4px, 0.75dvh, 8px) !important;
   }
 
-  /* Cluster-Cascade 5×5 proportional in Bühnenhöhe */
+  /* Cluster-Cascade 5Ã—5 proportional in BÃ¼hnenhÃ¶he */
   #game-view-cascade .max-w-\[480px\] {
     max-width: min(450px, calc((var(--g3-stage-h) - 190px) * 0.65)) !important;
     margin: auto !important;
@@ -4490,7 +4490,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     gap: clamp(4px, 0.7dvh, 8px) !important;
   }
 
-  /* Endgame-Puzzles: zentrierte Stapel & Handkarten proportional in Bühnenhöhe */
+  /* Endgame-Puzzles: zentrierte Stapel & Handkarten proportional in BÃ¼hnenhÃ¶he */
   #eg-piles-container {
     gap: clamp(16px, 2.5vw, 32px) !important;
   }
@@ -4510,7 +4510,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
     width: clamp(96px, 15.2dvh, 152px) !important;
   }
 
-  /* Rechtes Werkzeug-Dock im Rätsel-Fokusmodus kompakt halten (kein Scrollen im Baukasten) */
+  /* Rechtes Werkzeug-Dock im RÃ¤tsel-Fokusmodus kompakt halten (kein Scrollen im Baukasten) */
   .g3-right-dock .aceternity-bento-card {
     padding: 14px 16px !important;
   }
@@ -4966,7 +4966,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.52); color: #fffbeb;
 }
 
-/* --- EINHEITLICHE REGEL-ICONS & HARMONISCHER „CLUSTER RUFEN!“-BUTTON (ALLE 6 THEMES) --- */
+/* --- EINHEITLICHE REGEL-ICONS & HARMONISCHER â€žCLUSTER RUFEN!â€œ-BUTTON (ALLE 6 THEMES) --- */
 .g3-verhoer-focus-rules { display: none !important; }
 .g3-shell.is-focus-verhoer .g3-verhoer-focus-rules { display: inline-flex !important; }
 .g3-abort-btn {
@@ -4990,7 +4990,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   opacity: 0.42 !important;
 }
 
-/* --- 1. FIX: START-OVERLAY BÜNDIG OHNE ABGESCHNITTENE OBERKANTE --- */
+/* --- 1. FIX: START-OVERLAY BÃœNDIG OHNE ABGESCHNITTENE OBERKANTE --- */
 .g3-puzzle-board-host { position: relative !important; overflow: hidden !important; }
 .g3-puzzle-lobby-overlay {
   backdrop-filter: blur(12px);
@@ -5014,8 +5014,8 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 }
 
 /* --- 2. WEBSITE-WEITE VEREINHEITLICHUNG ALLER SWITCH-BUTTONS (G3-SEG-DESIGN) --- */
-#models-mode-tabs, #game-mode-tabs, #lab-mode-tabs, #lesson-mode-tabs, #basic-layout-tabs, #basic-2d-tabs,
-#adv-struct-tabs, #mapping-mode-tabs, #game-info-mode-tabs, #profile-sheet-tabs, .apple-seg-rail,
+#models-mode-tabs, #game-mode-tabs, #lab-mode-tabs, #basic-layout-tabs, #basic-2d-tabs,
+#adv-struct-tabs, #mapping-mode-tabs, .apple-seg-rail,
 .apple-cam-rail {
   padding: 3px !important;
   gap: 3px !important;
@@ -5037,7 +5037,7 @@ body[data-page="game"] #nav-indicator {
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow: none !important;
 }
-[id^="sdk-diff-"].bg-white, [id^="sdk-mode-"].bg-white, [id^="eg-switch-"].bg-white,
+[id^="sdk-mode-"].bg-white,
 [id^="mc-dist-"].bg-white, [id^="phase-met-"].bg-white, [id^="brain-rule-"].bg-white,
 [id^="cube-r-"].bg-purple-500, .apple-cam-btn.is-active, .apple-cam-rail.is-purple .apple-cam-btn.is-active,
 .apple-filter-chip.is-active, .apple-filter-chip.is-accent, .apple-fullspace-btn.is-active,
@@ -5054,10 +5054,10 @@ body[data-page="game"] #nav-indicator {
 .pill-btn-idle { color: var(--text-secondary) !important; font-weight: 600 !important; }
 .pill-btn-idle:hover { color: var(--text-primary) !important; }
 [data-theme="onyx-oled"] #models-mode-tabs, [data-theme="onyx-oled"] #game-mode-tabs,
-[data-theme="onyx-oled"] #lab-mode-tabs, [data-theme="onyx-oled"] #lesson-mode-tabs,
+[data-theme="onyx-oled"] #lab-mode-tabs,
 [data-theme="onyx-oled"] #basic-layout-tabs, [data-theme="onyx-oled"] #basic-2d-tabs,
 [data-theme="onyx-oled"] #adv-struct-tabs, [data-theme="onyx-oled"] #mapping-mode-tabs,
-[data-theme="onyx-oled"] #game-info-mode-tabs, [data-theme="onyx-oled"] #profile-sheet-tabs,
+[data-theme="onyx-oled"] #game-info-mode-tabs,
 [data-theme="onyx-oled"] .apple-seg-rail, [data-theme="onyx-oled"] .apple-cam-rail,
 [data-theme="onyx-oled"] div:has(> #basic-layer-tabs), [data-theme="onyx-oled"] div:has(> #adv-layer-tabs) {
   background: rgba(255, 255, 255, 0.04) !important; border-color: #27272a !important;
@@ -5065,8 +5065,8 @@ body[data-page="game"] #nav-indicator {
 [data-theme="onyx-oled"] .sliding-pill-bg.sliding-pill-cyan,
 [data-theme="onyx-oled"] .sliding-pill-bg.sliding-pill-purple, [data-theme="onyx-oled"] body #nav-indicator,
 [data-theme="onyx-oled"] body[data-page="game"] #nav-indicator,
-[data-theme="onyx-oled"] [id^="sdk-diff-"].bg-white, [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
-[data-theme="onyx-oled"] [id^="eg-switch-"].bg-white, [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
+[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
+[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
 [data-theme="onyx-oled"] [id^="phase-met-"].bg-white, [data-theme="onyx-oled"] [id^="brain-rule-"].bg-white,
 [data-theme="onyx-oled"] [id^="cube-r-"].bg-purple-500, [data-theme="onyx-oled"] .apple-cam-btn.is-active,
 [data-theme="onyx-oled"] .apple-cam-rail.is-purple .apple-cam-btn.is-active,
@@ -5079,17 +5079,17 @@ body[data-page="game"] #nav-indicator {
   box-shadow: none !important;
 }
 [data-theme="academic-light"] #models-mode-tabs, [data-theme="academic-light"] #game-mode-tabs,
-[data-theme="academic-light"] #lab-mode-tabs, [data-theme="academic-light"] #lesson-mode-tabs,
+[data-theme="academic-light"] #lab-mode-tabs,
 [data-theme="academic-light"] #basic-layout-tabs, [data-theme="academic-light"] #basic-2d-tabs,
 [data-theme="academic-light"] #adv-struct-tabs, [data-theme="academic-light"] #mapping-mode-tabs,
-[data-theme="academic-light"] #game-info-mode-tabs, [data-theme="academic-light"] #profile-sheet-tabs,
+[data-theme="academic-light"] #game-info-mode-tabs,
 [data-theme="academic-light"] .apple-seg-rail, [data-theme="academic-light"] .apple-cam-rail,
 [data-theme="academic-light"] div:has(> #basic-layer-tabs),
 [data-theme="academic-light"] div:has(> #adv-layer-tabs), [data-theme="arrakis-dune"] #models-mode-tabs,
 [data-theme="arrakis-dune"] #game-mode-tabs, [data-theme="arrakis-dune"] #lab-mode-tabs,
 [data-theme="arrakis-dune"] #lesson-mode-tabs, [data-theme="arrakis-dune"] #basic-layout-tabs,
 [data-theme="arrakis-dune"] #basic-2d-tabs, [data-theme="arrakis-dune"] #adv-struct-tabs,
-[data-theme="arrakis-dune"] #mapping-mode-tabs, [data-theme="arrakis-dune"] #game-info-mode-tabs,
+[data-theme="arrakis-dune"] #mapping-mode-tabs,
 [data-theme="arrakis-dune"] #profile-sheet-tabs, [data-theme="arrakis-dune"] .apple-seg-rail,
 [data-theme="arrakis-dune"] .apple-cam-rail, [data-theme="arrakis-dune"] div:has(> #basic-layer-tabs),
 [data-theme="arrakis-dune"] div:has(> #adv-layer-tabs) {
@@ -5101,9 +5101,9 @@ body[data-page="game"] #nav-indicator {
 [data-theme="academic-light"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="academic-light"] body #nav-indicator,
 [data-theme="academic-light"] body[data-page="game"] #nav-indicator,
-[data-theme="academic-light"] [id^="sdk-diff-"].bg-white,
+[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="sdk-mode-"].bg-white,
-[data-theme="academic-light"] [id^="eg-switch-"].bg-white,
+[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="mc-dist-"].bg-white,
 [data-theme="academic-light"] [id^="phase-met-"].bg-white,
 [data-theme="academic-light"] [id^="brain-rule-"].bg-white,
@@ -5118,9 +5118,9 @@ body[data-page="game"] #nav-indicator {
 [data-theme="arrakis-dune"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="arrakis-dune"] body #nav-indicator,
 [data-theme="arrakis-dune"] body[data-page="game"] #nav-indicator,
-[data-theme="arrakis-dune"] [id^="sdk-diff-"].bg-white,
+[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="sdk-mode-"].bg-white,
-[data-theme="arrakis-dune"] [id^="eg-switch-"].bg-white,
+[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="mc-dist-"].bg-white,
 [data-theme="arrakis-dune"] [id^="phase-met-"].bg-white,
 [data-theme="arrakis-dune"] [id^="brain-rule-"].bg-white,
@@ -5146,9 +5146,9 @@ body[data-page="game"] #nav-indicator {
 [data-theme="gargantua-interstellar"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="gargantua-interstellar"] body #nav-indicator,
 [data-theme="gargantua-interstellar"] body[data-page="game"] #nav-indicator,
-[data-theme="gargantua-interstellar"] [id^="sdk-diff-"].bg-white,
+[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="sdk-mode-"].bg-white,
-[data-theme="gargantua-interstellar"] [id^="eg-switch-"].bg-white,
+[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="mc-dist-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="phase-met-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="brain-rule-"].bg-white,
@@ -5172,9 +5172,9 @@ body[data-page="game"] #nav-indicator {
 [data-theme="kachow-cars"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="kachow-cars"] body #nav-indicator,
 [data-theme="kachow-cars"] body[data-page="game"] #nav-indicator,
-[data-theme="kachow-cars"] [id^="sdk-diff-"].bg-white,
+[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="sdk-mode-"].bg-white,
-[data-theme="kachow-cars"] [id^="eg-switch-"].bg-white,
+[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="mc-dist-"].bg-white,
 [data-theme="kachow-cars"] [id^="phase-met-"].bg-white,
 [data-theme="kachow-cars"] [id^="brain-rule-"].bg-white,
@@ -5657,7 +5657,7 @@ body[data-page="game"] #nav-indicator {
   .ws-model-pane { min-height: 460px; border-radius: 20px; }
 }
 
-/* --- MODELL-BÜHNE: GROSSE, LESBARE 2D-ANSICHTEN (RING · BIPARTIT · MATRIX · GALERIE) --- */
+/* --- MODELL-BÃœHNE: GROSSE, LESBARE 2D-ANSICHTEN (RING Â· BIPARTIT Â· MATRIX Â· GALERIE) --- */
 .ws-grid-pill-full { grid-column: 1 / -1; }
 .ws-model-pane.ws-mview-2d #panel-2d > div:not(.g3-hidden-ctrl) {
   flex: 1 1 0;
@@ -5891,7 +5891,7 @@ body[data-page="game"] #nav-indicator {
   overflow-y: auto !important;
 }
 
-/* Das Verhör vor Spielstart: beide SKT-Seitenblöcke & HUD ausblenden → ein großes Vorschaufenster */
+/* Das VerhÃ¶r vor Spielstart: beide SKT-SeitenblÃ¶cke & HUD ausblenden â†’ ein groÃŸes Vorschaufenster */
 #game-view-verhoer.is-vh-lobby > div:first-child,
 #game-view-verhoer.is-vh-lobby aside {
   display: none !important;
@@ -6318,7 +6318,7 @@ body[data-page="game"] #nav-indicator {
   .arena-demo-piles { gap: 10px; }
 }
 
-/* --- AKZENT-VARIANTEN & SPEZIAL-BRETTER FÜR ALLE 6 SPIELMODI --- */
+/* --- AKZENT-VARIANTEN & SPEZIAL-BRETTER FÃœR ALLE 6 SPIELMODI --- */
 .arena-demo-stage.is-amber {
   background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(251, 191, 36, 0.13), transparent 72%), rgba(6, 10, 20, 0.68);
 }
@@ -6449,7 +6449,7 @@ body[data-page="game"] #nav-indicator {
   transform: scale(0.95);
 }
 
-/* Daily 4×3 Mini-Grid */
+/* Daily 4Ã—3 Mini-Grid */
 .demo-daily-grid {
   display: grid;
   grid-template-columns: repeat(4, 52px);
@@ -6464,7 +6464,7 @@ body[data-page="game"] #nav-indicator {
   border-width: 2px;
 }
 
-/* Sudoku 5×5 Mini-Grid */
+/* Sudoku 5Ã—5 Mini-Grid */
 .demo-sdk-layout {
   display: flex;
   align-items: center;
@@ -6533,7 +6533,7 @@ body[data-page="game"] #nav-indicator {
   border-color: rgba(24, 24, 27, 0.10);
 }
 
-/* Cascade 5×3 Mini-Grid */
+/* Cascade 5Ã—3 Mini-Grid */
 .demo-cas-triggers {
   display: grid;
   grid-template-columns: repeat(5, 48px);
@@ -6796,7 +6796,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* ============================================================================
-   GLOBAL DESIGN UNIFICATION — MINIMALISTISCHE KONSISTENZ ÜBER ALLE BEREICHE
+   GLOBAL DESIGN UNIFICATION â€” MINIMALISTISCHE KONSISTENZ ÃœBER ALLE BEREICHE
    ============================================================================ */
 
 /* 1. Ruhige, architektonische Container (Spotlight & Hover-Rand nur bei klickbaren Bento-Karten) */
@@ -6810,7 +6810,7 @@ body[data-page="game"] #nav-indicator {
   border-radius: 24px !important;
 }
 
-/* 2. Einheitliche Workspace-Geometrie & Kantenflucht auf Desktop (Modelle · Labor · Kurs · Spielen) */
+/* 2. Einheitliche Workspace-Geometrie & Kantenflucht auf Desktop (Modelle Â· Labor Â· Kurs Â· Spielen) */
 @media (min-width: 1180px) {
   .g3-shell {
     max-width: 1640px !important;
@@ -6899,7 +6899,7 @@ body[data-page="game"] #nav-indicator {
   border-color: var(--border-subtle);
 }
 
-/* Monte-Carlo Experiment-Karten sauber über alle Themes */
+/* Monte-Carlo Experiment-Karten sauber Ã¼ber alle Themes */
 [id^="mc-exp-"] {
   border-radius: 14px !important;
 }
@@ -7004,7 +7004,7 @@ body[data-page="game"] #nav-indicator {
   box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
 }
 
-/* 5. Dezente, einheitliche Dünn-Scrollbars in allen Panels & Modals */
+/* 5. Dezente, einheitliche DÃ¼nn-Scrollbars in allen Panels & Modals */
 :root, .overflow-y-auto, .overflow-x-auto {
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
@@ -7029,7 +7029,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* ============================================================================
-   PERSÖNLICHES STATISTIK-DASHBOARD & MATCH HISTORY (IM EINSTELLUNGSFENSTER)
+   PERSÃ–NLICHES STATISTIK-DASHBOARD & MATCH HISTORY (IM EINSTELLUNGSFENSTER)
    ============================================================================ */
 .ios-set-nav-icon.icon-cyan { background: rgba(34, 211, 238, 0.20); color: #22d3ee; }
 [data-theme="academic-light"] .ios-set-nav-icon.icon-cyan,
@@ -7137,7 +7137,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* ============================================================================
-   AUFSTEIGENDE HORIZONTALE ELO-SKALA (LINKS IRON → RECHTS GRANDMASTER)
+   AUFSTEIGENDE HORIZONTALE ELO-SKALA (LINKS IRON â†’ RECHTS GRANDMASTER)
    ============================================================================ */
 .elo-ladder-summary {
   display: flex;
@@ -7458,7 +7458,7 @@ body[data-page="game"] #nav-indicator {
   color: var(--text-primary);
 }
 
-/* Theme-Abstimmung für alle 6 Themes */
+/* Theme-Abstimmung fÃ¼r alle 6 Themes */
 [data-theme="onyx-oled"] .hdr-brand { --hdr-accent: #38bdf8; }
 [data-theme="onyx-oled"] .hdr-nav-dock {
   background: rgba(18, 18, 21, 0.82);
@@ -7533,7 +7533,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* ============================================================================
-   RANGAUFSTIEG- & SIEG-CHOREOGRAFIE (TACHO-ELO · LICHTRING · PARTIKEL)
+   RANGAUFSTIEG- & SIEG-CHOREOGRAFIE (TACHO-ELO Â· LICHTRING Â· PARTIKEL)
    ============================================================================ */
 .ms-tacho-val {
   display: inline-block;
@@ -7777,7 +7777,7 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* ============================================================================
-   EIGENER HEADER-REITER: KI-TRAINING (#page-ai · IDENTISCHE WORKSPACE-GEOMETRIE)
+   EIGENER HEADER-REITER: KI-TRAINING (#page-ai Â· IDENTISCHE WORKSPACE-GEOMETRIE)
    ============================================================================ */
 body[data-page="ai"] {
   --ambient-c1: rgba(16, 185, 129, 0.12);
@@ -7842,7 +7842,7 @@ body[data-page="ai"] {
 }
 
 /* ========================================================================== */
-/* HERO-KARTEN DREH-EFFEKTE: PRISMA-HOLO-FOIL · KANTEN-GLOW · FLIP-FLASH     */
+/* HERO-KARTEN DREH-EFFEKTE: PRISMA-HOLO-FOIL Â· KANTEN-GLOW Â· FLIP-FLASH     */
 /* ========================================================================== */
 .hero-3d-container {
   user-select: none;
@@ -7877,7 +7877,7 @@ body[data-page="ai"] {
   100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
 }
 
-/* Winkelabhängiger prismatischer Hologramm-Foil-Glanz beim Drehen & Kippen */
+/* WinkelabhÃ¤ngiger prismatischer Hologramm-Foil-Glanz beim Drehen & Kippen */
 .hero-3d-container .hero-card-face::before {
   content: "";
   position: absolute;
@@ -7903,7 +7903,7 @@ body[data-page="ai"] {
   transition: opacity 0.16s ease;
 }
 
-/* Leuchtende 3D-Kartenkante (5-Schicht-Kern) beim schrägen Drehen & Flippen */
+/* Leuchtende 3D-Kartenkante (5-Schicht-Kern) beim schrÃ¤gen Drehen & Flippen */
 .hero-3d-container .hero-card-edge-slice.is-core {
   background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #38bdf8 100%) !important;
   border-color: rgba(186, 230, 253, 0.92) !important;
@@ -7911,7 +7911,7 @@ body[data-page="ai"] {
   opacity: calc(0.42 + var(--edge-glow, 0) * 0.58);
 }
 
-/* Specular Lichtblitz-Sweep & Energie-Halo genau während des 180°-Flips */
+/* Specular Lichtblitz-Sweep & Energie-Halo genau wÃ¤hrend des 180Â°-Flips */
 .hero-3d-container .hero-slot.is-hero-flipping .hero-card {
   box-shadow:
     -18px 28px 50px -8px rgba(0, 0, 0, 0.56),
@@ -7928,7 +7928,7 @@ body[data-page="ai"] {
   100% { background-position: 0 0, 100% 50%; filter: brightness(1); }
 }
 
-/* Theme-Abstimmung für Kanten-Glow & Schockwelle */
+/* Theme-Abstimmung fÃ¼r Kanten-Glow & Schockwelle */
 [data-theme="gargantua-interstellar"] .hero-3d-container::after,
 [data-theme="arrakis-dune"] .hero-3d-container::after {
   border-color: rgba(245, 158, 11, 0.75);
@@ -8274,7 +8274,7 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
   color: var(--text-primary) !important;
 }
 
-/* Ästhetisches Upgrade: Deduktion Spotlight, farbige A-D Chips & Orb-Farben */
+/* Ã„sthetisches Upgrade: Deduktion Spotlight, farbige A-D Chips & Orb-Farben */
 .ded-stage-glow {
   position: absolute;
   top: -30px;
@@ -8334,7 +8334,7 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-/* Großzügige Referenzkarten links + Sudoku-Stil Live-Vorschau im rechten Dock */
+/* GroÃŸzÃ¼gige Referenzkarten links + Sudoku-Stil Live-Vorschau im rechten Dock */
 .ded-ref-card-lg {
   width: 98px;
   height: 136px;
@@ -8388,7 +8388,7 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
   background: rgba(15, 23, 42, 0.05);
 }
 
-/* Ergänzungen für .ws-seg-rail & .ded-pick-btn (Theme-Abstimmung) */
+/* ErgÃ¤nzungen fÃ¼r .ws-seg-rail & .ded-pick-btn (Theme-Abstimmung) */
 .ws-seg-rail,
 div:has(> #sdk-mode-card) {
   background: var(--surface-inset) !important;
@@ -8459,7 +8459,7 @@ div:has(> #sdk-mode-card) {
   color: #ffffff !important;
 }
 
-/* Spielregeln-Modal: Split-Sidebar im Modus-Rail-Stil + konstante Höhe */
+/* Spielregeln-Modal: Split-Sidebar im Modus-Rail-Stil + konstante HÃ¶he */
 .ginfo-shell {
   padding: 0 !important;
 }
@@ -8498,10 +8498,9 @@ div:has(> #sdk-mode-card) {
 /* Flach, minimalistisch, 1px Border, kein Farbverlauf, kein Glossy-Shadow    */
 /* ========================================================================== */
 
-/* 1. Primäre & Akzent-Buttons (z.B. „Fertig“, „Jetzt spielen“, „Cluster rufen“, CTAs) */
+/* 1. PrimÃ¤re & Akzent-Buttons (z.B. â€žFertigâ€œ, â€žJetzt spielenâ€œ, â€žCluster rufenâ€œ, CTAs) */
 .modal-pill-cta,
 .vh-cluster-cta-btn,
-.mp-live-pill-btn,
 button.bg-cyan-400,
 button.bg-cyan-500,
 button.bg-amber-400,
@@ -8521,7 +8520,6 @@ button#ded-check-btn {
 }
 .modal-pill-cta *,
 .vh-cluster-cta-btn *,
-.mp-live-pill-btn *,
 button.bg-cyan-400 *,
 button.bg-cyan-500 *,
 button.bg-amber-400 *,
@@ -8534,7 +8532,6 @@ button#ded-check-btn * {
 }
 .modal-pill-cta:not(:disabled):hover,
 .vh-cluster-cta-btn:not(:disabled):hover,
-.mp-live-pill-btn:not(:disabled):hover,
 button.bg-cyan-400:not(:disabled):hover,
 button.bg-cyan-500:not(:disabled):hover,
 button.bg-amber-400:not(:disabled):hover,
@@ -8552,7 +8549,7 @@ button#ded-check-btn:not(:disabled):hover {
   filter: none !important;
 }
 
-/* Emerald / Erfolg-Buttons (z.B. Verbundene Live-Pille, grüne Aktionen) */
+/* Emerald / Erfolg-Buttons (z.B. Verbundene Live-Pille, grÃ¼ne Aktionen) */
 button.bg-emerald-400,
 button.bg-emerald-500,
 .mp-live-pill-btn.is-connected {
@@ -8582,12 +8579,11 @@ button.bg-emerald-500:not(:disabled):hover,
   filter: none !important;
 }
 
-/* 2. Neutrale / Sekundäre Action-Buttons */
+/* 2. Neutrale / SekundÃ¤re Action-Buttons */
 .g3-action-btn,
 .apple-set-test-btn,
 .game-rules-pill-btn,
 .apple-hud-toggle-btn,
-.apple-replay-btn,
 .apple-fullspace-btn,
 .home-bento-cta,
 button#btn-stocken,
@@ -8604,7 +8600,6 @@ button#btn-close-creator {
 .apple-set-test-btn:not(:disabled):hover,
 .game-rules-pill-btn:not(:disabled):hover,
 .apple-hud-toggle-btn:not(:disabled):hover,
-.apple-replay-btn:not(:disabled):hover,
 .apple-fullspace-btn:not(:disabled):hover,
 .group:hover .home-bento-cta,
 button#btn-stocken:not(:disabled):hover,
@@ -8655,7 +8650,6 @@ button#vh-btn-abort:not(:disabled):hover {
 /* 4. Theme-Anpassungen (alle 6 Themes, komplett flach & ohne Farbverlauf) */
 [data-theme="onyx-oled"] .modal-pill-cta,
 [data-theme="onyx-oled"] .vh-cluster-cta-btn,
-[data-theme="onyx-oled"] .mp-live-pill-btn,
 [data-theme="onyx-oled"] button.bg-cyan-400,
 [data-theme="onyx-oled"] button.bg-cyan-500,
 [data-theme="onyx-oled"] button.bg-amber-400,
@@ -8670,7 +8664,6 @@ button#vh-btn-abort:not(:disabled):hover {
 }
 [data-theme="onyx-oled"] .modal-pill-cta:not(:disabled):hover,
 [data-theme="onyx-oled"] .vh-cluster-cta-btn:not(:disabled):hover,
-[data-theme="onyx-oled"] .mp-live-pill-btn:not(:disabled):hover,
 [data-theme="onyx-oled"] button.bg-cyan-400:not(:disabled):hover,
 [data-theme="onyx-oled"] button.bg-cyan-500:not(:disabled):hover,
 [data-theme="onyx-oled"] button.bg-amber-400:not(:disabled):hover,
@@ -8686,7 +8679,6 @@ button#vh-btn-abort:not(:disabled):hover {
 
 [data-theme="academic-light"] .modal-pill-cta,
 [data-theme="academic-light"] .vh-cluster-cta-btn,
-[data-theme="academic-light"] .mp-live-pill-btn,
 [data-theme="academic-light"] button.bg-cyan-400,
 [data-theme="academic-light"] button.bg-cyan-500,
 [data-theme="academic-light"] button.bg-amber-400,
@@ -8701,7 +8693,6 @@ button#vh-btn-abort:not(:disabled):hover {
 }
 [data-theme="academic-light"] .modal-pill-cta:not(:disabled):hover,
 [data-theme="academic-light"] .vh-cluster-cta-btn:not(:disabled):hover,
-[data-theme="academic-light"] .mp-live-pill-btn:not(:disabled):hover,
 [data-theme="academic-light"] button.bg-cyan-400:not(:disabled):hover,
 [data-theme="academic-light"] button.bg-cyan-500:not(:disabled):hover,
 [data-theme="academic-light"] button.bg-amber-400:not(:disabled):hover,
@@ -8731,7 +8722,6 @@ button#vh-btn-abort:not(:disabled):hover {
 
 [data-theme="gargantua-interstellar"] .modal-pill-cta,
 [data-theme="gargantua-interstellar"] .vh-cluster-cta-btn,
-[data-theme="gargantua-interstellar"] .mp-live-pill-btn,
 [data-theme="gargantua-interstellar"] button.bg-cyan-400,
 [data-theme="gargantua-interstellar"] button.bg-cyan-500,
 [data-theme="gargantua-interstellar"] button.bg-amber-400,
@@ -8746,7 +8736,6 @@ button#vh-btn-abort:not(:disabled):hover {
 }
 [data-theme="gargantua-interstellar"] .modal-pill-cta:not(:disabled):hover,
 [data-theme="gargantua-interstellar"] .vh-cluster-cta-btn:not(:disabled):hover,
-[data-theme="gargantua-interstellar"] .mp-live-pill-btn:not(:disabled):hover,
 [data-theme="gargantua-interstellar"] button.bg-cyan-400:not(:disabled):hover,
 [data-theme="gargantua-interstellar"] button.bg-cyan-500:not(:disabled):hover,
 [data-theme="gargantua-interstellar"] button.bg-amber-400:not(:disabled):hover,
@@ -8762,7 +8751,6 @@ button#vh-btn-abort:not(:disabled):hover {
 
 [data-theme="arrakis-dune"] .modal-pill-cta,
 [data-theme="arrakis-dune"] .vh-cluster-cta-btn,
-[data-theme="arrakis-dune"] .mp-live-pill-btn,
 [data-theme="arrakis-dune"] button.bg-cyan-400,
 [data-theme="arrakis-dune"] button.bg-cyan-500,
 [data-theme="arrakis-dune"] button.bg-amber-400,
@@ -8777,7 +8765,6 @@ button#vh-btn-abort:not(:disabled):hover {
 }
 [data-theme="arrakis-dune"] .modal-pill-cta:not(:disabled):hover,
 [data-theme="arrakis-dune"] .vh-cluster-cta-btn:not(:disabled):hover,
-[data-theme="arrakis-dune"] .mp-live-pill-btn:not(:disabled):hover,
 [data-theme="arrakis-dune"] button.bg-cyan-400:not(:disabled):hover,
 [data-theme="arrakis-dune"] button.bg-cyan-500:not(:disabled):hover,
 [data-theme="arrakis-dune"] button.bg-amber-400:not(:disabled):hover,
@@ -8793,7 +8780,6 @@ button#vh-btn-abort:not(:disabled):hover {
 
 [data-theme="kachow-cars"] .modal-pill-cta,
 [data-theme="kachow-cars"] .vh-cluster-cta-btn,
-[data-theme="kachow-cars"] .mp-live-pill-btn,
 [data-theme="kachow-cars"] button.bg-cyan-400,
 [data-theme="kachow-cars"] button.bg-cyan-500,
 [data-theme="kachow-cars"] button.bg-amber-400,
@@ -8808,7 +8794,6 @@ button#vh-btn-abort:not(:disabled):hover {
 }
 [data-theme="kachow-cars"] .modal-pill-cta:not(:disabled):hover,
 [data-theme="kachow-cars"] .vh-cluster-cta-btn:not(:disabled):hover,
-[data-theme="kachow-cars"] .mp-live-pill-btn:not(:disabled):hover,
 [data-theme="kachow-cars"] button.bg-cyan-400:not(:disabled):hover,
 [data-theme="kachow-cars"] button.bg-cyan-500:not(:disabled):hover,
 [data-theme="kachow-cars"] button.bg-amber-400:not(:disabled):hover,
@@ -8827,7 +8812,6 @@ button#vh-btn-abort:not(:disabled):hover {
 [data-theme="academic-light"] .apple-set-test-btn,
 [data-theme="academic-light"] .game-rules-pill-btn,
 [data-theme="academic-light"] .apple-hud-toggle-btn,
-[data-theme="academic-light"] .apple-replay-btn,
 [data-theme="academic-light"] .apple-fullspace-btn,
 [data-theme="academic-light"] .home-bento-cta,
 [data-theme="academic-light"] button#btn-stocken,
@@ -8836,7 +8820,6 @@ button#vh-btn-abort:not(:disabled):hover {
 [data-theme="arrakis-dune"] .apple-set-test-btn,
 [data-theme="arrakis-dune"] .game-rules-pill-btn,
 [data-theme="arrakis-dune"] .apple-hud-toggle-btn,
-[data-theme="arrakis-dune"] .apple-replay-btn,
 [data-theme="arrakis-dune"] .apple-fullspace-btn,
 [data-theme="arrakis-dune"] .home-bento-cta,
 [data-theme="arrakis-dune"] button#btn-stocken,
@@ -8849,7 +8832,6 @@ button#vh-btn-abort:not(:disabled):hover {
 [data-theme="academic-light"] .apple-set-test-btn:not(:disabled):hover,
 [data-theme="academic-light"] .game-rules-pill-btn:not(:disabled):hover,
 [data-theme="academic-light"] .apple-hud-toggle-btn:not(:disabled):hover,
-[data-theme="academic-light"] .apple-replay-btn:not(:disabled):hover,
 [data-theme="academic-light"] .apple-fullspace-btn:not(:disabled):hover,
 [data-theme="academic-light"] .group:hover .home-bento-cta,
 [data-theme="academic-light"] button#btn-stocken:not(:disabled):hover,
@@ -8858,7 +8840,6 @@ button#vh-btn-abort:not(:disabled):hover {
 [data-theme="arrakis-dune"] .apple-set-test-btn:not(:disabled):hover,
 [data-theme="arrakis-dune"] .game-rules-pill-btn:not(:disabled):hover,
 [data-theme="arrakis-dune"] .apple-hud-toggle-btn:not(:disabled):hover,
-[data-theme="arrakis-dune"] .apple-replay-btn:not(:disabled):hover,
 [data-theme="arrakis-dune"] .apple-fullspace-btn:not(:disabled):hover,
 [data-theme="arrakis-dune"] .group:hover .home-bento-cta,
 [data-theme="arrakis-dune"] button#btn-stocken:not(:disabled):hover,
@@ -8893,7 +8874,7 @@ button#vh-btn-abort:not(:disabled):hover {
   color: #9f1239 !important;
 }
 
-/* 5. Toggle-Switches (input[type="checkbox"]) & Slider-Knöpfe: flach & minimalistisch */
+/* 5. Toggle-Switches (input[type="checkbox"]) & Slider-KnÃ¶pfe: flach & minimalistisch */
 input[type="checkbox"] {
   background-image: none !important;
   background: rgba(255, 255, 255, 0.08) !important;
@@ -8972,7 +8953,7 @@ input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
 }
 
 /* ========================================================================== */
-/* HERO 10x TURBO-SPIN: SHOOT-IN VON BEIDEN BILDSCHIRMRÄNDERN & ANDOCKEN      */
+/* HERO 10x TURBO-SPIN: SHOOT-IN VON BEIDEN BILDSCHIRMRÃ„NDERN & ANDOCKEN      */
 /* ========================================================================== */
 .hero-cluster-aura {
   position: absolute;
@@ -9008,14 +8989,14 @@ input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
     transform 1150ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 520ms ease-out !important;
 }
-/* Start weit außerhalb des linken & rechten Bildschirmrands */
+/* Start weit auÃŸerhalb des linken & rechten Bildschirmrands */
 .hero-slot.bonus-far-left {
   transform: translate3d(-78vw, -24px, 36px) rotateY(16deg) rotateZ(-30deg) scale(1.02);
 }
 .hero-slot.bonus-far-right {
   transform: translate3d(78vw, -24px, 36px) rotateY(-16deg) rotateZ(30deg) scale(1.02);
 }
-/* Langsames, ästhetisches Hereingleiten & Andocken neben die 3 Hero-Karten */
+/* Langsames, Ã¤sthetisches Hereingleiten & Andocken neben die 3 Hero-Karten */
 .hero-slot.bonus-far-left.is-docked {
   opacity: 1 !important;
   transform: translate3d(-202px, 30px, -8px) rotateY(6deg) rotateZ(-18deg) scale(0.98);
@@ -9028,7 +9009,7 @@ input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
 .hero-slot.hero-bonus-slot.is-holding .hero-card-flipper {
   animation: heroDockBob 2.2s ease-in-out infinite alternate;
 }
-/* Sauberes, ruckelfreies Wegschweben zurück aus dem Bildschirmrand */
+/* Sauberes, ruckelfreies Wegschweben zurÃ¼ck aus dem Bildschirmrand */
 .hero-slot.bonus-far-left.is-departing {
   opacity: 0 !important;
   transition:
@@ -9052,4 +9033,155 @@ input[type="range"]:not(.g3-elo-range)::-webkit-slider-thumb {
 @keyframes heroDockBob {
   0%   { transform: translateY(0px); }
   100% { transform: translateY(-10px); }
+}
+
+/* ========================================================================== */
+/* APPLE-FEINSCHLIFF: iOS-SHEET-TIEFE Â· ROLLENDE ZAHLEN Â· PROGRESSIVE DISCL.  */
+/* ========================================================================== */
+
+/* 1. iOS-Sheet-Tiefe: Hintergrund fÃ¤hrt beim Ã–ffnen eines Modals leicht zurÃ¼ck */
+main {
+  transform-origin: center top;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 360ms ease, border-radius 420ms ease;
+}
+header {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+body.ios-sheet-open main:not(.hidden) {
+  transform: scale(0.982) translateY(4px);
+  filter: brightness(0.84) saturate(0.92);
+  border-radius: 20px;
+  pointer-events: none;
+}
+body.ios-sheet-open header {
+  transform: scale(0.988);
+  opacity: 0.72;
+}
+[data-theme="academic-light"] body.ios-sheet-open main:not(.hidden),
+[data-theme="arrakis-dune"] body.ios-sheet-open main:not(.hidden) {
+  filter: brightness(0.93) saturate(0.95);
+}
+[id$="-modal"] > div {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-duration: 320ms !important;
+}
+
+/* 2. Rollende Zahlen & Tabular-Nums (kein horizontales Zittern) */
+.mono,
+[id*="count"],
+[id*="elo"],
+[id*="score"],
+[id*="timer"],
+[id*="kpi"] {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes numRollUp {
+  0%   { opacity: 0.35; transform: translateY(6px); }
+  100% { opacity: 1;    transform: translateY(0); }
+}
+@keyframes numRollDown {
+  0%   { opacity: 0.35; transform: translateY(-6px); }
+  100% { opacity: 1;    transform: translateY(0); }
+}
+.num-roll-up {
+  display: inline-block;
+  animation: numRollUp 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.num-roll-down {
+  display: inline-block;
+  animation: numRollDown 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ========================================================================== */
+/* APPLE CRAFT-PAKET (6 PRINZIPIEN: CROSS-DISSOLVE Â· SCROLL-MASK Â· TACTILITY  */
+/* TYPO-BALANCE Â· KONZENTRISCHE RUNDUNGEN Â· SPECULAR TOP-EDGE)                */
+/* ========================================================================== */
+
+/* 1. Sanfte Seitenwechsel (Cross-Dissolve + 5px Lift) */
+@keyframes applePageEnter {
+  0%   { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+main:not(.hidden) {
+  animation: applePageEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  main:not(.hidden) { animation: none; }
+}
+
+/* 2. Weiche Scroll-Kanten (Scroll Edge Mask) */
+#game-info-modal .overflow-y-auto,
+#settings-modal .overflow-y-auto,
+#match-analysis-modal .overflow-y-auto,
+#elo-overview-modal .overflow-y-auto,
+#leaderboard-list,
+#ded-clues-list,
+.ginfo-content {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+/* 3. Physisches Tasten-Nachgeben (Micro-Tactile Press) */
+.modal-pill-cta:not(:disabled):active,
+.g3-action-btn:not(:disabled):active,
+.g3-abort-btn:not(:disabled):active,
+.g3-mode-btn:not(:disabled):active,
+.g3-seg-btn:not(:disabled):active,
+.apple-set-test-btn:not(:disabled):active,
+.game-rules-pill-btn:not(:disabled):active,
+.vh-cluster-cta-btn:not(:disabled):active,
+.ded-pick-btn:not(:disabled):active,
+.cb-picker-card:not(.is-locked):active,
+.blink-confirm-danger-btn:not(:disabled):active {
+  transform: scale(0.968) !important;
+  transition-duration: 90ms !important;
+}
+
+/* 4. Typografie-Balance & Optisches Kerning */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+h1 {
+  letter-spacing: -0.025em;
+}
+h2 {
+  letter-spacing: -0.018em;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* 5. Konzentrische Rundungen (Concentric Radii) */
+.aceternity-bento-card {
+  border-radius: 22px;
+}
+.aceternity-bento-card .rounded-2xl {
+  border-radius: 14px;
+}
+.aceternity-bento-card .rounded-2xl .rounded-xl {
+  border-radius: 10px;
+}
+[id$="-modal"] > div {
+  border-radius: 24px;
+}
+[id$="-modal"] > div .apple-inset-group {
+  border-radius: 14px;
+}
+
+/* 6. Subtile Deckenlicht-Kante (Specular Top Edge, alle 6 Themes) */
+.aceternity-bento-card,
+.g3-panel,
+.g3-rail,
+[id$="-modal"] > div {
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
+}
+[data-theme="academic-light"] .aceternity-bento-card,
+[data-theme="academic-light"] .g3-panel,
+[data-theme="academic-light"] .g3-rail,
+[data-theme="academic-light"] [id$="-modal"] > div,
+[data-theme="arrakis-dune"] .aceternity-bento-card,
+[data-theme="arrakis-dune"] .g3-panel,
+[data-theme="arrakis-dune"] .g3-rail,
+[data-theme="arrakis-dune"] [id$="-modal"] > div {
+  border-top-color: rgba(255, 255, 255, 0.92) !important;
 }
