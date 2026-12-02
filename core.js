@@ -1233,25 +1233,27 @@
             }
         }
 
-        const GAME_INFO_TABS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
+        const GAME_INFO_TABS = ['arena', 'cluster-arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
         const GAME_INFO_SUBTITLES = {
-            arena:     'Blink-Arena · Standard- (2 Stapel) & Cluster-Regeln (3 Stapel)',
-            verhoer:   'Das Verhör · Taktisches Cluster-Duell im F₅³ (125 Karten)',
-            daily:     'Daily Challenge · Alle versteckten 5er-Cluster im 4×3-Feld',
-            sudoku:    'Blink-Sudoku · 5×5 Magisches Quadrat im F₅³',
-            endgame:   'Endgame-Puzzles · Perfekte Zugfolge ohne Deadlock',
-            cascade:   'Cluster-Cascade · 5×5 Fallspiel mit Kettenreaktionen',
-            deduction: 'Wer bin ich? · Logische Deduktion im 5×5×5-Raum (125 Karten)'
+            arena:           'Blink · 60er-Standardkartendeck & Standardregeln (2 Ablagestapel)',
+            'cluster-arena': 'Cluster-Arena · 25er-Hypercluster aus dem 125er-Deck & 3 Ablagestapel',
+            verhoer:         'Das Verhör · Taktisches Cluster-Duell im F₅³ (125 Karten)',
+            daily:           'Daily Challenge · Alle versteckten 5er-Cluster im 4×3-Feld',
+            sudoku:          'Blink-Sudoku · 5×5 Magisches Quadrat im F₅³',
+            endgame:         'Endgame-Puzzles · Perfekte Zugfolge ohne Deadlock',
+            cascade:         'Cluster-Cascade · 5×5 Fallspiel mit Kettenreaktionen',
+            deduction:       'Wer bin ich? · Logische Deduktion im 5×5×5-Raum (125 Karten)'
         };
 
         const GAME_INFO_TITLES = {
-            arena:     'Blink-Arena',
-            verhoer:   'Das Verhör',
-            daily:     'Daily Challenge',
-            sudoku:    'Blink-Sudoku',
-            endgame:   'Endgame-Puzzles',
-            cascade:   'Cluster-Cascade',
-            deduction: 'Wer bin ich?'
+            arena:           'Blink',
+            'cluster-arena': 'Cluster-Arena',
+            verhoer:         'Das Verhör',
+            daily:           'Daily Challenge',
+            sudoku:          'Blink-Sudoku',
+            endgame:         'Endgame-Puzzles',
+            cascade:         'Cluster-Cascade',
+            deduction:       'Wer bin ich?'
         };
 
         function setGameInfoModalTab(tab = 'arena', silent = false) {

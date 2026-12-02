@@ -1355,12 +1355,15 @@ function initBlinkGameLobby() {
     gameState.discardHistory = [[0, 0, 0]];
     gameState.playerHand = gameState.ruleMode === 'verhoer'
         ? [[0, 0, 0], [1, 1, 1], [2, 2, 2], [3, 3, 4], [4, 1, 2]]
-        : [[3, 1, 4], [4, 3, 2], [2, 0, 5]];
-    gameState.playerDeck = new Array(gameState.ruleMode === 'verhoer' ? 114 : 26).fill([0, 0, 0]);
+        : gameState.ruleMode === 'cluster'
+            ? [[3, 1, 4], [4, 3, 2], [2, 0, 1]]
+            : [[3, 1, 4], [4, 3, 2], [2, 0, 5]];
+    const previewDeckSize = gameState.ruleMode === 'verhoer' ? 114 : (gameState.ruleMode === 'cluster' ? 22 : 26);
+    gameState.playerDeck = new Array(previewDeckSize).fill([0, 0, 0]);
     gameState.aiHand = gameState.ruleMode === 'verhoer'
         ? [[1, 0, 2], [2, 3, 1], [3, 4, 0], [0, 2, 4], [4, 1, 3]]
         : [[1, 1, 1], [2, 2, 2], [3, 3, 3]];
-    gameState.aiDeck = new Array(26).fill([0, 0, 0]);
+    gameState.aiDeck = new Array(gameState.ruleMode === 'cluster' ? 22 : 26).fill([0, 0, 0]);
 
     const overlay = document.getElementById('game-lobby-overlay');
     if (overlay) overlay.classList.remove('hidden');
@@ -1862,15 +1865,65 @@ function startNewBlinkGame() {
         gameState.verhoerTurn = 'player';
         gameState.verhoerPhase = 'draw';
         setGameBanner('🕵️ Das Verhör: Ziehe zuerst deine 6. Karte (vom Nachziehstapel oder Rückruf von M₁)!', 'neutral');
-    } else {
-        const deck = shuffleArray(CARDS_60);
-        if (gameState.ruleMode === 'cluster') {
-            gameState.centerPiles = drawValidClusterTrioFromDeck(deck);
+    } else if (gameState.ruleMode === 'cluster') {
+        // Cluster-Arena: Jeder Spieler erhält ein beliebiges 25er-Hypercluster (affine Ebene in F_5^3) aus dem 125er-Deck
+        const generateDisjointHyperclusterPair = () => {
+            const baseU = [1, 2, 3];
+            const baseV = [2, 1, 1];
+            const shift = [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
+            const scale = [1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4)];
+            const perm = [0, 1, 2];
+            for (let i = 2; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [perm[i], perm[j]] = [perm[j], perm[i]];
+            }
+            const cosetDelta = 1 + Math.floor(Math.random() * 4);
+            const buildPlane = (extraShift0) => {
+                const cards = [];
+                for (let s = 0; s < 5; s++) {
+                    for (let t = 0; t < 5; t++) {
+                        const raw = [0, 1, 2].map(k => (shift[k] + (k === 0 ? extraShift0 : 0) + scale[k] * (s * baseU[k] + t * baseV[k])) % 5);
+                        cards.push([raw[perm[0]], raw[perm[1]], raw[perm[2]]]);
+                    }
+                }
+                return shuffleArray(cards);
+            };
+            return [buildPlane(0), buildPlane(cosetDelta)];
+        };
+
+        const [hcPlayer, hcOpponent] = generateDisjointHyperclusterPair();
+        const usedKeys = new Set([...hcPlayer, ...hcOpponent].map(c => c.join(',')));
+        const remaining125 = shuffleArray(CARDS_125.filter(c => !usedKeys.has(c.join(','))));
+
+        gameState.centerPiles = drawValidClusterTrioFromDeck(remaining125);
+        gameState.initialCardTotal = 25;
+        gameState.playerDeck = hcPlayer;
+        gameState.playerHand = gameState.playerDeck.splice(0, 3);
+
+        if (gameState.mode === 'ai' || gameState.mode === 'online' || gameState.mode === 'trained-ai') {
+            gameState.aiDeck = hcOpponent;
+            gameState.aiHand = gameState.aiDeck.splice(0, 3);
         } else {
-            gameState.centerPiles = [deck.pop(), deck.pop()];
+            gameState.aiDeck = [];
+            gameState.aiHand = [];
         }
 
-        if (gameState.mode === 'ai' || gameState.mode === 'online') {
+        gameState.matchHistory = [{
+            step: 0,
+            type: 'start',
+            actor: null,
+            t: 0,
+            centerPiles: gameState.centerPiles.map(c => (c ? [...c] : null)),
+            hostRem: gameState.playerDeck.length + gameState.playerHand.length,
+            guestRem: gameState.aiDeck.length + gameState.aiHand.length
+        }];
+
+        setGameBanner('Cluster-Arena: Jeder spielt ein 25er-Hypercluster (125er-Deck) · Alle 3 Ablagestapel (M₁, M₂, M₃) müssen paarweise komplett verschieden sein!', 'neutral');
+    } else {
+        const deck = shuffleArray(CARDS_60);
+        gameState.centerPiles = [deck.pop(), deck.pop()];
+
+        if (gameState.mode === 'ai' || gameState.mode === 'online' || gameState.mode === 'trained-ai') {
             const half = Math.floor(deck.length / 2);
             gameState.initialCardTotal = half;
             gameState.playerDeck = deck.slice(0, half);
@@ -1894,10 +1947,7 @@ function startNewBlinkGame() {
             guestRem: gameState.aiDeck.length + gameState.aiHand.length
         }];
 
-        const ruleText = gameState.ruleMode === 'cluster'
-            ? 'Cluster-Modus aktiv: Alle 3 Mittelkarten (M₁, M₂, M₃) müssen paarweise komplett verschieden sein!'
-            : 'Standard-Modus aktiv (2 Stapel • mind. 1 gleiche Eigenschaft)!';
-        setGameBanner(ruleText, 'neutral');
+        setGameBanner('Blink (60er-Standarddeck) aktiv: 2 Stapel · mind. 1 gleiche Eigenschaft!', 'neutral');
     }
 
     gameState.startTime = performance.now();
@@ -2378,7 +2428,7 @@ function resolveDeadlockStocken() {
         return;
     }
     gameState.selectedHandIndex = null;
-    const randomPool = shuffleArray(CARDS_60);
+    const randomPool = shuffleArray(gameState.ruleMode === 'cluster' ? CARDS_125 : CARDS_60);
     const hasOpp = gameState.mode === 'ai' || gameState.mode === 'online';
 
     if (gameState.ruleMode === 'cluster') {

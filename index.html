@@ -2830,7 +2830,12 @@
                         <button type="button" onclick="setGameInfoModalTab('arena')" id="game-info-tab-arena"
                             class="g3-mode-btn g3-accent-cyan is-active">
                             <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
-                            <span class="g3-mode-name">Blink-Arena</span>
+                            <span class="g3-mode-name">Blink</span>
+                        </button>
+                        <button type="button" onclick="setGameInfoModalTab('cluster-arena')" id="game-info-tab-cluster-arena"
+                            class="g3-mode-btn g3-accent-purple">
+                            <span class="g3-mode-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></span>
+                            <span class="g3-mode-name">Cluster-Arena</span>
                         </button>
                         <button type="button" onclick="setGameInfoModalTab('verhoer')" id="game-info-tab-verhoer"
                             class="g3-mode-btn g3-accent-amber">
@@ -2889,10 +2894,10 @@
                 <!-- Inhaltsbereich mit stabiler Höhe -->
                 <div class="apple-rules-body flex-1 min-h-0 overflow-y-auto p-5">
 
-                <!-- 1. BLINK-ARENA -->
+                <!-- 1. BLINK (60er-STANDARDDECK) -->
                 <div id="game-info-view-arena" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                     <div class="space-y-1.5">
-                        <div class="apple-set-section-label">Regelvarianten</div>
+                        <div class="apple-set-section-label">Standard-Regeln &amp; Deck</div>
                         <div class="apple-inset-group">
                             <div class="apple-rule-row">
                                 <span class="apple-set-icon icon-blue" aria-hidden="true">
@@ -2903,31 +2908,26 @@
                                     </svg>
                                 </span>
                                 <div class="min-w-0 space-y-0.5">
-                                    <div class="text-[12px] font-bold text-white leading-snug">Standard-Regeln (2
-                                        Ablagestapel)</div>
+                                    <div class="text-[12px] font-bold text-white leading-snug">2 Ablagestapel ($M_1, M_2$)</div>
                                     <p class="text-[11.5px] text-slate-300 leading-relaxed">Eine Handkarte darf auf
-                                        einen der <strong class="text-white">2 Mittelstapel ($M_1, M_2$)</strong> gelegt
-                                        werden, wenn sie in mindestens einer Eigenschaft übereinstimmt ($d_H \le 2$).
+                                        einen der <strong class="text-white">2 Mittelstapel</strong> gelegt
+                                        werden, wenn sie in mindestens einer Eigenschaft (Anzahl, Farbe oder Symbol) übereinstimmt ($d_H \le 2$).
                                     </p>
                                 </div>
                             </div>
 
                             <div class="apple-rule-row">
-                                <span class="apple-set-icon icon-purple" aria-hidden="true">
+                                <span class="apple-set-icon icon-emerald" aria-hidden="true">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="5" width="6" height="14" rx="1.5"></rect>
-                                        <rect x="9" y="5" width="6" height="14" rx="1.5"></rect>
-                                        <rect x="16" y="5" width="6" height="14" rx="1.5"></rect>
+                                        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                                        <line x1="9" y1="9" x2="15" y2="9"></line>
+                                        <line x1="9" y1="15" x2="15" y2="15"></line>
                                     </svg>
                                 </span>
                                 <div class="min-w-0 space-y-0.5">
-                                    <div class="text-[12px] font-bold text-white leading-snug">Cluster-Regeln (3
-                                        Ablagestapel)</div>
-                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Es liegen <strong
-                                            class="text-white">3 Mittelstapel ($M_1, M_2, M_3$)</strong> aus. Eine Karte
-                                        darf nur abgelegt werden, wenn sie sich in allen drei Eigenschaften komplett von
-                                        den anderen Mittelstapeln unterscheidet ($d_H = 3$).</p>
+                                    <div class="text-[12px] font-bold text-white leading-snug">60er-Standardkartendeck</div>
+                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Gespielt wird mit dem klassischen <strong class="text-white">60-Karten-Deck</strong>: 2 Startkarten liegen in der Mitte, beide Spieler erhalten jeweils 29 Karten (3 Handkarten + 26 Nachziehstapel).</p>
                                 </div>
                             </div>
                         </div>
@@ -2987,6 +2987,62 @@
                                 <div class="text-[11.5px] text-slate-300 leading-snug"><strong
                                         class="text-white">Restock (Stocken):</strong> Geht kein Zug mehr, deckt <strong
                                         class="text-white">Restock</strong> neue Mittelkarten auf.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1B. CLUSTER-ARENA (HYPERCLUSTER AUS 125er-DECK · 3 STAPEL) -->
+                <div id="game-info-view-cluster-arena" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <div class="space-y-1.5">
+                        <div class="apple-set-section-label">Cluster-Regeln &amp; Hypercluster-Deck</div>
+                        <div class="apple-inset-group">
+                            <div class="apple-rule-row">
+                                <span class="apple-set-icon icon-purple" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="5" width="6" height="14" rx="1.5"></rect>
+                                        <rect x="9" y="5" width="6" height="14" rx="1.5"></rect>
+                                        <rect x="16" y="5" width="6" height="14" rx="1.5"></rect>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="text-[12px] font-bold text-white leading-snug">3 Ablagestapel ($M_1, M_2, M_3$)</div>
+                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Eine Handkarte darf nur auf einen Stapel gelegt werden, wenn sie sich in <strong class="text-white">allen drei Eigenschaften komplett</strong> von den beiden anderen Mittelstapeln unterscheidet ($d_H = 3$ – immer ein gültiges SKT in der Mitte).</p>
+                                </div>
+                            </div>
+
+                            <div class="apple-rule-row">
+                                <span class="apple-set-icon icon-blue" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                        <path d="M2 17l10 5 10-5"></path>
+                                        <path d="M2 12l10 5 10-5"></path>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="text-[12px] font-bold text-white leading-snug">25er-Hypercluster (125er-Deck)</div>
+                                    <p class="text-[11.5px] text-slate-300 leading-relaxed">Jeder Spieler erhält ein zufälliges <strong class="text-white">25er-Hypercluster</strong> (eine affine Ebene im $\mathbb{F}_5^3$) aus dem 125-Karten-Deck: 3 Handkarten + 22 Nachziehkarten.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="apple-set-section-label">Steuerung &amp; Ziel</div>
+                        <div class="apple-inset-group">
+                            <div class="apple-rule-compact-row">
+                                <span class="apple-set-icon icon-emerald" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                </span>
+                                <div class="text-[11.5px] text-slate-300 leading-snug"><strong class="text-white">Ziel:</strong> Spiele alle 25 Karten deines Hyperclusters schneller als dein Gegner aus.</div>
+                            </div>
+                            <div class="apple-rule-compact-row">
+                                <span class="apple-set-icon icon-amber" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                </span>
+                                <div class="text-[11.5px] text-slate-300 leading-snug"><strong class="text-white">Restock [Leertaste]:</strong> Wenn kein legaler Zug mehr möglich ist, decke neue Mittelkarten auf.</div>
                             </div>
                         </div>
                     </div>

@@ -6,9 +6,11 @@
     if (window.__BLINK_GAME_HUB_READY) return;
     window.__BLINK_GAME_HUB_READY = true;
 
-    const GAME_IDS = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
-    const ONLINE_CAPABLE = new Set(['arena', 'verhoer', 'daily', 'sudoku']);
+    const GAME_IDS = ['arena', 'cluster-arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
+    const ONLINE_CAPABLE = new Set(['arena', 'cluster-arena', 'verhoer', 'daily', 'sudoku']);
     const PUZZLE_MODES = new Set(['daily', 'sudoku', 'endgame', 'cascade', 'deduction']);
+    const isArenaLike = (id) => id === 'arena' || id === 'cluster-arena';
+    const matchesSessionKind = (session, gameId) => Boolean(session && (session.kind === gameId || (isArenaLike(gameId) && session.kind === 'arena')));
 
     const SPLIT_SPECS = [
         { id: 'daily',     board: '#daily-cards-grid', side: '#daily-found-list' },
@@ -22,9 +24,9 @@
         {
             id: 'arena',
             group: 'duel',
-            title: 'Blink-Arena',
-            shortSub: 'Echtzeit · 2–3 Stapel',
-            lobbyText: 'Wähle rechts deinen Gegner und die Regelvariante und starte direkt ins Duell.',
+            title: 'Blink',
+            shortSub: '60er-Deck · 2 Stapel',
+            lobbyText: 'Klassisches Blink mit dem 60er-Standardkartendeck und Standardregeln auf 2 Ablagestapeln.',
             accent: 'cyan',
             online: true,
             playModes: [
@@ -33,6 +35,21 @@
                 { id: 'online', label: 'Freunde' }
             ],
             icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`
+        },
+        {
+            id: 'cluster-arena',
+            group: 'duel',
+            title: 'Cluster-Arena',
+            shortSub: 'Hypercluster · 3 Stapel',
+            lobbyText: 'Jeder Spieler erhält ein zufälliges 25er-Hypercluster aus dem 125er-Deck und spielt nach Cluster-Regeln auf 3 Ablagestapeln.',
+            accent: 'purple',
+            online: true,
+            playModes: [
+                { id: 'ai', label: 'Computer' },
+                { id: 'trained-ai', label: 'Eigene KI' },
+                { id: 'online', label: 'Freunde' }
+            ],
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>`
         },
         {
             id: 'verhoer',
@@ -146,6 +163,7 @@
         activeGame: 'arena',
         playChoice: {
             arena: 'ai',
+            'cluster-arena': 'ai',
             verhoer: 'ai',
             daily: 'solo',
             sudoku: 'solo',
@@ -248,7 +266,7 @@
 
     function isCurrentModeInFocus() {
         const id = hubState.activeGame;
-        if (id === 'arena') return isArenaRunning();
+        if (isArenaLike(id)) return isArenaRunning();
         if (id === 'verhoer') return isVerhoerRunning();
         return isPuzzleInFocus(id);
     }
@@ -258,7 +276,7 @@
         if (session && session.kind === gameId) {
             return `<span class="g3-live-badge"><span class="w-1.5 h-1.5 rounded-full ${session.connected ? 'bg-emerald-400' : 'bg-amber-400'} animate-pulse"></span><span>${escHtml(session.code)}</span></span>`;
         }
-        if (gameId === 'arena' && typeof playerEloState !== 'undefined' && typeof getEloRankInfo === 'function') {
+        if (isArenaLike(gameId) && typeof playerEloState !== 'undefined' && typeof getEloRankInfo === 'function') {
             const rank = getEloRankInfo(playerEloState.elo);
             const icon = typeof getEloRankSVG === 'function' ? getEloRankSVG(rank.tier, 11) : '';
             return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] mono font-bold ${rank.cls}">${icon}<span>${playerEloState.elo}</span></span>`;
@@ -533,7 +551,9 @@
         unifyAbortButtons();
 
         if (typeof labState !== 'undefined' && GAME_IDS.includes(labState.activeGameTab)) {
-            hubState.activeGame = labState.activeGameTab;
+            if (!(labState.activeGameTab === 'arena' && hubState.activeGame === 'cluster-arena')) {
+                hubState.activeGame = labState.activeGameTab;
+            }
         }
         renderWorkspaceSidebars();
     }
@@ -615,11 +635,12 @@
     }
 
     function getDemoStageEl(modeId) {
+        if (isArenaLike(modeId)) return document.getElementById('g3-demo-stage-arena');
         return document.getElementById(`g3-demo-stage-${modeId}`);
     }
 
     function getOverlayElForMode(modeId) {
-        if (modeId === 'arena') return document.getElementById('game-lobby-overlay');
+        if (isArenaLike(modeId)) return document.getElementById('game-lobby-overlay');
         if (modeId === 'verhoer') return document.getElementById('vh-lobby-overlay');
         return document.getElementById(`g3-lobby-overlay-${modeId}`);
     }
@@ -638,7 +659,7 @@
         const stage = getDemoStageEl(mode);
         if (!stage) return null;
 
-        const variant = mode === 'arena' ? (hubState.arenaRule === 'cluster' ? 'cluster' : 'normal') : 'default';
+        const variant = mode === 'cluster-arena' ? 'cluster' : (mode === 'arena' ? 'normal' : 'default');
         return { mode, variant, stage };
     }
 
@@ -1544,7 +1565,7 @@
         lobbyDemo.variant = target.variant;
         const token = ++lobbyDemo.runToken;
 
-        if (target.mode === 'arena') runArenaDemo(target.stage, target.variant, token);
+        if (isArenaLike(target.mode)) runArenaDemo(target.stage, target.variant, token);
         else if (target.mode === 'verhoer') runVerhoerDemo(target.stage, token);
         else if (target.mode === 'daily') runDailyDemo(target.stage, token);
         else if (target.mode === 'sudoku') runSudokuDemo(target.stage, token);
@@ -1554,13 +1575,14 @@
     }
 
     // ------------------------------------------------------------------------
-    // 2. FOKUSMODUS-STEUERUNG (ALLE 6 SPIELMODI · IDENTISCHE FLIP-STARTANIMATION)
+    // 2. FOKUSMODUS-STEUERUNG (ALLE SPIELMODI · IDENTISCHE FLIP-STARTANIMATION)
     // ------------------------------------------------------------------------
     function getModeTransitionParts(modeId) {
-        const view = document.getElementById(`game-view-${modeId}`);
+        const viewId = isArenaLike(modeId) ? 'arena' : modeId;
+        const view = document.getElementById(`game-view-${viewId}`);
         if (!view || view.classList.contains('hidden')) return null;
 
-        if (modeId === 'arena') {
+        if (isArenaLike(modeId)) {
             const centerCard = view.querySelector('.aceternity-bento-card') || view;
             const topHud = document.getElementById('arena-opponent-bar') || document.getElementById('game-status-banner');
             const rightSide = document.getElementById('g3-right-col');
@@ -1663,7 +1685,7 @@
 
         shell.classList.toggle('is-sparring', isSparring);
         shell.classList.toggle('is-focus-mode', inFocus);
-        shell.classList.toggle('is-focus-arena', inFocus && id === 'arena');
+        shell.classList.toggle('is-focus-arena', inFocus && isArenaLike(id));
         shell.classList.toggle('is-focus-verhoer', inFocus && id === 'verhoer');
         shell.classList.toggle('is-focus-puzzle', isPuzzleFocus);
 
@@ -1677,7 +1699,7 @@
         // Kartenfortschritt in der Arena nur während laufender Partie zeigen
         const arenaProgEl = document.getElementById('g3-right-arena-progress');
         if (arenaProgEl) {
-            const showProg = id === 'arena' && isArenaRunning() && arenaProgEl.children.length > 0;
+            const showProg = isArenaLike(id) && isArenaRunning() && arenaProgEl.children.length > 0;
             arenaProgEl.classList.toggle('hidden', !showProg);
         }
 
@@ -1861,7 +1883,7 @@
         const id = hubState.activeGame;
         if (!silent && typeof playSound === 'function') playSound('tick');
 
-        if (id === 'arena' && isArenaRunning() && typeof abortCurrentBlinkGame === 'function') {
+        if (isArenaLike(id) && isArenaRunning() && typeof abortCurrentBlinkGame === 'function') {
             abortCurrentBlinkGame(true);
             return;
         }
@@ -1893,7 +1915,7 @@
             return;
         }
         const meta = GAME_META[id] || { title: 'Blink' };
-        const isOnlineArena = id === 'arena' && typeof gameState !== 'undefined' && gameState.mode === 'online';
+        const isOnlineArena = isArenaLike(id) && typeof gameState !== 'undefined' && gameState.mode === 'online';
         window.showBlinkConfirm({
             title: 'Laufende Partie beenden?',
             message: isOnlineArena
@@ -2136,7 +2158,7 @@
 
     function wireInlineCopyButtons() {
         const session = getFullSession();
-        if (!session || session.kind !== hubState.activeGame) return;
+        if (!matchesSessionKind(session, hubState.activeGame)) return;
         const codeBtn = document.getElementById('g3-copy-code');
         const linkBtn = document.getElementById('g3-copy-link');
         if (codeBtn && window.BlinkMultiplayer && typeof window.BlinkMultiplayer.copyCode === 'function') {
@@ -2154,22 +2176,23 @@
 
         const id = hubState.activeGame;
         const meta = GAME_META[id] || GAME_CATALOG[0];
-        const arenaRunning = id === 'arena' && isArenaRunning();
+        const arenaRunning = isArenaLike(id) && isArenaRunning();
 
         if (cardWrap) {
             cardWrap.className = `aceternity-bento-card g3-right-card g3-accent-${meta.accent} ${arenaRunning ? 'p-3.5 space-y-3' : 'p-4 sm:p-5 space-y-4'}`;
         }
 
-        // FOKUSMODUS BLINK-ARENA: Nur Live-HUD + Kartenfortschritt + Restock + Partie beenden
+        // FOKUSMODUS BLINK / CLUSTER-ARENA: Nur Live-HUD + Kartenfortschritt + Restock + Partie beenden
         if (arenaRunning) {
-            const ruleLbl = (typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster') ? 'Cluster (3)' : 'Standard (2)';
+            const ruleLbl = (typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster') ? 'Cluster-Arena (3)' : 'Blink (2)';
+            const infoKey = (typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster') ? 'cluster-arena' : 'arena';
             dynEl.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                         <span class="text-xs font-extrabold text-white truncate">${ruleLbl}</span>
                     </div>
-                    <button type="button" onclick="toggleGameInfoModal('arena')" title="Spielregeln" class="g3-rules-icon-btn shrink-0">
+                    <button type="button" onclick="toggleGameInfoModal('${infoKey}')" title="Spielregeln" class="g3-rules-icon-btn shrink-0">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </button>
                 </div>
@@ -2191,10 +2214,10 @@
             return;
         }
 
-        // SETUP-ANSICHT (VOR SPIELSTART / NACH SPIELENDE — ALLE 6 MODI EINHEITLICH)
+        // SETUP-ANSICHT (VOR SPIELSTART / NACH SPIELENDE — ALLE MODI EINHEITLICH)
         const choice = meta.playModes.length ? (hubState.playChoice[id] || meta.playModes[0].id) : 'solo';
         const session = getFullSession();
-        const isThisOnlineActive = Boolean(session && session.kind === id);
+        const isThisOnlineActive = Boolean(session && (session.kind === id || (isArenaLike(id) && session.kind === 'arena')));
         const mpOpts = getOnlineSettings();
         const blocks = [];
 
@@ -2206,14 +2229,7 @@
             )));
         }
 
-        if (id === 'arena') {
-            if (!isThisOnlineActive || session.isHost) {
-                blocks.push(renderSettingBlock('Regeln', renderSeg(
-                    [{ id: 'normal', label: 'Standard (2)' }, { id: 'cluster', label: 'Cluster (3)' }],
-                    hubState.arenaRule,
-                    val => `window.BlinkGameHub.setArenaRule('${val}')`
-                )));
-            }
+        if (isArenaLike(id)) {
             if (choice === 'ai') {
                 blocks.push(renderSettingBlock('Elo-Stufe', renderEloDiffPicker(
                     hubState.arenaDiff,
@@ -2321,7 +2337,7 @@
                 `;
             }
         } else {
-            const rosterEmpty = id === 'arena' && choice === 'trained-ai' && !(typeof brainState !== 'undefined' && Array.isArray(brainState.roster) && brainState.roster.length > 0);
+            const rosterEmpty = isArenaLike(id) && choice === 'trained-ai' && !(typeof brainState !== 'undefined' && Array.isArray(brainState.roster) && brainState.roster.length > 0);
             actionHtml = `
                 <button type="button" onclick="window.BlinkGameHub.launchOfflineGame()" ${rosterEmpty ? 'disabled' : ''}
                     class="w-full py-3 px-5 rounded-full bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-extrabold text-xs sm:text-sm tracking-wide transition shadow-lg">
@@ -2332,7 +2348,7 @@
 
         // Nach einer gespielten Arena-Partie: Analyse-Button
         let postMatchBtnHtml = '';
-        if (id === 'arena') {
+        if (isArenaLike(id)) {
             const moves = getArenaMoveCount();
             if (moves > 0) {
                 postMatchBtnHtml = `
@@ -2386,14 +2402,30 @@
             hubState.puzzleCompletedView[m] = false;
         });
         hubState.activeGame = gameId;
+
+        if (isArenaLike(gameId)) {
+            const fixedRule = gameId === 'cluster-arena' ? 'cluster' : 'normal';
+            hubState.arenaRule = fixedRule;
+            const ruleSel = document.getElementById('select-rule-mode');
+            if (ruleSel) {
+                ruleSel.value = fixedRule;
+                if (typeof onGameConfigChange === 'function') onGameConfigChange();
+            }
+        }
+
         const session = getFullSession();
-        if (session && session.kind === gameId) {
+        if (session && (session.kind === gameId || (isArenaLike(gameId) && session.kind === 'arena'))) {
             hubState.playChoice[gameId] = 'online';
         }
+        const subTab = isArenaLike(gameId) ? 'arena' : gameId;
         if (typeof window.setGameSubTab === 'function') {
-            window.setGameSubTab(gameId);
+            window.setGameSubTab(subTab);
         } else {
             renderWorkspaceSidebars();
+        }
+        if (isArenaLike(gameId)) {
+            renderWorkspaceSidebars();
+            syncArenaLobbyDemo(true);
         }
     }
 
@@ -2402,7 +2434,7 @@
         hubState.playChoice[gameId] = choice;
         if (typeof playSound === 'function') playSound('tick');
 
-        if (gameId === 'arena' && choice !== 'online') {
+        if (isArenaLike(gameId) && choice !== 'online') {
             if (typeof p2pState !== 'undefined' && (p2pState.peer || p2pState.connected)) {
                 if (typeof p2pDisconnect === 'function') p2pDisconnect(true);
             }
@@ -2502,11 +2534,13 @@
         const id = hubState.activeGame;
         const choice = hubState.playChoice[id] || 'solo';
 
-        if (id === 'arena') {
+        if (isArenaLike(id)) {
+            const fixedRule = id === 'cluster-arena' ? 'cluster' : 'normal';
+            hubState.arenaRule = fixedRule;
             const modeSel = document.getElementById('select-game-mode');
             if (modeSel) modeSel.value = choice === 'trained-ai' ? 'trained-ai' : 'ai';
             const ruleSel = document.getElementById('select-rule-mode');
-            if (ruleSel) ruleSel.value = hubState.arenaRule;
+            if (ruleSel) ruleSel.value = fixedRule;
             const diffSel = document.getElementById('select-ai-difficulty');
             if (diffSel && choice === 'ai') diffSel.value = resolveArenaBotValue(hubState.arenaDiff);
             if (typeof onGameConfigChange === 'function') onGameConfigChange();
@@ -2586,9 +2620,12 @@
     }
 
     function launchOnlineCreate(gameId) {
-        if (gameId === 'arena') {
+        const targetId = isArenaLike(gameId) ? 'arena' : gameId;
+        if (isArenaLike(gameId)) {
+            const fixedRule = gameId === 'cluster-arena' ? 'cluster' : 'normal';
+            hubState.arenaRule = fixedRule;
             const ruleSel = document.getElementById('select-rule-mode');
-            if (ruleSel) ruleSel.value = hubState.arenaRule;
+            if (ruleSel) ruleSel.value = fixedRule;
         } else if (gameId === 'sudoku') {
             const d = SUDOKU_DIFF_LEVELS.find(x => x.id === hubState.sudokuDiff) || SUDOKU_DIFF_LEVELS[0];
             if (window.BlinkMultiplayer && typeof window.BlinkMultiplayer.crSetSudokuDiff === 'function') {
@@ -2596,17 +2633,18 @@
             }
         }
         if (window.BlinkMultiplayer && typeof window.BlinkMultiplayer.createInline === 'function') {
-            window.BlinkMultiplayer.createInline(gameId);
+            window.BlinkMultiplayer.createInline(targetId);
         }
         renderWorkspaceSidebars();
     }
 
     function launchOnlineJoin(gameId) {
+        const targetId = isArenaLike(gameId) ? 'arena' : gameId;
         const inp = document.getElementById('g3-online-code-input');
         const code = (inp ? inp.value : hubState.joinCodeDraft).trim().toUpperCase();
         hubState.joinCodeDraft = code;
         if (window.BlinkMultiplayer && typeof window.BlinkMultiplayer.joinInline === 'function') {
-            window.BlinkMultiplayer.joinInline(gameId, code);
+            window.BlinkMultiplayer.joinInline(targetId, code);
         }
         renderWorkspaceSidebars();
     }
@@ -2649,7 +2687,7 @@
         }
         renderLeftModes();
         const activeEl = document.activeElement;
-        if (activeEl && activeEl.id === 'g3-online-code-input' && (!session || session.kind !== hubState.activeGame)) {
+        if (activeEl && activeEl.id === 'g3-online-code-input' && !matchesSessionKind(session, hubState.activeGame)) {
             syncFocusModeClasses();
             return;
         }
@@ -2677,11 +2715,12 @@
         hubState.activeGame = gameId;
         hubState.playChoice[gameId] = 'online';
         hubState.joinCodeDraft = String(code || '').trim().toUpperCase();
-        if (typeof window.setGameSubTab === 'function') window.setGameSubTab(gameId);
+        const subTab = isArenaLike(gameId) ? 'arena' : gameId;
+        if (typeof window.setGameSubTab === 'function') window.setGameSubTab(subTab);
         renderWorkspaceSidebars();
         setTimeout(() => {
             if (window.BlinkMultiplayer && typeof window.BlinkMultiplayer.joinInline === 'function') {
-                window.BlinkMultiplayer.joinInline(gameId, hubState.joinCodeDraft);
+                window.BlinkMultiplayer.joinInline(subTab, hubState.joinCodeDraft);
             }
         }, 140);
     }
@@ -2704,7 +2743,11 @@
 
         wrapAfter('setGameSubTab', (tabName) => {
             ensureWorkspaceDOM();
-            if (GAME_IDS.includes(tabName)) hubState.activeGame = tabName;
+            if (GAME_IDS.includes(tabName)) {
+                if (!(tabName === 'arena' && hubState.activeGame === 'cluster-arena')) {
+                    hubState.activeGame = tabName;
+                }
+            }
             renderWorkspaceSidebars();
         });
 
@@ -2725,35 +2768,35 @@
             if (hubState.domReady) syncFocusModeClasses();
         });
 
-        // Arena
+        // Arena & Cluster-Arena
         wrapAfter('renderBlinkGameUI', () => {
             hideArenaPlayerAndBotSublines();
             const nowRun = isArenaRunning();
             if (nowRun !== hubState.lastArenaRunning) {
                 hubState.lastArenaRunning = nowRun;
-                if (hubState.activeGame === 'arena') renderWorkspaceSidebars();
+                if (isArenaLike(hubState.activeGame)) renderWorkspaceSidebars();
             }
         });
         wrapAfter('startNewBlinkGame', () => {
             hubState.lastArenaRunning = isArenaRunning();
-            if (hubState.activeGame === 'arena') renderWorkspaceSidebars();
+            if (isArenaLike(hubState.activeGame)) renderWorkspaceSidebars();
         });
         wrapAfter('abortCurrentBlinkGame', () => {
             hubState.lastArenaRunning = false;
-            if (hubState.activeGame === 'arena') renderWorkspaceSidebars();
+            if (isArenaLike(hubState.activeGame)) renderWorkspaceSidebars();
         });
         wrapAfter('checkWinCondition', () => {
             const nowRun = isArenaRunning();
             if (nowRun !== hubState.lastArenaRunning) {
                 hubState.lastArenaRunning = nowRun;
-                if (hubState.activeGame === 'arena') renderWorkspaceSidebars();
+                if (isArenaLike(hubState.activeGame)) renderWorkspaceSidebars();
             }
         });
         wrapAfter('showMatchSummaryOverlay', () => {
             if (typeof renderLeaderboard === 'function') renderLeaderboard();
         });
         wrapAfter('renderMoveLogFromHistory', () => {
-            if (hubState.activeGame === 'arena') syncArenaActionButtons();
+            if (isArenaLike(hubState.activeGame)) syncArenaActionButtons();
         });
 
         // Das Verhör
