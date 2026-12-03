@@ -599,6 +599,7 @@
             turn: starter,
             phase: 'draw',
             sktMeldedThisTurn: false,
+            sktSwappedThisTurn: false,
             recalledKey: null,
             intType: null,
             intStep: null,
@@ -667,6 +668,7 @@
             isMyTurn: g.turn === targetRole,
             phase: g.phase,
             sktMeldedThisTurn: g.turn === targetRole ? Boolean(g.sktMeldedThisTurn) : false,
+            sktSwappedThisTurn: g.turn === targetRole ? Boolean(g.sktSwappedThisTurn) : false,
             deckCount: g.deck.length,
             discardHistory: g.discardHistory.slice(-2),
             myHand: g.hands[targetRole].filter(Boolean),
@@ -716,6 +718,7 @@
         vhState.aiTrios = view.oppTrios || [];
         vhState.recalledKey = view.recalledKey || null;
         vhState.sktMeldedThisTurn = Boolean(view.sktMeldedThisTurn);
+        vhState.sktSwappedThisTurn = Boolean(view.sktSwappedThisTurn);
         vhState.intType = view.intType || null;
         vhState.intStep = view.intStep || null;
         vhState.strictMatches = Array.isArray(view.strictMatches) ? view.strictMatches : [];
@@ -831,7 +834,7 @@
         }
 
         if (action.kind === 'MELD_SKT' && (g.phase === 'action' || g.phase === 'bonus_discard')) {
-            if (g.sktMeldedThisTurn) return;
+            if (g.sktMeldedThisTurn || g.sktSwappedThisTurn) return;
             const indices = Array.isArray(action.indices) ? [...new Set(action.indices)] : [];
             if (indices.length !== 3) return;
             const cards = indices.map(i => g.hands[role][i]).filter(Boolean);
@@ -848,6 +851,27 @@
             g.sktMeldedThisTurn = true;
             vhHostPushLog(g, `<span class="text-purple-300 font-bold">${actorName}:</span> SKT ausgelegt (+3)`);
             vhHostBroadcastState(`${actorName} legt ein 3er-SKT aus!`, 'success');
+            return;
+        }
+
+        if (action.kind === 'SWAP_OPP_SKT' && (g.phase === 'action' || g.phase === 'bonus_discard')) {
+            if (g.sktMeldedThisTurn || g.sktSwappedThisTurn) return;
+            const { handIdx, trioIdx, cardIdx } = action;
+            const handCard = g.hands[role]?.[handIdx];
+            const oppTrio = g.trios[oppRole]?.[trioIdx];
+            const targetCard = oppTrio?.[cardIdx];
+            if (!handCard || !oppTrio || !targetCard) return;
+            if (keyOf(...handCard) === keyOf(...targetCard)) return;
+            for (let i = 0; i < oppTrio.length; i++) {
+                if (i === cardIdx) continue;
+                if (!areCardsCompletelyDifferent(handCard, oppTrio[i])) return;
+            }
+            oppTrio[cardIdx] = handCard;
+            g.hands[role][handIdx] = targetCard;
+            if (g.recalledKey && keyOf(...handCard) === g.recalledKey) g.recalledKey = null;
+            g.sktSwappedThisTurn = true;
+            vhHostPushLog(g, `<span class="text-amber-300 font-bold">${actorName}:</span> SKT-Tausch (${handCard.join(',')}) ⇄ (${targetCard.join(',')})`);
+            vhHostBroadcastState(`${actorName} tauscht eine Karte im Gegner-SKT!`, 'neutral');
             return;
         }
 
@@ -868,6 +892,7 @@
                 g.turn = oppRole;
                 g.phase = 'draw';
                 g.sktMeldedThisTurn = false;
+                g.sktSwappedThisTurn = false;
                 g.intType = null;
                 g.intStep = null;
                 g.intAttacker = null;
@@ -882,6 +907,7 @@
                 g.turn = oppRole;
                 g.phase = 'draw';
                 g.sktMeldedThisTurn = false;
+                g.sktSwappedThisTurn = false;
                 vhHostBroadcastState();
             } else {
                 g.phase = 'interrogation';
@@ -968,6 +994,7 @@
                 g.turn = oppRole;
                 g.phase = 'draw';
                 g.sktMeldedThisTurn = false;
+                g.sktSwappedThisTurn = false;
                 g.intType = null;
                 g.intAttacker = null;
                 vhHostPushLog(g, `<span class="text-rose-400 font-bold">Strafabwurf:</span> ${oppName} muss (${card.join(',')}) abwerfen`);
@@ -980,6 +1007,7 @@
             g.turn = oppRole;
             g.phase = 'draw';
             g.sktMeldedThisTurn = false;
+            g.sktSwappedThisTurn = false;
             g.intType = null;
             g.intStep = null;
             g.intAttacker = null;
@@ -1146,9 +1174,14 @@
         });
 
         wrapFn('vhValidateSktDraft', () => {
-            if (vhState.sktMeldedThisTurn) {
+            if (vhState.sktMeldedThisTurn || vhState.sktSwappedThisTurn) {
                 vhState.sktDraftIndices = [];
-                showSonnerToast('Pro Runde darf maximal 1 SKT ausgelegt werden.', 'warn');
+                showSonnerToast(
+                    vhState.sktSwappedThisTurn
+                        ? 'Du hast in diesem Zug bereits eine SKT-Karte getauscht – kein eigenes SKT mehr möglich.'
+                        : 'Pro Runde darf maximal 1 SKT ausgelegt werden.',
+                    'warn'
+                );
                 renderVerhoerStandaloneUI();
                 return;
             }
@@ -1175,6 +1208,47 @@
                     renderVerhoerStandaloneUI();
                 }, 520);
             }
+        });
+
+        wrapFn('vhSwapWithOppSkt', (handIdx, trioIdx, cardIdx) => {
+            if (!vhState.isRunning || vhState.turn !== 'player') return false;
+            if (vhState.phase === 'draw') {
+                showSonnerToast('Schritt 1: Ziehe zuerst eine 6. Karte (Stapel oder M₁), bevor du tauscht!', 'warn');
+                return false;
+            }
+            if (vhState.sktMeldedThisTurn) {
+                showSonnerToast('Du hast in diesem Zug bereits ein SKT abgelegt – Kartentausch erst im nächsten Zug.', 'warn');
+                return false;
+            }
+            if (vhState.sktSwappedThisTurn) {
+                showSonnerToast('Pro Zug ist maximal 1 Kartentausch im Gegner-SKT erlaubt.', 'warn');
+                return false;
+            }
+            const handCard = vhState.playerHand[handIdx];
+            if (!handCard || !vhState.aiTrios[trioIdx]?.[cardIdx]) return false;
+            if (typeof vhIsValidOppSktSwap === 'function' && !vhIsValidOppSktSwap(handCard, trioIdx, cardIdx)) {
+                const reasons = typeof vhGetOppSktSwapConflictReasons === 'function'
+                    ? vhGetOppSktSwapConflictReasons(handCard, trioIdx, cardIdx)
+                    : [];
+                triggerInvalidShake(`vh-opp-skt-${trioIdx}-${cardIdx}`);
+                triggerInvalidShake(`vh-card-${handIdx}`);
+                showSonnerToast(
+                    reasons.length > 0
+                        ? `Ungültiger Tausch! Das Gegner-SKT hätte Dopplungen bei: ${reasons.join(', ')}.`
+                        : 'Ungültiger Tausch! Das Gegner-SKT muss paarweise verschieden bleiben.',
+                    'warn'
+                );
+                return false;
+            }
+            vhState.selectedIdx = null;
+            vhState.sktDraftIndices = [];
+            if (typeof playSound === 'function') playSound('flip');
+            if (window.BlinkHaptics) {
+                const targetEl = document.getElementById(`vh-opp-skt-${trioIdx}-${cardIdx}`);
+                if (targetEl) window.BlinkHaptics.burst(targetEl, 'amber', 16);
+            }
+            vhNetDispatchAction({ kind: 'SWAP_OPP_SKT', handIdx, trioIdx, cardIdx });
+            return true;
         });
 
         wrapFn('vhCallCluster', () => {
@@ -1441,7 +1515,7 @@
         const oppIconWrap = document.getElementById('vh-opp-avatar-slot') || (oppLabelEl ? oppLabelEl.closest('.flex.items-center.gap-2\\.5')?.firstElementChild : null);
         const botBarName = document.getElementById('vh-bar-bot-name') || document.getElementById('vh-bar-bot-lbl')?.previousElementSibling;
         const botSktOwner = document.getElementById('vh-bot-skt-owner');
-        const step3El = document.getElementById('vh-step-3');
+        const flowOppLabel = document.getElementById('vh-flow-opp-label');
         const lobbyDesc = document.getElementById('vh-lobby-desc');
         const xrayBtn = document.getElementById('vh-btn-xray');
         const xrayBody = document.getElementById('vh-xray-body');
@@ -1456,7 +1530,7 @@
             if (oppIconWrap && oppIconWrap.dataset.botSvg) oppIconWrap.innerHTML = oppIconWrap.dataset.botSvg;
             if (botBarName) botBarName.textContent = 'Bot';
             if (botSktOwner) botSktOwner.textContent = 'Bot';
-            if (step3El) step3El.textContent = '3. Verhör / Bot';
+            if (flowOppLabel) flowOppLabel.textContent = 'Bot';
             if (lobbyDesc && lobbyDesc.dataset.botHtml) lobbyDesc.innerHTML = lobbyDesc.dataset.botHtml;
             if (xrayBtn) xrayBtn.classList.remove('hidden');
             renderVerhoerH2HUI('');
@@ -1474,7 +1548,7 @@
         }
         if (botBarName) botBarName.textContent = oppName;
         if (botSktOwner) botSktOwner.textContent = oppName;
-        if (step3El) step3El.textContent = `3. Verhör / ${oppName.slice(0, 12)}`;
+        if (flowOppLabel) flowOppLabel.textContent = oppName.slice(0, 12);
         if (lobbyDesc) {
             const descKey = `${vhNet.connected ? 1 : 0}|${oppName}|${vhNet.roomCode}`;
             if (lobbyDesc.dataset.vhOnlineKey !== descKey) {

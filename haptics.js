@@ -469,6 +469,18 @@
             if (skt && skt.offsetParent !== null && typeof vhCanUseSktDrop === 'function' && vhCanUseSktDrop()) {
                 list.push({ type: 'vh-skt', idx: 1, el: skt });
             }
+            if (typeof vhCanSwapOppSkt === 'function' && vhCanSwapOppSkt()) {
+                const oppTrios = document.getElementById('vh-bot-trios');
+                if (oppTrios && oppTrios.offsetParent !== null) {
+                    oppTrios.querySelectorAll('[data-opp-trio][data-opp-card]').forEach(el => {
+                        const trioIdx = parseInt(el.getAttribute('data-opp-trio'), 10);
+                        const cardIdx = parseInt(el.getAttribute('data-opp-card'), 10);
+                        if (!isNaN(trioIdx) && !isNaN(cardIdx)) {
+                            list.push({ type: 'vh-opp-skt', idx: trioIdx * 3 + cardIdx, trioIdx, cardIdx, el });
+                        }
+                    });
+                }
+            }
         } else if (context === 'sudoku') {
             const grid = document.getElementById('sudoku-grid');
             if (grid && typeof sudokuState !== 'undefined') {
@@ -834,6 +846,21 @@
             if (src) src.classList.remove('haptic-drag-source-hidden');
             vhAddIndexToSktDraft(handIdx);
             hapticPileImpact(mag.el, 'purple');
+
+        } else if (mag.type === 'vh-opp-skt' && typeof vhSwapWithOppSkt === 'function') {
+            const card = typeof vhState !== 'undefined' ? vhState.playerHand[handIdx] : null;
+            const isValid = typeof vhIsValidOppSktSwap === 'function' && card && vhIsValidOppSktSwap(card, mag.trioIdx, mag.cardIdx);
+            if (isValid) {
+                executed = true;
+                if (ghost) ghost.remove();
+                if (src) src.classList.remove('haptic-drag-source-hidden');
+                vhSwapWithOppSkt(handIdx, mag.trioIdx, mag.cardIdx);
+                hapticPileImpact(mag.el, 'amber');
+            } else {
+                animateGhostReturn(ghost, src);
+                vhSwapWithOppSkt(handIdx, mag.trioIdx, mag.cardIdx);
+                return;
+            }
 
         } else if (mag.type === 'sudoku-move-cell' && typeof sudokuState !== 'undefined') {
             executed = true;
