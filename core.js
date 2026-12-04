@@ -1706,6 +1706,7 @@
             state.currentPage = pageId;
             syncUrlHash();
     if (pageId !== 'game' && typeof stopGameMusic === 'function') stopGameMusic();
+    if (pageId !== 'ai' && typeof window.stopCareerGymBattle === 'function') window.stopCareerGymBattle(true);
     if (typeof window.sync3DAnimLoop === 'function') window.sync3DAnimLoop();
     if (navigateTo._ready) playSound('tick');
     navigateTo._ready = true;

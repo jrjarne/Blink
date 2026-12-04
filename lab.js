@@ -306,22 +306,280 @@
         ];
 
         const AI_PERKS = [
-            { id: 'color_hunter',   name: 'Farb-Jäger',       desc: 'Erkennt Farb-Matches 22 % schneller.' },
-            { id: 'flow_state',     name: 'Flow-State',       desc: 'Nach jedem Zug kommt der nächste 18 % schneller.' },
-            { id: 'ice_cold',       name: 'Eiskalt',          desc: 'Unter 8 Restkarten +22 % Reflex-Tempo.' },
-            { id: 'chain_master',   name: 'Ketten-Meister',   desc: 'Starker Bonus für direkte 2er-Hand-Kombos.' },
-            { id: 'disruptor',      name: 'Störsender',       desc: 'Sabotiert gezielt die Hand des Gegners.' },
-            { id: 'deadlock_sense', name: 'Deadlock-Riecher', desc: 'Vermeidet riskante Züge bei Engpässen.' }
+            { id: 'color_hunter',   name: 'Farb-Jäger',        desc: 'Erkennt Farb-Matches 22 % schneller.' },
+            { id: 'flow_state',     name: 'Flow-State',        desc: 'Nach jedem Zug kommt der nächste 18 % schneller.' },
+            { id: 'ice_cold',       name: 'Eiskalt',           desc: 'Unter 8 Restkarten +22 % Reflex-Tempo.' },
+            { id: 'chain_master',   name: 'Ketten-Meister',    desc: 'Starker Bonus für direkte 2er-Hand-Kombos.' },
+            { id: 'disruptor',      name: 'Störsender',        desc: 'Sabotiert gezielt die Hand des Gegners.' },
+            { id: 'deadlock_sense', name: 'Deadlock-Riecher',  desc: 'Vermeidet riskante Züge bei Engpässen.' },
+            { id: 'hyper_focus',    name: 'Hyper-Fokus',       desc: 'Arena-Meisterperk: +22 % Kombo- & Stabilitätsblick in der Cluster-Arena.', bossOnly: true },
+            { id: 'counter_pulse',  name: 'Konter-Impuls',     desc: 'Arena-Meisterperk: Reagiert nach einem Gegnerzug einmalig 20 % schneller.', bossOnly: true },
+            { id: 'sixth_sense',    name: 'Orakel-Vorahnung',  desc: 'Arena-Meisterperk: Meidet Vorlagen für direkte Gegner-Serien.', bossOnly: true }
         ];
 
-        
+        const AI_GYM_LEADERS = [
+            {
+                id: 'gym-1',
+                order: 1,
+                badgeName: 'Funken-Orden',
+                trainerName: 'Mina „Der Blitz“',
+                trainerTitle: '1. Arena-Leiterin · Sprint-Dojo',
+                arenaName: 'Volt-Halle',
+                color: '#facc15',
+                ruleMode: 'normal',
+                bestOf: 1,
+                badgeSvg: (c) => `<polygon points="18,2 8,17 15,17 12,30 24,14 17,14" fill="${c}" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>`,
+                bot: {
+                    name: 'Volt-Hase',
+                    logoId: 'bunny',
+                    color: '#facc15',
+                    elo: 790,
+                    traits: { reflex: 48, kombo: 18, sabotage: 14, stabilitaet: 14 },
+                    perks: ['flow_state']
+                },
+                quotes: {
+                    intro: '„Wer zögert, verliert! Mein Volt-Hase legt schneller ab, als deine KI überhaupt rechnen kann!“',
+                    streak: '„Haha! Siehst du diesen Blitz-Rhythmus? Drei Züge am Stück!“',
+                    block: '„Oha, kurzer Kurzschluss… aber wir sprinten sofort weiter!“',
+                    endgame: '„Endspurt! Volle Ladung bis zur letzten Karte!“',
+                    lose: '„Wow, dein Bot hat kühlen Kopf bewahrt, während wir uns verrannt haben. Der Funken-Orden gehört euch!“',
+                    win: '„Zu langsam! Trainiere Reflex oder nutze im richtigen Moment deinen Tempo-Befehl!“'
+                },
+                tip: 'Volt-Hase ist schnell, leidet aber unter starkem Tunnelblick. Gute Stabilität & Kombo-Ketten nutzen seine Fehler eiskalt aus.',
+                reward: { points: 6, perkId: null }
+            },
+            {
+                id: 'gym-2',
+                order: 2,
+                badgeName: 'Spektrum-Orden',
+                trainerName: 'Kaito „Das Prisma“',
+                trainerTitle: '2. Arena-Leiter · Chromatische Galerie',
+                arenaName: 'Prisma-Atelier',
+                color: '#38bdf8',
+                ruleMode: 'normal',
+                bestOf: 1,
+                badgeSvg: (c) => `<polygon points="16,3 28,25 4,25" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><polygon points="16,8 23,22 9,22" fill="${c}" opacity="0.85"/>`,
+                bot: {
+                    name: 'Chroma-Fuchs',
+                    logoId: 'fox',
+                    color: '#38bdf8',
+                    elo: 950,
+                    traits: { reflex: 42, kombo: 56, sabotage: 22, stabilitaet: 28 },
+                    perks: ['color_hunter', 'chain_master']
+                },
+                quotes: {
+                    intro: '„Jede Farbe ist ein Pinselstrich! Mein Chroma-Fuchs malt ganze Serien über beide Stapel.“',
+                    streak: '„Wunderschön! Eine nahtlose Farbkette wie aus einem Guss!“',
+                    block: '„Du zerstörst meine Palette?! Nicht schlecht gedacht…“',
+                    endgame: '„Nur noch wenige Striche bis zum Meisterwerk!“',
+                    lose: '„Brillant gekontert! Eure Mustererkennung übertrifft mein Atelier — nimm den Spektrum-Orden!“',
+                    win: '„Unsere Farb-Serien waren zu flüssig. Tipp: Mit Stör-Manövern brichst du Kaitos Ketten!“'
+                },
+                tip: 'Chroma-Fuchs liebt Farb-Kombos. Unterbrich seine Serien mit „Stör-Manöver“ oder halte im Tempo dagegen.',
+                reward: { points: 6, perkId: 'color_hunter' }
+            },
+            {
+                id: 'gym-3',
+                order: 3,
+                badgeName: 'Vektor-Orden',
+                trainerName: 'Dr. Lyra',
+                trainerTitle: '3. Arena-Leiterin · Observatorium F₅³',
+                arenaName: 'Hypercluster-Kuppel',
+                color: '#a855f7',
+                ruleMode: 'cluster',
+                bestOf: 1,
+                badgeSvg: (c) => `<polygon points="16,3 28,10 28,22 16,29 4,22 4,10" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="${c}"/>`,
+                bot: {
+                    name: 'Astrolotl',
+                    logoId: 'axolotl',
+                    color: '#a855f7',
+                    elo: 1130,
+                    traits: { reflex: 48, kombo: 54, sabotage: 34, stabilitaet: 64 },
+                    perks: ['deadlock_sense', 'hyper_focus']
+                },
+                quotes: {
+                    intro: '„Willkommen in der Cluster-Arena! Drei Stapel, 25er-Hypercluster — hier zählt reine Raumgeometrie!“',
+                    streak: '„Exakt berechnet: Jede Koordinate paarweise verschieden!“',
+                    block: '„Faszinierend… eine unerwartete Hyperebenen-Verschiebung!“',
+                    endgame: '„Die Gleichung nähert sich ihrer eindeutigen Lösung!“',
+                    lose: '„Phänomenal! Deine KI navigiert den F₅³-Raum wie ein echtes Forschungssystem. Hier ist der Vektor-Orden!“',
+                    win: '„In der Cluster-Arena müssen alle 3 Stapel verschieden bleiben — gib deiner KI mehr Kombo & Stabilität!“'
+                },
+                tip: 'Erste Prüfung in der Cluster-Arena (3 Stapel, 25er-Hypercluster)! Stabilität & „Klarer Fokus“ verhindern teure Denkpausen.',
+                reward: { points: 8, perkId: 'hyper_focus' }
+            },
+            {
+                id: 'gym-4',
+                order: 4,
+                badgeName: 'Störfeld-Orden',
+                trainerName: 'Nox „Der Saboteur“',
+                trainerTitle: '4. Arena-Leiter · Krypta der Blockade',
+                arenaName: 'Schatten-Sektor',
+                color: '#fb7185',
+                ruleMode: 'normal',
+                bestOf: 1,
+                badgeSvg: (c) => `<polygon points="16,2 21,12 30,16 21,20 16,30 11,20 2,16 11,12" fill="${c}" stroke="#0f172a" stroke-width="1.4"/>`,
+                bot: {
+                    name: 'Weber-Phantom',
+                    logoId: 'spider',
+                    color: '#fb7185',
+                    elo: 1300,
+                    traits: { reflex: 56, kombo: 42, sabotage: 80, stabilitaet: 58 },
+                    perks: ['disruptor', 'deadlock_sense']
+                },
+                quotes: {
+                    intro: '„Du glaubst, dein Bot hat einen Plan? Mein Weber-Phantom schnürt ihm jede gültige Option ab!“',
+                    streak: '„Gefangen im Netz! Wieder ein Stapel für dich vergiftet!“',
+                    block: '„Tsk… du hast eine Lücke in meinem Netz gefunden!“',
+                    endgame: '„Kein Entkommen mehr — das Störfeld schließt sich!“',
+                    lose: '„Unmöglich… deine KI hat mein engstes Netz zerrissen! Nimm den Störfeld-Orden und geh!“',
+                    win: '„Vollkommen eingesponnen! Gegen hohe Sabotage helfen Stabilität und schnelles Konter-Tempo.“'
+                },
+                tip: 'Weber-Phantom maximiert Sabotage (80!). Skille Stabilität + Reflex hoch, damit dein Bot ihm zuvorkommt, bevor er blockiert.',
+                reward: { points: 8, perkId: 'disruptor' }
+            },
+            {
+                id: 'gym-5',
+                order: 5,
+                badgeName: 'Kaskaden-Orden',
+                trainerName: 'Sora & Takumi',
+                trainerTitle: '5. Arena-Duo · Dojo der Endlos-Serie',
+                arenaName: 'Zwillings-Pagode',
+                color: '#22d3ee',
+                ruleMode: 'cluster',
+                bestOf: 1,
+                badgeSvg: (c) => `<path d="M7,19 C7,10 15,6 22,11 C27,15 25,24 17,25 C11,26 9,20 14,16" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3" fill="${c}"/>`,
+                bot: {
+                    name: 'Kaskaden-Katze',
+                    logoId: 'cat',
+                    color: '#22d3ee',
+                    elo: 1470,
+                    traits: { reflex: 70, kombo: 80, sabotage: 48, stabilitaet: 60 },
+                    perks: ['flow_state', 'chain_master', 'counter_pulse']
+                },
+                quotes: {
+                    intro: '„Zwei Köpfe, ein Takt! In der Cluster-Arena rollt unsere Kaskaden-Katze wie eine Welle über das Feld!“',
+                    streak: '„Eins, zwei, drei — die Kaskade bricht niemals ab!“',
+                    block: '„Oh! Unser Rhythmus wurde kurz unterbrochen!“',
+                    endgame: '„Finale Welle! Synchronisation bei hundert Prozent!“',
+                    lose: '„Was für ein Schlagabtausch! Euer Timing hat selbst unser Duo übertroffen — der Kaskaden-Orden ist euer!“',
+                    win: '„Sobald unsere Katze ins Rollen kommt, ist es vorbei. Stoppe ihre Serie früh mit Stör-Manövern!“'
+                },
+                tip: 'Extrem gefährliche Kombo-Ketten auf 3 Stapeln. Hebe dir „Stör-Manöver“ auf, sobald Kaskaden-Katze eine Serie startet!',
+                reward: { points: 8, perkId: 'counter_pulse' }
+            },
+            {
+                id: 'gym-6',
+                order: 6,
+                badgeName: 'Bastions-Orden',
+                trainerName: 'Kommandant Torben',
+                trainerTitle: '6. Arena-Leiter · eiserne Zitadelle',
+                arenaName: 'Granit-Bastion',
+                color: '#34d399',
+                ruleMode: 'normal',
+                bestOf: 1,
+                badgeSvg: (c) => `<path d="M6,5 L26,5 L26,16 C26,23 16,29 16,29 C16,29 6,23 6,16 Z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="2.2"/><path d="M16,9 L16,24 M10,15 L22,15" stroke="${c}" stroke-width="2"/>`,
+                bot: {
+                    name: 'Titan-Bär',
+                    logoId: 'bear',
+                    color: '#34d399',
+                    elo: 1640,
+                    traits: { reflex: 72, kombo: 68, sabotage: 74, stabilitaet: 86 },
+                    perks: ['ice_cold', 'deadlock_sense', 'disruptor']
+                },
+                quotes: {
+                    intro: '„Hektik prallt an Granit ab! Mein Titan-Bär macht keine Fehler — und im Endspiel wird er eiskalt.“',
+                    streak: '„Standhaft und unaufhaltsam. Zug um Zug!“',
+                    block: '„Hm! Ein respektabler Treffer gegen unsere Deckung!“',
+                    endgame: '„Unter acht Karten erwacht die wahre Stärke des Titanen!“',
+                    lose: '„Donnerwetter! Eine Offensive, die selbst meine Bastion sprengt. Trage den Bastions-Orden mit Stolz!“',
+                    win: '„Im Endspiel ist Titan-Bär dank ‚Eiskalt‘ kaum zu schlagen — baue früh über Tempo & Kombo Vorsprung auf!“'
+                },
+                tip: 'Titan-Bär wird unter 8 Restkarten drastisch schneller („Eiskalt“). Spare dir einen „Tempo-Push“ zwingend für das Endspiel auf!',
+                reward: { points: 10, perkId: 'ice_cold' }
+            },
+            {
+                id: 'gym-7',
+                order: 7,
+                badgeName: 'Orakel-Orden',
+                trainerName: 'Vespera „Das Orakel“',
+                trainerTitle: '7. Arena-Leiterin · Sanctum der Vorahnung',
+                arenaName: 'Astral-Sanctum',
+                color: '#f472b6',
+                ruleMode: 'cluster',
+                bestOf: 1,
+                badgeSvg: (c) => `<path d="M2,16 Q16,4 30,16 Q16,28 2,16 Z" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="${c}"/><circle cx="16" cy="16" r="2" fill="#0f172a"/>`,
+                bot: {
+                    name: 'Nebula-Geist',
+                    logoId: 'ghost',
+                    color: '#f472b6',
+                    elo: 1820,
+                    traits: { reflex: 80, kombo: 84, sabotage: 86, stabilitaet: 82 },
+                    perks: ['disruptor', 'chain_master', 'hyper_focus', 'sixth_sense']
+                },
+                quotes: {
+                    intro: '„Ich habe deinen nächsten Zug bereits gesehen. In meinem Hypercluster gibt es keinen Zufall.“',
+                    streak: '„Genau wie vorhergesagt — alle drei Ebenen gehören mir!“',
+                    block: '„Interessant… dieser Impuls lag außerhalb meiner Vision!“',
+                    endgame: '„Das Schicksal dieser Partie ist besiegelt!“',
+                    lose: '„Deine Verbindung zu deiner KI sprengt jede Berechnung… Nimm den Orakel-Orden — der Champ erwartet euch!“',
+                    win: '„Nebula-Geist liest das gesamte Brett. Trainiere im Live-Scrim zusätzliche Fokuspunkte, falls dir noch Power fehlt!“'
+                },
+                tip: 'Vorletzte Hürde vor dem Champ! Hier brauchst du starke Allround-Werte (80+) und perfekt getimtes Live-Coaching.',
+                reward: { points: 10, perkId: 'sixth_sense' }
+            },
+            {
+                id: 'gym-8',
+                order: 8,
+                badgeName: 'Großmeister-Krone',
+                trainerName: 'Champ Aurelius',
+                trainerTitle: 'Liga-Champ · Thronsaal des Torus',
+                arenaName: 'Halle der Legenden',
+                color: '#fb923c',
+                ruleMode: 'cluster',
+                bestOf: 3,
+                seriesModes: ['normal', 'cluster', 'cluster'],
+                badgeSvg: (c) => `<path d="M4,24 L6,10 L12,16 L16,6 L20,16 L26,10 L28,24 Z" fill="${c}" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><rect x="5" y="25" width="22" height="3" rx="1.5" fill="${c}"/>`,
+                bot: {
+                    name: 'Omega-Drache',
+                    logoId: 'dragon',
+                    color: '#fb923c',
+                    elo: 2020,
+                    traits: { reflex: 90, kombo: 90, sabotage: 86, stabilitaet: 88 },
+                    perks: ['flow_state', 'ice_cold', 'chain_master', 'hyper_focus', 'counter_pulse', 'sixth_sense']
+                },
+                quotes: {
+                    intro: '„Sieben Orden haben euch hierher geführt! Zeigt mir im Best-of-3 über Blink UND Cluster-Arena, dass ihr wahre Champions seid!“',
+                    streak: '„Spürt das Feuer von Omega-Drache — Großmeister-Tempo!“',
+                    block: '„Beeindruckend! Nur wenige Trainer bringen meinen Drachen ins Wanken!“',
+                    endgame: '„Jetzt entscheidet sich, wer in die Ruhmeshalle einzieht!“',
+                    lose: '„Unglaublich! Herz, Taktik und Geometrie in perfekter Harmonie — ich verneige mich vor den neuen Champions der Blink-Liga!“',
+                    win: '„Ein würdiger Kampf! Feile noch ein wenig an deinen Fokuspunkten und kehre jederzeit in den Thronsaal zurück!“'
+                },
+                tip: 'Großes Best-of-3 Finale (Runde 1: Blink · Runde 2 & 3: Cluster-Arena)! In jeder Runde stehen dir 3 frische Trainer-Rufe zur Verfügung.',
+                reward: { points: 12, perkId: null, isChamp: true }
+            }
+        ];
+
+        function ensureAICareerFields(ai) {
+            if (!ai) return null;
+            if (typeof ai.skillPoints !== 'number' || Number.isNaN(ai.skillPoints)) ai.skillPoints = 0;
+            if (!ai.career || typeof ai.career !== 'object') {
+                ai.career = { badges: [], champ: false, gymWins: 0, hallOfFameAt: null };
+            }
+            if (!Array.isArray(ai.career.badges)) ai.career.badges = [];
+            return ai;
+        }
 
         function loadAIRosterState() {
             try {
                 const raw = localStorage.getItem('blink_ai_roster_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed.roster)) return parsed;
+                    if (Array.isArray(parsed.roster)) {
+                        parsed.roster.forEach(ensureAICareerFields);
+                        return parsed;
+                    }
                 }
             } catch (e) {}
             return { activeIdx: 0, ruleMode: 'normal', roster: [] };
@@ -331,7 +589,10 @@
             ...loadAIRosterState(),
             initialized: false,
             creatorOpen: false,
-            logoPickerOpen: false
+            logoPickerOpen: false,
+            mainTab: 'profile',
+            selectedGymIdx: 0,
+            careerForgeOpen: false
         };
 
         const aiCreatorState = {
@@ -356,7 +617,7 @@
         function getActiveTrainedAI() {
             if (!brainState.roster || brainState.roster.length === 0) return null;
             if (brainState.activeIdx >= brainState.roster.length) brainState.activeIdx = 0;
-            return brainState.roster[brainState.activeIdx];
+            return ensureAICareerFields(brainState.roster[brainState.activeIdx]);
         }
 
         function adjustActiveAIEloFromHuman(delta) {
@@ -366,15 +627,17 @@
             saveAIRosterState();
         }
 
-        function computeAIReflexIntervalMs(agent, remainingCards = 29, hadStreak = false, isColorMatch = false) {
+        function computeAIReflexIntervalMs(agent, remainingCards = 29, hadStreak = false, isColorMatch = false, opts = null) {
             const reflex = Math.max(0, Math.min(100, agent.traits.reflex));
             let ms = 4630 - (reflex / 100) * 3580;
             const perks = agent.perks || [];
             if (hadStreak && perks.includes('flow_state')) ms *= 0.82;
             if (remainingCards <= 8 && perks.includes('ice_cold')) ms *= 0.78;
             if (isColorMatch && perks.includes('color_hunter')) ms *= 0.78;
+            if (opts && opts.oppJustMoved && perks.includes('counter_pulse')) ms *= 0.80;
+            if (opts && opts.tacticalBuff === 'tempo') ms *= 0.68;
             const jitter = 0.88 + Math.random() * 0.24;
-            return Math.max(780, Math.round(ms * jitter));
+            return Math.max(640, Math.round(ms * jitter));
         }
 
         function aiIsLegalMove(card, pileIdx, piles, ruleMode) {
@@ -391,15 +654,17 @@
             return Boolean(t && (card[0] === t[0] || card[1] === t[1] || card[2] === t[2]));
         }
 
-        function chooseTraitAIMove(agent, hand, piles, oppHand, ruleMode) {
+        function chooseTraitAIMove(agent, hand, piles, oppHand, ruleMode, opts = null) {
             const numPiles = ruleMode === 'cluster' ? 3 : 2;
             const t = agent.traits;
             const perks = agent.perks || [];
+            const buff = opts && opts.tacticalBuff;
+            const hyperMult = (ruleMode === 'cluster' && perks.includes('hyper_focus')) ? 1.22 : 1.0;
 
-            const wKombo = (t.kombo / 100) * (perks.includes('chain_master') ? 1.55 : 1.0);
-            const wSabo  = (t.sabotage / 100) * (perks.includes('disruptor') ? 1.55 : 1.0);
-            const wStab  = (t.stabilitaet / 100) * (perks.includes('deadlock_sense') ? 1.55 : 1.0);
-            const tunnelNoise = Math.max(0.05, (t.reflex - t.stabilitaet * 0.6) / 140);
+            const wKombo = (t.kombo / 100) * (perks.includes('chain_master') ? 1.55 : 1.0) * hyperMult * (buff === 'fokus' ? 1.45 : 1.0);
+            const wSabo  = (t.sabotage / 100) * (perks.includes('disruptor') ? 1.55 : 1.0) * (buff === 'sabotage' ? 1.65 : 1.0);
+            const wStab  = (t.stabilitaet / 100) * (perks.includes('deadlock_sense') ? 1.55 : 1.0) * hyperMult * (buff === 'fokus' ? 1.45 : 1.0);
+            const tunnelNoise = buff === 'fokus' ? 0.01 : Math.max(0.05, (t.reflex - t.stabilitaet * 0.6) / 140);
 
             let best = null, bestScore = -999;
             for (let i = 0; i < hand.length; i++) {
@@ -416,14 +681,17 @@
                     const komboScore = chainCnt / Math.max(1, hand.length - 1);
 
                     let blockCnt = 0;
+                    let oppComboGift = 0;
                     if (oppHand && oppHand.length > 0) {
                         for (let j = 0; j < oppHand.length; j++) {
                             if (!oppHand[j]) continue;
-                        const d = hammingDistance(c, oppHand[j]);
+                            const d = hammingDistance(c, oppHand[j]);
                             if (ruleMode === 'cluster' ? d < 3 : d === 3) blockCnt++;
+                            else oppComboGift++;
                         }
                     }
                     const saboScore = oppHand && oppHand.length > 0 ? blockCnt / oppHand.length : 0.4;
+                    const sixthSensePenalty = (perks.includes('sixth_sense') && oppComboGift >= 2) ? -0.28 : 0;
 
                     let divSum = 0;
                     for (let q = 0; q < numPiles; q++) {
@@ -437,23 +705,36 @@
                                 + wSabo  * saboScore  * 1.25
                                 + wStab  * stabScore  * 1.15
                                 + colorBonus
+                                + sixthSensePenalty
                                 + (Math.random() - 0.5) * tunnelNoise;
 
-                    if (score > bestScore) { bestScore = score; best = { handIdx: i, pileIdx: p }; }
+                    if (score > bestScore) { bestScore = score; best = { handIdx: i, pileIdx: p, komboScore, saboScore }; }
                 }
             }
             return best;
         }
 
         function simulateRealtimeBlinkDuel(agentA, agentB, ruleMode) {
-            const deck = shuffleArray(CARDS_60);
-            const piles = ruleMode === 'cluster' ? drawValidClusterTrioFromDeck(deck) : [deck.pop(), deck.pop()];
-            const half = Math.floor(deck.length / 2);
-            const aDeck = deck.slice(0, half), bDeck = deck.slice(half, half * 2);
+            let piles, aDeck, bDeck;
+            if (ruleMode === 'cluster' && typeof window.generateDisjointHyperclusterPair === 'function') {
+                const [hcA, hcB] = window.generateDisjointHyperclusterPair();
+                const used = new Set([...hcA, ...hcB].map(c => c.join(',')));
+                const rem = shuffleArray(CARDS_125.filter(c => !used.has(c.join(','))));
+                piles = drawValidClusterTrioFromDeck(rem);
+                aDeck = hcA;
+                bDeck = hcB;
+            } else {
+                const deck = shuffleArray(CARDS_60);
+                piles = ruleMode === 'cluster' ? drawValidClusterTrioFromDeck(deck) : [deck.pop(), deck.pop()];
+                const half = Math.floor(deck.length / 2);
+                aDeck = deck.slice(0, half);
+                bDeck = deck.slice(half, half * 2);
+            }
             const aHand = aDeck.splice(0, 3), bHand = bDeck.splice(0, 3);
+            const startCards = aDeck.length + aHand.length;
 
-            let timeA = computeAIReflexIntervalMs(agentA, 29, false, false);
-            let timeB = computeAIReflexIntervalMs(agentB, 29, false, false);
+            let timeA = computeAIReflexIntervalMs(agentA, startCards, false, false);
+            let timeB = computeAIReflexIntervalMs(agentB, startCards, false, false);
             let streakA = false, streakB = false;
 
             for (let step = 0; step < 220; step++) {
@@ -493,7 +774,7 @@
                     ? chooseTraitAIMove(agentB, bHand, piles, aHand, ruleMode)
                     : chooseTraitAIMove(agentA, aHand, piles, bHand, ruleMode);
                 if (!otherMv) {
-                    const pool = shuffleArray(CARDS_60);
+                    const pool = shuffleArray(ruleMode === 'cluster' ? CARDS_125 : CARDS_60);
                     if (ruleMode === 'cluster') {
                         if (aDeck.length > 0) aDeck.shift();
                         if (bDeck.length > 0) bDeck.shift();
@@ -533,6 +814,7 @@
         }
 
         function openAICreator() {
+            stopCareerGymBattle(true);
             if (brainState.roster.length >= 4) {
                 showSonnerToast('Deine KI-Box ist voll (max. 4 KIs). Lass zuerst eine KI frei.', 'warn');
                 return;
@@ -589,30 +871,39 @@
             const rawName = (inp ? inp.value : aiCreatorState.name).trim();
             const finalName = rawName || `Blink-KI ${brainState.roster.length + 1}`;
 
-            const newAI = {
+            const newAI = ensureAICareerFields({
                 id: 'ai-' + Date.now(),
                 name: finalName.slice(0, 18),
                 logoId: aiCreatorState.logoId,
                 color: aiCreatorState.color,
                 matchesTrained: 0,
                 elo: 700,
+                skillPoints: Math.max(0, aiCreatorState.pointsLeft || 0),
                 traits: { ...aiCreatorState.traits },
-                perks: [aiCreatorState.starterPerk]
-            };
+                perks: [aiCreatorState.starterPerk],
+                career: { badges: [], champ: false, gymWins: 0, hallOfFameAt: null }
+            });
+            evaluateAIEloBenchmark(newAI, false);
             brainState.roster.push(newAI);
             brainState.activeIdx = brainState.roster.length - 1;
             brainState.creatorOpen = false;
             saveAIRosterState();
             playSound('win');
             renderBrainLabUI();
-            showSonnerToast(`„${newAI.name}“ wurde erschaffen (${newAI.elo} Elo)! Starte jetzt ein Scrim.`, 'success');
+            showSonnerToast(`„${newAI.name}“ wurde erschaffen (${newAI.elo} Elo)! Starte deine Arena-Karriere oder ein Scrim.`, 'success');
         }
 
         function selectTrainedAI(idx) {
             if (idx < 0 || idx >= brainState.roster.length) return;
+            stopCareerGymBattle(true);
             brainState.activeIdx = idx;
             brainState.creatorOpen = false;
             brainState.logoPickerOpen = false;
+            const picked = getActiveTrainedAI();
+            if (picked && picked.career) {
+                const nextGym = AI_GYM_LEADERS.findIndex(g => !picked.career.badges.includes(g.id));
+                brainState.selectedGymIdx = nextGym >= 0 ? nextGym : AI_GYM_LEADERS.length - 1;
+            }
             saveAIRosterState();
             playSound('tick');
             renderBrainLabUI();
@@ -657,6 +948,7 @@
             const target = brainState.roster[brainState.activeIdx];
             if (!target) return;
             const doRelease = () => {
+                stopCareerGymBattle(true);
                 const removed = brainState.roster.splice(brainState.activeIdx, 1)[0];
                 brainState.activeIdx = Math.max(0, brainState.activeIdx - 1);
                 brainState.logoPickerOpen = false;
@@ -700,6 +992,7 @@
             };
 
             ai.matchesTrained = (ai.matchesTrained || 0) + 1;
+            ai.skillPoints = (ai.skillPoints || 0) + 3;
             const newAiElo = evaluateAIEloBenchmark(ai, true);
             saveAIRosterState();
             if (typeof renderEloBadgesInArena === 'function') renderEloBadgesInArena();
@@ -718,7 +1011,7 @@
             const overlay = document.getElementById('ai-training-summary-overlay');
 
             if (titleEl) titleEl.textContent = didPlayerWin ? `Sieg im Scrim gegen ${ai.name}!` : `${ai.name} hat den Scrim gewonnen!`;
-            if (subEl) subEl.textContent = `Scrim #${ai.matchesTrained} abgeschlossen`;
+            if (subEl) subEl.textContent = `Scrim #${ai.matchesTrained} abgeschlossen · +3 Fokuspunkte für die Arena-Karriere!`;
 
             if (eloGrid) {
                 const aiRank = getEloRankInfo(newAiElo);
@@ -795,6 +1088,7 @@
         }
 
         function startAITrainingMatch() {
+            stopCareerGymBattle(true);
             const ai = getActiveTrainedAI();
             if (!ai) { openAICreator(); return; }
             gameState.isTrainingMatch = true;
@@ -838,6 +1132,884 @@
 
         
 
+        // ============================================================================
+        // KI-KARRIERE & ARENA-LIGA (8 TRAINER-ORDEN · FOKUS-WERKSTATT · LIVE-STADION)
+        // ============================================================================
+        const TRAINER_CALL_META = {
+            tempo:    { id: 'tempo',    icon: '⚡', label: 'Tempo-Push!',   sub: '6s +32 % Reflex',          color: '#facc15', durationMs: 6000 },
+            fokus:    { id: 'fokus',    icon: '🎯', label: 'Klarer Fokus!', sub: '6s +45 % Kombo & Stab.',   color: '#22d3ee', durationMs: 6000 },
+            sabotage: { id: 'sabotage', icon: '🕸️', label: 'Stör-Manöver!', sub: '6s +65 % Sabotage-Druck',  color: '#fb7185', durationMs: 6000 }
+        };
+
+        const careerBattleState = {
+            active: false,
+            timerId: null,
+            intermissionTimer: null,
+            gymIdx: 0,
+            speedMult: 1,
+            roundIdx: 0,
+            playerRoundWins: 0,
+            bossRoundWins: 0,
+            ruleMode: 'normal',
+            initialTotal: 29,
+            piles: [],
+            pDeck: [],
+            pHand: [],
+            bDeck: [],
+            bHand: [],
+            elapsedMs: 0,
+            nextPlayerMs: 1800,
+            nextBossMs: 1800,
+            pStreakCount: 0,
+            bStreakCount: 0,
+            lastActor: null,
+            lastPileIdx: -1,
+            lastMoveAtMs: -9999,
+            bossQuote: '',
+            botThought: 'Bereit für den Anpfiff…',
+            actionFeed: 'Das Arena-Duell beginnt!',
+            chargesLeft: 3,
+            activeBuff: null,
+            buffEndsAtMs: 0,
+            resultSummary: null
+        };
+
+        function getGymBadgeSVG(gym, unlocked = true, size = 30) {
+            const col = unlocked ? gym.color : '#64748b';
+            return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" class="block ${unlocked ? '' : 'opacity-40 grayscale'}">${gym.badgeSvg(col)}</svg>`;
+        }
+
+        function isGymUnlocked(ai, idx) {
+            if (!ai || idx <= 0) return true;
+            const prev = AI_GYM_LEADERS[idx - 1];
+            return Boolean(prev && ai.career && ai.career.badges.includes(prev.id));
+        }
+
+        function switchAIMainTab(tab) {
+            const nextTab = tab === 'career' ? 'career' : 'profile';
+            if (brainState.mainTab === nextTab && !brainState.creatorOpen) return;
+            if (nextTab !== 'career') stopCareerGymBattle(true);
+            brainState.creatorOpen = false;
+            brainState.mainTab = nextTab;
+            const ai = getActiveTrainedAI();
+            if (nextTab === 'career' && ai && ai.career) {
+                const nextUnbeaten = AI_GYM_LEADERS.findIndex(g => !ai.career.badges.includes(g.id));
+                if (!isGymUnlocked(ai, brainState.selectedGymIdx)) {
+                    brainState.selectedGymIdx = nextUnbeaten >= 0 ? nextUnbeaten : AI_GYM_LEADERS.length - 1;
+                }
+            }
+            if (typeof playSound === 'function') playSound('tick');
+            renderBrainLabUI();
+        }
+
+        function selectCareerGym(idx) {
+            const ai = getActiveTrainedAI();
+            if (!ai || careerBattleState.active) return;
+            if (idx < 0 || idx >= AI_GYM_LEADERS.length) return;
+            if (!isGymUnlocked(ai, idx)) {
+                showSonnerToast(`Besiege zuerst Arena ${idx} (${AI_GYM_LEADERS[idx - 1].trainerName}), um diese Arena freizuschalten!`, 'warn');
+                return;
+            }
+            careerBattleState.resultSummary = null;
+            brainState.selectedGymIdx = idx;
+            if (typeof playSound === 'function') playSound('tick');
+            renderCareerViewUI(ai);
+        }
+
+        function spendAISkillPoint(traitKey, amount = 1) {
+            const ai = getActiveTrainedAI();
+            if (!ai || careerBattleState.active) return;
+            ensureAICareerFields(ai);
+            const cur = ai.traits[traitKey] ?? 15;
+            const avail = ai.skillPoints || 0;
+            if (avail <= 0 || cur >= 100) return;
+            const add = Math.min(amount, avail, 100 - cur);
+            if (add <= 0) return;
+            ai.traits[traitKey] = cur + add;
+            ai.skillPoints = avail - add;
+            evaluateAIEloBenchmark(ai, false);
+            saveAIRosterState();
+            if (typeof playSound === 'function') playSound('tick');
+            renderBrainLabUI();
+        }
+
+        function respecAITraits() {
+            const ai = getActiveTrainedAI();
+            if (!ai || careerBattleState.active) return;
+            ensureAICareerFields(ai);
+            const sumTraits = AI_TRAIT_META.reduce((s, m) => s + (ai.traits[m.key] || 15), 0);
+            const totalPool = sumTraits + (ai.skillPoints || 0);
+            const refundable = Math.max(0, totalPool - 60);
+            ai.traits = { reflex: 15, kombo: 15, sabotage: 15, stabilitaet: 15 };
+            ai.skillPoints = refundable;
+            evaluateAIEloBenchmark(ai, false);
+            saveAIRosterState();
+            if (typeof playSound === 'function') playSound('flip');
+            renderBrainLabUI();
+            showSonnerToast(`${refundable} Fokuspunkte freigegeben — passe ${ai.name} jetzt gezielt an den nächsten Arena-Leiter an!`, 'neutral');
+        }
+
+        function stopCareerGymBattle(silent = false) {
+            if (careerBattleState.timerId) {
+                clearInterval(careerBattleState.timerId);
+                careerBattleState.timerId = null;
+            }
+            if (careerBattleState.intermissionTimer) {
+                clearTimeout(careerBattleState.intermissionTimer);
+                careerBattleState.intermissionTimer = null;
+            }
+            const wasActive = careerBattleState.active;
+            careerBattleState.active = false;
+            careerBattleState.activeBuff = null;
+            if (wasActive && !silent) {
+                if (typeof playSound === 'function') playSound('tick');
+                showSonnerToast('Arena-Kampf abgebrochen.', 'neutral');
+                const ai = getActiveTrainedAI();
+                if (ai) renderCareerViewUI(ai);
+            }
+        }
+        window.stopCareerGymBattle = stopCareerGymBattle;
+
+        function setCareerBattleSpeed(mult) {
+            careerBattleState.speedMult = [1, 2, 4].includes(mult) ? mult : 1;
+            if (typeof playSound === 'function') playSound('tick');
+            renderCareerStadiumUI();
+        }
+
+        function triggerTrainerCall(buffId) {
+            if (!careerBattleState.active) return;
+            const meta = TRAINER_CALL_META[buffId];
+            if (!meta) return;
+            if (careerBattleState.chargesLeft <= 0) {
+                showSonnerToast('Keine Trainer-Rufe mehr in dieser Runde übrig!', 'warn');
+                return;
+            }
+            careerBattleState.chargesLeft--;
+            careerBattleState.activeBuff = buffId;
+            careerBattleState.buffEndsAtMs = careerBattleState.elapsedMs + meta.durationMs;
+            careerBattleState.botThought = `${meta.icon} Trainer-Ruf empfangen: ${meta.label}`;
+            careerBattleState.actionFeed = `Du rufst „${meta.label}“ (${meta.sub})!`;
+            if (buffId === 'tempo') {
+                const rem = careerBattleState.nextPlayerMs - careerBattleState.elapsedMs;
+                if (rem > 260) careerBattleState.nextPlayerMs = careerBattleState.elapsedMs + Math.round(rem * 0.68);
+            }
+            if (typeof playSound === 'function') playSound('play');
+            renderCareerStadiumUI();
+        }
+
+        function initCareerBattleRound() {
+            const ai = getActiveTrainedAI();
+            const gym = AI_GYM_LEADERS[careerBattleState.gymIdx];
+            if (!ai || !gym) return;
+
+            const rMode = (gym.seriesModes && gym.seriesModes[careerBattleState.roundIdx]) || gym.ruleMode || 'normal';
+            careerBattleState.ruleMode = rMode;
+
+            if (rMode === 'cluster' && typeof window.generateDisjointHyperclusterPair === 'function') {
+                const [hcP, hcB] = window.generateDisjointHyperclusterPair();
+                const used = new Set([...hcP, ...hcB].map(c => c.join(',')));
+                const rem = shuffleArray(CARDS_125.filter(c => !used.has(c.join(','))));
+                careerBattleState.piles = drawValidClusterTrioFromDeck(rem);
+                careerBattleState.pDeck = hcP;
+                careerBattleState.bDeck = hcB;
+                careerBattleState.initialTotal = 25;
+            } else {
+                const deck = shuffleArray(CARDS_60);
+                careerBattleState.piles = rMode === 'cluster' ? drawValidClusterTrioFromDeck(deck) : [deck.pop(), deck.pop()];
+                careerBattleState.pDeck = deck.slice(0, 29);
+                careerBattleState.bDeck = deck.slice(29, 58);
+                careerBattleState.initialTotal = 29;
+            }
+
+            careerBattleState.pHand = careerBattleState.pDeck.splice(0, 3);
+            careerBattleState.bHand = careerBattleState.bDeck.splice(0, 3);
+            careerBattleState.elapsedMs = 0;
+            careerBattleState.pStreakCount = 0;
+            careerBattleState.bStreakCount = 0;
+            careerBattleState.lastActor = null;
+            careerBattleState.lastPileIdx = -1;
+            careerBattleState.lastMoveAtMs = -9999;
+            careerBattleState.chargesLeft = 3;
+            careerBattleState.activeBuff = null;
+            careerBattleState.buffEndsAtMs = 0;
+            careerBattleState.bossQuote = gym.quotes.intro;
+            careerBattleState.botThought = rMode === 'cluster'
+                ? 'Scannt 25er-Hypercluster auf 3 Ablagestapeln…'
+                : 'Scannt Startstapel M₁ & M₂…';
+            careerBattleState.actionFeed = gym.bestOf > 1
+                ? `Finale Runde ${careerBattleState.roundIdx + 1} (${rMode === 'cluster' ? 'Cluster-Arena · 3 Stapel' : 'Blink · 2 Stapel'}) gestartet!`
+                : `${ai.name} tritt gegen ${gym.bot.name} an!`;
+
+            careerBattleState.nextPlayerMs = computeAIReflexIntervalMs(ai, careerBattleState.initialTotal, false, false);
+            careerBattleState.nextBossMs = computeAIReflexIntervalMs(gym.bot, careerBattleState.initialTotal, false, false);
+        }
+
+        function startCareerGymBattle(gymIdx = brainState.selectedGymIdx) {
+            const ai = getActiveTrainedAI();
+            if (!ai) { openAICreator(); return; }
+            if (!isGymUnlocked(ai, gymIdx)) return;
+
+            stopCareerGymBattle(true);
+            brainState.careerForgeOpen = false;
+            brainState.selectedGymIdx = gymIdx;
+            careerBattleState.gymIdx = gymIdx;
+            careerBattleState.roundIdx = 0;
+            careerBattleState.playerRoundWins = 0;
+            careerBattleState.bossRoundWins = 0;
+            careerBattleState.resultSummary = null;
+            careerBattleState.active = true;
+
+            initCareerBattleRound();
+            if (typeof playSound === 'function') playSound('play');
+            renderCareerViewUI(ai);
+
+            careerBattleState.timerId = setInterval(stepCareerBattleTick, 90);
+        }
+
+        function finishCareerGymRound(didPlayerWinRound) {
+            const ai = getActiveTrainedAI();
+            const gym = AI_GYM_LEADERS[careerBattleState.gymIdx];
+            if (!ai || !gym) { stopCareerGymBattle(true); return; }
+
+            if (didPlayerWinRound) careerBattleState.playerRoundWins++;
+            else careerBattleState.bossRoundWins++;
+
+            const neededWins = Math.ceil((gym.bestOf || 1) / 2);
+            if (careerBattleState.playerRoundWins >= neededWins || careerBattleState.bossRoundWins >= neededWins) {
+                const wonMatch = careerBattleState.playerRoundWins >= neededWins;
+                if (careerBattleState.timerId) {
+                    clearInterval(careerBattleState.timerId);
+                    careerBattleState.timerId = null;
+                }
+                careerBattleState.active = false;
+                careerBattleState.activeBuff = null;
+
+                ensureAICareerFields(ai);
+                const firstTimeBadge = wonMatch && !ai.career.badges.includes(gym.id);
+                let earnedPoints = 0;
+                let unlockedPerkObj = null;
+                let becameChamp = false;
+
+                if (wonMatch) {
+                    ai.career.gymWins = (ai.career.gymWins || 0) + 1;
+                    if (firstTimeBadge) {
+                        ai.career.badges.push(gym.id);
+                        earnedPoints = gym.reward.points || 6;
+                        if (gym.reward.perkId) {
+                            if (!ai.perks.includes(gym.reward.perkId)) {
+                                ai.perks.push(gym.reward.perkId);
+                                unlockedPerkObj = AI_PERKS.find(p => p.id === gym.reward.perkId) || null;
+                            } else {
+                                earnedPoints += 3;
+                            }
+                        }
+                        if (gym.reward.isChamp && !ai.career.champ) {
+                            ai.career.champ = true;
+                            ai.career.hallOfFameAt = new Date().toLocaleDateString('de-DE');
+                            becameChamp = true;
+                        }
+                        if (careerBattleState.gymIdx + 1 < AI_GYM_LEADERS.length) {
+                            brainState.selectedGymIdx = careerBattleState.gymIdx + 1;
+                        }
+                    } else {
+                        earnedPoints = 1;
+                    }
+                    ai.skillPoints = (ai.skillPoints || 0) + earnedPoints;
+                    evaluateAIEloBenchmark(ai, false);
+                    saveAIRosterState();
+                    if (typeof playSound === 'function') playSound('win');
+                } else {
+                    if (typeof playSound === 'function') playSound('error');
+                }
+
+                careerBattleState.resultSummary = {
+                    won: wonMatch,
+                    gymIdx: careerBattleState.gymIdx,
+                    firstTimeBadge,
+                    earnedPoints,
+                    unlockedPerkObj,
+                    becameChamp,
+                    scoreStr: gym.bestOf > 1 ? `${careerBattleState.playerRoundWins} : ${careerBattleState.bossRoundWins}` : null
+                };
+
+                renderBrainLabUI();
+                return;
+            }
+
+            // Nächste Runde im Best-of-3 nach kurzer Verschnaufpause starten
+            if (careerBattleState.timerId) {
+                clearInterval(careerBattleState.timerId);
+                careerBattleState.timerId = null;
+            }
+            careerBattleState.roundIdx++;
+            careerBattleState.actionFeed = didPlayerWinRound
+                ? `✓ Runde ${careerBattleState.roundIdx} gewonnen (${careerBattleState.playerRoundWins}:${careerBattleState.bossRoundWins})! Nächste Disziplin startet…`
+                : `Runde ${careerBattleState.roundIdx} geht an ${gym.trainerName} (${careerBattleState.playerRoundWins}:${careerBattleState.bossRoundWins})! Nächste Disziplin startet…`;
+            if (typeof playSound === 'function') playSound(didPlayerWinRound ? 'win' : 'flip');
+            renderCareerStadiumUI();
+
+            careerBattleState.intermissionTimer = setTimeout(() => {
+                if (!careerBattleState.active) return;
+                initCareerBattleRound();
+                renderCareerStadiumUI();
+                careerBattleState.timerId = setInterval(stepCareerBattleTick, 90);
+            }, 1350);
+        }
+
+        function stepCareerBattleTick() {
+            if (!careerBattleState.active) return;
+            const ai = getActiveTrainedAI();
+            const gym = AI_GYM_LEADERS[careerBattleState.gymIdx];
+            if (!ai || !gym) { stopCareerGymBattle(true); return; }
+
+            careerBattleState.elapsedMs += 90 * careerBattleState.speedMult;
+            const now = careerBattleState.elapsedMs;
+
+            if (careerBattleState.activeBuff && now >= careerBattleState.buffEndsAtMs) {
+                careerBattleState.activeBuff = null;
+                careerBattleState.botThought = 'Standard-Taktik wieder aktiv.';
+            }
+
+            const pRem = careerBattleState.pDeck.length + careerBattleState.pHand.length;
+            const bRem = careerBattleState.bDeck.length + careerBattleState.bHand.length;
+            if (pRem === 0) { finishCareerGymRound(true); return; }
+            if (bRem === 0) { finishCareerGymRound(false); return; }
+
+            let uiDirty = Boolean(careerBattleState.activeBuff);
+            const rMode = careerBattleState.ruleMode;
+
+            const readyP = now >= careerBattleState.nextPlayerMs;
+            const readyB = now >= careerBattleState.nextBossMs;
+
+            if (readyP || readyB) {
+                const playerGoes = readyP && (!readyB || careerBattleState.nextPlayerMs <= careerBattleState.nextBossMs);
+
+                if (playerGoes) {
+                    const mv = chooseTraitAIMove(ai, careerBattleState.pHand, careerBattleState.piles, careerBattleState.bHand, rMode, {
+                        tacticalBuff: careerBattleState.activeBuff
+                    });
+                    if (mv) {
+                        const card = careerBattleState.pHand.splice(mv.handIdx, 1)[0];
+                        const isCol = careerBattleState.piles[mv.pileIdx] && card[1] === careerBattleState.piles[mv.pileIdx][1];
+                        careerBattleState.piles[mv.pileIdx] = card;
+                        while (careerBattleState.pHand.length < 3 && careerBattleState.pDeck.length > 0) {
+                            careerBattleState.pHand.push(careerBattleState.pDeck.shift());
+                        }
+                        careerBattleState.pStreakCount++;
+                        careerBattleState.bStreakCount = 0;
+                        careerBattleState.lastActor = 'player';
+                        careerBattleState.lastPileIdx = mv.pileIdx;
+                        careerBattleState.lastMoveAtMs = now;
+
+                        const newPRem = careerBattleState.pDeck.length + careerBattleState.pHand.length;
+                        careerBattleState.botThought = mv.komboScore >= 0.5
+                            ? `Kettenzug auf M${mv.pileIdx + 1}! (${careerBattleState.pStreakCount}er-Serie)`
+                            : (mv.saboScore >= 0.6 ? `Blockiert ${gym.bot.name} auf M${mv.pileIdx + 1}!` : `Legt sicher auf M${mv.pileIdx + 1} ab.`);
+                        careerBattleState.actionFeed = `${ai.name} legt auf M${mv.pileIdx + 1} (${newPRem} übrig)`;
+                        if (careerBattleState.pStreakCount === 3) careerBattleState.bossQuote = gym.quotes.block;
+
+                        if (typeof playSound === 'function' && careerBattleState.speedMult <= 2) playSound('tick');
+                        if (newPRem === 0) { renderCareerStadiumUI(); finishCareerGymRound(true); return; }
+
+                        careerBattleState.nextPlayerMs = now + computeAIReflexIntervalMs(ai, newPRem, careerBattleState.pStreakCount > 1, isCol, {
+                            tacticalBuff: careerBattleState.activeBuff,
+                            oppJustMoved: false
+                        });
+                        if ((gym.bot.perks || []).includes('counter_pulse')) {
+                            const bWait = careerBattleState.nextBossMs - now;
+                            if (bWait > 350) careerBattleState.nextBossMs = now + Math.round(bWait * 0.84);
+                        }
+                        uiDirty = true;
+                    } else {
+                        careerBattleState.pStreakCount = 0;
+                        const bossHasMove = Boolean(chooseTraitAIMove(gym.bot, careerBattleState.bHand, careerBattleState.piles, careerBattleState.pHand, rMode));
+                        if (!bossHasMove) {
+                            performCareerRestock(now, ai, gym);
+                            uiDirty = true;
+                        } else {
+                            careerBattleState.botThought = 'Keine gültige Ablage — wartet auf Öffnung…';
+                            careerBattleState.nextPlayerMs = Math.max(now + 260, careerBattleState.nextBossMs + 140);
+                            uiDirty = true;
+                        }
+                    }
+                } else {
+                    const mv = chooseTraitAIMove(gym.bot, careerBattleState.bHand, careerBattleState.piles, careerBattleState.pHand, rMode);
+                    if (mv) {
+                        const card = careerBattleState.bHand.splice(mv.handIdx, 1)[0];
+                        const isCol = careerBattleState.piles[mv.pileIdx] && card[1] === careerBattleState.piles[mv.pileIdx][1];
+                        careerBattleState.piles[mv.pileIdx] = card;
+                        while (careerBattleState.bHand.length < 3 && careerBattleState.bDeck.length > 0) {
+                            careerBattleState.bHand.push(careerBattleState.bDeck.shift());
+                        }
+                        careerBattleState.bStreakCount++;
+                        careerBattleState.pStreakCount = 0;
+                        careerBattleState.lastActor = 'boss';
+                        careerBattleState.lastPileIdx = mv.pileIdx;
+                        careerBattleState.lastMoveAtMs = now;
+
+                        const newBRem = careerBattleState.bDeck.length + careerBattleState.bHand.length;
+                        if (newBRem <= 6) careerBattleState.bossQuote = gym.quotes.endgame;
+                        else if (careerBattleState.bStreakCount >= 3) careerBattleState.bossQuote = gym.quotes.streak;
+
+                        careerBattleState.actionFeed = `${gym.bot.name} legt auf M${mv.pileIdx + 1} (${newBRem} übrig)`;
+                        if (newBRem === 0) { renderCareerStadiumUI(); finishCareerGymRound(false); return; }
+
+                        careerBattleState.nextBossMs = now + computeAIReflexIntervalMs(gym.bot, newBRem, careerBattleState.bStreakCount > 1, isCol);
+                        if ((ai.perks || []).includes('counter_pulse')) {
+                            const pWait = careerBattleState.nextPlayerMs - now;
+                            if (pWait > 350) careerBattleState.nextPlayerMs = now + Math.round(pWait * 0.80);
+                        }
+                        uiDirty = true;
+                    } else {
+                        careerBattleState.bStreakCount = 0;
+                        const playerHasMove = Boolean(chooseTraitAIMove(ai, careerBattleState.pHand, careerBattleState.piles, careerBattleState.bHand, rMode, {
+                            tacticalBuff: careerBattleState.activeBuff
+                        }));
+                        if (!playerHasMove) {
+                            performCareerRestock(now, ai, gym);
+                            uiDirty = true;
+                        } else {
+                            careerBattleState.nextBossMs = Math.max(now + 260, careerBattleState.nextPlayerMs + 140);
+                        }
+                    }
+                }
+            }
+
+            if (uiDirty) renderCareerStadiumUI();
+        }
+
+        function performCareerRestock(now, ai, gym) {
+            const rMode = careerBattleState.ruleMode;
+            const pool = shuffleArray(rMode === 'cluster' ? CARDS_125 : CARDS_60);
+            if (rMode === 'cluster') {
+                if (careerBattleState.pDeck.length > 0) careerBattleState.pDeck.shift();
+                if (careerBattleState.bDeck.length > 0) careerBattleState.bDeck.shift();
+                careerBattleState.piles = drawValidClusterTrioFromDeck(pool);
+            } else {
+                careerBattleState.piles = [
+                    careerBattleState.pDeck.length > 0 ? careerBattleState.pDeck.shift() : pool[0],
+                    careerBattleState.bDeck.length > 0 ? careerBattleState.bDeck.shift() : pool[1]
+                ];
+            }
+            careerBattleState.lastActor = 'restock';
+            careerBattleState.lastPileIdx = -1;
+            careerBattleState.actionFeed = 'Stocken! Neue Mittelkarten wurden aufgedeckt.';
+            careerBattleState.botThought = 'Neue Mittelkarten — berechnet nächste Linie…';
+            careerBattleState.nextPlayerMs = now + 520 + computeAIReflexIntervalMs(ai, careerBattleState.pDeck.length + careerBattleState.pHand.length, false, false, {
+                tacticalBuff: careerBattleState.activeBuff
+            }) * 0.45;
+            careerBattleState.nextBossMs = now + 520 + computeAIReflexIntervalMs(gym.bot, careerBattleState.bDeck.length + careerBattleState.bHand.length, false, false) * 0.45;
+        }
+
+        function closeCareerResultBanner() {
+            careerBattleState.resultSummary = null;
+            const ai = getActiveTrainedAI();
+            if (ai) renderCareerViewUI(ai);
+        }
+
+        function hpBarColorClass(pct) {
+            if (pct > 52) return 'bg-emerald-400';
+            if (pct > 24) return 'bg-amber-400';
+            return 'bg-rose-500';
+        }
+
+        function renderCareerStadiumUI() {
+            const stadiumEl = document.getElementById('ai-career-stadium');
+            if (!stadiumEl || !careerBattleState.active) return;
+            const ai = getActiveTrainedAI();
+            const gym = AI_GYM_LEADERS[careerBattleState.gymIdx];
+            if (!ai || !gym) return;
+
+            const pRem = careerBattleState.pDeck.length + careerBattleState.pHand.length;
+            const bRem = careerBattleState.bDeck.length + careerBattleState.bHand.length;
+            const tot = Math.max(1, careerBattleState.initialTotal);
+            const pPct = Math.max(0, Math.min(100, Math.round((pRem / tot) * 100)));
+            const bPct = Math.max(0, Math.min(100, Math.round((bRem / tot) * 100)));
+            const domCol = getAIDominantColor(ai);
+
+            const seriesHtml = gym.bestOf > 1
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10.5px] mono font-extrabold text-amber-300">Best-of-3 · ${careerBattleState.playerRoundWins} : ${careerBattleState.bossRoundWins}</span>`
+                : '';
+
+            const modePill = careerBattleState.ruleMode === 'cluster'
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-[10px] mono font-bold text-purple-300">Cluster-Arena · 3 Stapel</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] mono font-bold text-cyan-300">Blink · 2 Stapel</span>`;
+
+            const activeBuffMeta = careerBattleState.activeBuff ? TRAINER_CALL_META[careerBattleState.activeBuff] : null;
+            const buffRemPct = activeBuffMeta
+                ? Math.max(0, Math.min(100, Math.round(((careerBattleState.buffEndsAtMs - careerBattleState.elapsedMs) / activeBuffMeta.durationMs) * 100)))
+                : 0;
+
+            const pilesHtml = careerBattleState.piles.map((c, idx) => {
+                const justHit = (careerBattleState.elapsedMs - careerBattleState.lastMoveAtMs <= 450) && careerBattleState.lastPileIdx === idx;
+                const ringCls = justHit
+                    ? (careerBattleState.lastActor === 'player' ? 'ring-4 ring-cyan-400 scale-[1.03]' : 'ring-4 ring-rose-400 scale-[1.03]')
+                    : 'border-slate-300';
+                return `
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-[96px] sm:w-[114px] card-63-88 rounded-xl bg-white border-2 ${ringCls} shadow-lg flex flex-col justify-between p-2 transition-transform duration-150 pointer-events-none">
+                            ${typeof renderLargePlayingCardInner === 'function' ? renderLargePlayingCardInner(c, true, `M${idx + 1}`) : ''}
+                        </div>
+                        <span class="text-[10px] mono font-bold text-slate-400">Stapel M${idx + 1}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const renderMiniHand = (hand) => hand.map(c => c ? `
+                <div class="w-9 sm:w-10 card-63-88 rounded-lg bg-white border border-slate-300 p-0.5 flex items-center justify-center shadow-sm pointer-events-none">
+                    ${typeof renderCardSymbolsHTML === 'function' ? renderCardSymbolsHTML(c[0], c[1], c[2]) : ''}
+                </div>
+            ` : '').join('');
+
+            const callsHtml = Object.values(TRAINER_CALL_META).map(m => {
+                const isThisActive = careerBattleState.activeBuff === m.id;
+                const disabled = careerBattleState.chargesLeft <= 0 && !isThisActive;
+                return `
+                    <button type="button" onclick="triggerTrainerCall('${m.id}')" ${disabled ? 'disabled' : ''}
+                        class="ai-coach-call-btn text-left p-2.5 rounded-2xl border transition flex items-center gap-2.5 ${isThisActive ? 'border-cyan-400 bg-cyan-500/15 ring-2 ring-cyan-400/40' : (disabled ? 'opacity-40 cursor-not-allowed border-white/10 bg-white/[0.02]' : 'border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-cyan-400/50')}">
+                        <span class="text-lg leading-none shrink-0">${m.icon}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-white truncate">${m.label}</div>
+                            <div class="text-[10px] mono text-slate-400 truncate">${m.sub}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            stadiumEl.innerHTML = `
+                <div class="ai-stadium-shell rounded-2xl border border-white/10 p-4 sm:p-5 space-y-4">
+                    <!-- Top-Bar: Arena, Serie, Speed & Abbruch -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10.5px] font-extrabold uppercase tracking-widest mono" style="color:${gym.color}">Arena ${gym.order} · ${gym.arenaName}</span>
+                            ${modePill}
+                            ${seriesHtml}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <div class="ws-seg-rail flex items-center gap-0.5 p-0.5 rounded-full">
+                                ${[1, 2, 4].map(sp => `
+                                    <button type="button" onclick="setCareerBattleSpeed(${sp})"
+                                        class="px-2.5 py-1 rounded-full text-[10.5px] mono font-bold transition ${careerBattleState.speedMult === sp ? 'bg-white text-slate-950' : 'text-slate-400 hover:text-white'}">${sp}×</button>
+                                `).join('')}
+                            </div>
+                            <button type="button" onclick="stopCareerGymBattle(false)"
+                                class="px-3 py-1 rounded-full border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[11px] font-bold transition">Aufgeben</button>
+                        </div>
+                    </div>
+
+                    <!-- Gegner-Trainer & Boss-KI (Oben wie bei Pokémon) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center rounded-2xl bg-slate-950/75 border border-white/[0.07] p-3.5">
+                        <div class="md:col-span-7 flex items-center gap-3 min-w-0">
+                            <div class="w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0" style="border-color:${gym.color}55;background:${gym.color}14">
+                                ${getAILogoSVG(gym.bot.logoId, gym.bot.color, 46)}
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="truncate">
+                                        <span class="text-xs sm:text-sm font-extrabold text-white">${gym.bot.name}</span>
+                                        <span class="text-[10.5px] mono text-slate-400 ml-1.5">von ${gym.trainerName} · ${gym.bot.elo} Elo</span>
+                                    </div>
+                                    <span class="text-xs font-extrabold mono text-white shrink-0 tabular-nums">${bRem} / ${tot} Karten</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-white/[0.08] overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-200 ${hpBarColorClass(bPct)}" style="width:${bPct}%"></div>
+                                </div>
+                                <div class="text-[11px] italic text-slate-300 truncate">${careerBattleState.bossQuote}</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-5 flex items-center justify-end gap-2">
+                            <span class="text-[10px] uppercase tracking-wider mono text-slate-500 mr-1">Boss-Hand</span>
+                            ${renderMiniHand(careerBattleState.bHand)}
+                        </div>
+                    </div>
+
+                    <!-- Spielfeld-Mitte: Live Blink-Stapel + Kommentar-Ticker -->
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/[0.06] py-4 px-3 flex flex-col items-center gap-3">
+                        <div class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold text-slate-200 text-center">
+                            ${careerBattleState.actionFeed}
+                        </div>
+                        <div class="flex items-center justify-center gap-3 sm:gap-5 flex-wrap">
+                            ${pilesHtml}
+                        </div>
+                    </div>
+
+                    <!-- Eigene KI & Live-Coaching-Kommandopult (Unten) -->
+                    <div class="rounded-2xl bg-slate-950/80 border border-cyan-400/25 p-3.5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                            <div class="md:col-span-7 flex items-center gap-3 min-w-0">
+                                <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/40 flex items-center justify-center shrink-0">
+                                    ${getAILogoSVG(ai.logoId, domCol, 46)}
+                                </div>
+                                <div class="min-w-0 flex-1 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="text-xs sm:text-sm font-extrabold text-white truncate">${ai.name}</span>
+                                            <span class="text-[10.5px] mono text-emerald-400 font-bold">${ai.elo} Elo</span>
+                                        </div>
+                                        <span class="text-xs font-extrabold mono text-cyan-300 shrink-0 tabular-nums">${pRem} / ${tot} Karten</span>
+                                    </div>
+                                    <div class="w-full h-2.5 rounded-full bg-white/[0.08] overflow-hidden">
+                                        <div class="h-full rounded-full transition-all duration-200 ${hpBarColorClass(pPct)}" style="width:${pPct}%"></div>
+                                    </div>
+                                    <div class="text-[11px] mono text-cyan-300 truncate">${careerBattleState.botThought}</div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-5 flex items-center justify-end gap-2">
+                                <span class="text-[10px] uppercase tracking-wider mono text-slate-500 mr-1">KI-Hand</span>
+                                ${renderMiniHand(careerBattleState.pHand)}
+                            </div>
+                        </div>
+
+                        ${activeBuffMeta ? `
+                            <div class="rounded-xl bg-cyan-500/10 border border-cyan-400/35 px-3 py-1.5 space-y-1">
+                                <div class="flex items-center justify-between text-[10.5px] mono font-bold text-cyan-200">
+                                    <span>${activeBuffMeta.icon} Aktiv: ${activeBuffMeta.label} (${activeBuffMeta.sub})</span>
+                                    <span>Live-Boost</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full rounded-full bg-cyan-400 transition-all duration-100" style="width:${buffRemPct}%"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-2 border-t border-white/[0.07] space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-400 mono">Trainer-Rufe (Live-Coaching im Match)</span>
+                                <span class="text-[10.5px] mono font-bold text-amber-300">${careerBattleState.chargesLeft} / 3 Einsätze übrig</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                ${callsHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCareerForge() {
+            if (careerBattleState.active) return;
+            brainState.careerForgeOpen = !brainState.careerForgeOpen;
+            if (typeof playSound === 'function') playSound('tick');
+            const ai = getActiveTrainedAI();
+            if (ai) renderCareerViewUI(ai);
+        }
+
+        function renderCareerViewUI(ai) {
+            if (!ai) return;
+            ensureAICareerFields(ai);
+            const badges = ai.career.badges || [];
+            const sp = ai.skillPoints || 0;
+
+            // 1. Kompakte 8-Orden-Auswahlleiste (Orden-Koffer + Arena-Wahl vereint)
+            const caseEl = document.getElementById('ai-career-badge-case');
+            const caseCountEl = document.getElementById('ai-career-badge-count');
+            if (caseCountEl) {
+                caseCountEl.innerHTML = ai.career.champ
+                    ? `<span class="text-amber-300">👑 Liga-Champ · ${badges.length}/8</span>`
+                    : `${badges.length} / 8 Orden`;
+            }
+            if (caseEl) {
+                caseEl.innerHTML = AI_GYM_LEADERS.map((g, idx) => {
+                    const earned = badges.includes(g.id);
+                    const unlocked = isGymUnlocked(ai, idx);
+                    const sel = idx === brainState.selectedGymIdx;
+                    return `
+                        <button type="button" onclick="selectCareerGym(${idx})"
+                            title="${g.order}. ${g.trainerName} (${g.bot.name} · ${g.bot.elo} Elo)"
+                            class="ai-badge-slot relative p-2 rounded-2xl border flex flex-col items-center justify-center gap-1 transition ${sel ? 'border-cyan-400 bg-cyan-500/12' : (earned ? 'border-white/15 bg-white/[0.04] hover:bg-white/[0.08]' : 'border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.04]')} ${!unlocked ? 'opacity-45 cursor-not-allowed' : ''}">
+                            <span class="absolute top-1.5 left-2 text-[9px] mono font-bold ${sel ? 'text-cyan-300' : 'text-slate-500'}">${g.order}</span>
+                            ${earned ? `<span class="absolute top-1.5 right-2 text-[9px] font-extrabold text-emerald-400">✓</span>` : (!unlocked ? `<span class="absolute top-1.5 right-1.5 text-[9px] text-slate-500">🔒</span>` : '')}
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center mt-1" style="background:${earned ? `${g.color}1f` : 'rgba(255,255,255,0.03)'}">
+                                ${getGymBadgeSVG(g, earned || sel, 24)}
+                            </div>
+                            <span class="text-[9.5px] font-bold truncate max-w-full ${sel || earned ? 'text-white' : 'text-slate-400'}">${g.badgeName.replace('-Orden', '')}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 2. Einklappbare Fokus-Werkstatt (Build anpassen)
+            const forgeToggleBtn = document.getElementById('ai-career-forge-toggle');
+            const forgeDrawer = document.getElementById('ai-career-forge-drawer');
+            const ptsEl = document.getElementById('ai-career-skillpoints-badge');
+            const forgeSumEl = document.getElementById('ai-career-forge-summary');
+            const forgeEl = document.getElementById('ai-career-trait-forge');
+            const pal = getLabThemePalette();
+            const traitColors = { reflex: pal.c5, kombo: pal.c1, sabotage: pal.c4, stabilitaet: pal.c3 };
+
+            if (forgeToggleBtn) {
+                forgeToggleBtn.classList.toggle('hidden', careerBattleState.active);
+                forgeToggleBtn.classList.toggle('border-cyan-400/60', brainState.careerForgeOpen);
+            }
+            if (ptsEl) {
+                ptsEl.classList.toggle('hidden', sp <= 0);
+                ptsEl.textContent = `+${sp}`;
+            }
+            if (forgeSumEl) {
+                forgeSumEl.textContent = sp > 0 ? `${sp} Fokuspunkte frei` : 'Alle Fokuspunkte verteilt';
+            }
+            if (forgeDrawer) {
+                forgeDrawer.classList.toggle('hidden', !brainState.careerForgeOpen || careerBattleState.active);
+            }
+            if (forgeEl && brainState.careerForgeOpen && !careerBattleState.active) {
+                forgeEl.innerHTML = AI_TRAIT_META.map(m => {
+                    const val = ai.traits[m.key] || 15;
+                    const canAdd1 = sp >= 1 && val < 100;
+                    const canAdd5 = sp >= 5 && val < 100;
+                    return `
+                        <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-bold text-white">${m.label}</span>
+                                    <span class="mono font-extrabold text-white tabular-nums">${val}</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300" style="width:${val}%;background:${traitColors[m.key]}"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0 ml-2">
+                                <button type="button" onclick="spendAISkillPoint('${m.key}', 1)" ${canAdd1 ? '' : 'disabled'}
+                                    class="px-2 py-1 rounded-lg text-[10.5px] mono font-extrabold transition ${canAdd1 ? 'bg-cyan-400/20 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300' : 'bg-white/[0.04] text-slate-600 cursor-not-allowed'}">+1</button>
+                                <button type="button" onclick="spendAISkillPoint('${m.key}', 5)" ${canAdd5 ? '' : 'disabled'}
+                                    class="px-2 py-1 rounded-lg text-[10.5px] mono font-extrabold transition ${canAdd5 ? 'bg-emerald-400/20 hover:bg-emerald-400 hover:text-slate-950 text-emerald-300' : 'bg-white/[0.04] text-slate-600 cursor-not-allowed'}">+5</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Ergebnis-Banner & Hauptbühne (Dossier ODER Live-Stadion)
+            const dossierEl = document.getElementById('ai-career-dossier');
+            const stadiumEl = document.getElementById('ai-career-stadium');
+            const resBannerEl = document.getElementById('ai-career-result-banner');
+
+            if (stadiumEl) stadiumEl.classList.toggle('hidden', !careerBattleState.active);
+            if (dossierEl) dossierEl.classList.toggle('hidden', careerBattleState.active);
+
+            if (resBannerEl) {
+                const res = careerBattleState.resultSummary;
+                resBannerEl.classList.toggle('hidden', !res || careerBattleState.active);
+                if (res && !careerBattleState.active) {
+                    const rGym = AI_GYM_LEADERS[res.gymIdx];
+                    if (res.won) {
+                        resBannerEl.innerHTML = `
+                            <div class="rounded-2xl border p-4 space-y-2.5" style="border-color:${rGym.color}55;background:linear-gradient(135deg, ${rGym.color}18, rgba(15,23,42,0.82))">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-11 h-11 rounded-xl border border-white/15 bg-slate-950/75 flex items-center justify-center shrink-0">
+                                            ${getGymBadgeSVG(rGym, true, 30)}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-widest mono" style="color:${rGym.color}">
+                                                ${res.becameChamp ? '👑 Ruhmeshalle · Liga-Champ!' : (res.firstTimeBadge ? `Neuer Orden: ${rGym.badgeName}` : `Revanche gewonnen`)}
+                                            </div>
+                                            <div class="text-sm font-extrabold text-white truncate">${ai.name} besiegt ${rGym.trainerName}${res.scoreStr ? ` (${res.scoreStr})` : ''}</div>
+                                            <div class="text-[11px] text-slate-300 mt-0.5">+${res.earnedPoints} Fokuspunkte${res.unlockedPerkObj ? ` · ★ ${res.unlockedPerkObj.name}` : ''}</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="closeCareerResultBanner()"
+                                        class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white shrink-0">OK</button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        resBannerEl.innerHTML = `
+                            <div class="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-rose-300">Niederlage gegen ${rGym.trainerName}${res.scoreStr ? ` (${res.scoreStr})` : ''}</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5">${rGym.quotes.win}</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="startCareerGymBattle(${res.gymIdx})"
+                                        class="modal-pill-cta px-3.5 py-1.5 rounded-full text-xs font-bold transition">↻ Revanche</button>
+                                    <button type="button" onclick="closeCareerResultBanner()"
+                                        class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs text-slate-200">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+
+            if (careerBattleState.active) {
+                renderCareerStadiumUI();
+                return;
+            }
+
+            // Aufgeräumte Arena-Leiter-Karte über die volle Breite
+            if (dossierEl) {
+                const gym = AI_GYM_LEADERS[brainState.selectedGymIdx] || AI_GYM_LEADERS[0];
+                const earned = badges.includes(gym.id);
+                const modeLabel = gym.bestOf > 1
+                    ? 'Best-of-3 · Blink & Cluster-Arena'
+                    : (gym.ruleMode === 'cluster' ? 'Cluster-Arena · 3 Stapel' : 'Blink · 2 Stapel');
+                const rewardPerk = gym.reward.perkId ? AI_PERKS.find(p => p.id === gym.reward.perkId) : null;
+
+                const compareBars = AI_TRAIT_META.map(m => {
+                    const myV = ai.traits[m.key] || 15;
+                    const bossV = gym.bot.traits[m.key] || 15;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px] mono">
+                                <span class="text-cyan-300 font-bold tabular-nums">${myV}</span>
+                                <span class="font-semibold text-slate-400">${m.label}</span>
+                                <span class="font-bold tabular-nums" style="color:${gym.color}">${bossV}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div class="h-1.5 rounded-full bg-white/[0.07] overflow-hidden flex justify-end">
+                                    <div class="h-full rounded-full bg-cyan-400" style="width:${myV}%"></div>
+                                </div>
+                                <div class="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                                    <div class="h-full rounded-full" style="width:${bossV}%;background:${gym.color}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                dossierEl.innerHTML = `
+                    <div class="rounded-2xl bg-slate-950/80 border border-white/[0.08] p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.06]">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0" style="border-color:${gym.color}55;background:${gym.color}14">
+                                    ${getAILogoSVG(gym.bot.logoId, gym.bot.color, 44)}
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase tracking-widest mono" style="color:${gym.color}">Arena ${gym.order} · ${gym.arenaName}</div>
+                                    <h4 class="text-lg font-extrabold text-white leading-tight mt-0.5">${gym.trainerName}</h4>
+                                    <div class="text-xs text-slate-400">${gym.bot.name} · <span class="mono font-bold text-slate-200">${gym.bot.elo} Elo</span></div>
+                                </div>
+                            </div>
+                            <span class="self-start sm:self-center px-3 py-1 rounded-full border border-white/10 bg-white/[0.04] text-[10.5px] mono font-bold text-slate-200 shrink-0">${modeLabel}</span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm italic text-slate-300 leading-relaxed">${gym.quotes.intro}</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start pt-1">
+                            <div class="md:col-span-6 space-y-2">${compareBars}</div>
+                            <div class="md:col-span-6 space-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono mb-1">Tipp</div>
+                                    <p class="text-slate-300 leading-relaxed">${gym.tip}</p>
+                                </div>
+                                <div class="pt-2.5 border-t border-white/[0.06]">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mono mb-1">${earned ? 'Erkämpft · Revanche (+1 Punkt)' : 'Belohnung'}</div>
+                                    <div class="font-bold text-white">${gym.badgeName} · +${gym.reward.points} Punkte${rewardPerk ? ` · ★ ${rewardPerk.name}` : ''}${gym.reward.isChamp ? ' · 👑 Champ' : ''}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 flex items-center justify-end border-t border-white/[0.06]">
+                            <button type="button" onclick="startCareerGymBattle(${brainState.selectedGymIdx})"
+                                class="modal-pill-cta px-6 py-2.5 rounded-full font-extrabold text-xs tracking-wide transition">
+                                ${earned ? `Revanche starten` : `Arena ${gym.order} herausfordern`}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
         function renderBrainLabUI() {
             brainState.initialized = true;
             const ai = getActiveTrainedAI();
@@ -867,13 +2039,18 @@
             const rosterEl = document.getElementById('ai-roster-grid');
             if (rosterEl) {
                 let html = brainState.roster.map((item, idx) => {
+                    ensureAICareerFields(item);
                     const active = !brainState.creatorOpen && idx === brainState.activeIdx;
+                    const bCnt = item.career.badges.length;
+                    const badgeTag = item.career.champ
+                        ? '👑 Champ'
+                        : (bCnt > 0 ? `🏅 ${bCnt}/8` : getEloRankInfo(item.elo).name);
                     return `
                         <button onclick="selectTrainedAI(${idx})" class="text-left p-2.5 rounded-2xl border transition flex items-center gap-2.5 ${active ? 'border-cyan-400/70 bg-cyan-500/10' : 'border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06]'}">
                             <div class="shrink-0">${getAILogoSVG(item.logoId, getAIDominantColor(item), 30)}</div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold text-white truncate">${item.name}</div>
-                                <div class="text-[10px] mono text-slate-400"><span class="text-emerald-400 font-bold">${item.elo}</span> · ${getEloRankInfo(item.elo).name}</div>
+                                <div class="text-[10px] mono text-slate-400 truncate"><span class="text-emerald-400 font-bold">${item.elo}</span> · ${badgeTag}</div>
                             </div>
                         </button>
                     `;
@@ -898,6 +2075,11 @@
 
             const sideActions = document.getElementById('ai-sidebar-actions');
             if (sideActions) sideActions.classList.toggle('hidden', !ai || brainState.creatorOpen);
+
+            const sideCareerCnt = document.getElementById('ai-sidebar-career-count');
+            if (sideCareerCnt && ai) {
+                sideCareerCnt.textContent = ai.career.champ ? '👑 Champ' : `${ai.career.badges.length}/8 Orden`;
+            }
 
             const emptyPanel = document.getElementById('ai-empty-state');
             const creatorPanel = document.getElementById('ai-creator-panel');
@@ -968,23 +2150,53 @@
             const eloEl = document.getElementById('ai-elo-val');
             const rankEl = document.getElementById('ai-rank-pill');
             const mTrained = document.getElementById('ai-matches-trained');
+            const champBadgeEl = document.getElementById('ai-champ-pill');
 
             if (avatarBox) avatarBox.innerHTML = getAILogoSVG(ai.logoId, domCol, 60);
             if (nameInp && document.activeElement !== nameInp) nameInp.value = ai.name;
             if (eloEl) eloEl.textContent = String(ai.elo);
-            if (mTrained) mTrained.textContent = `${ai.matchesTrained || 0} Scrim-Partien`;
+            if (mTrained) mTrained.textContent = `${ai.matchesTrained || 0} Scrims · ${ai.career.badges.length}/8 Orden`;
+            if (champBadgeEl) champBadgeEl.classList.toggle('hidden', !ai.career.champ);
             if (rankEl) {
                 const r = getEloRankInfo(ai.elo);
                 rankEl.innerHTML = `${getEloRankSVG(r.tier, 14)}<span>${r.name}</span>`;
                 rankEl.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] mono font-bold border ${r.cls}`;
             }
 
+            // Haupt-Tab-Steuerung (Profil & Scrim vs. Arena-Karriere)
+            const tabBtnProf = document.getElementById('ai-maintab-profile');
+            const tabBtnCar = document.getElementById('ai-maintab-career');
+            const tabCarPill = document.getElementById('ai-maintab-career-pill');
+            const bodyProf = document.getElementById('ai-tab-profile-body');
+            const bodyCar = document.getElementById('ai-tab-career-body');
+            const isCareer = brainState.mainTab === 'career';
+
+            if (tabBtnProf) {
+                tabBtnProf.className = !isCareer
+                    ? 'py-2 px-4 rounded-full text-xs font-extrabold bg-white text-slate-950 transition'
+                    : 'py-2 px-4 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+            }
+            if (tabBtnCar) {
+                tabBtnCar.className = isCareer
+                    ? 'py-2 px-4 rounded-full text-xs font-extrabold bg-white text-slate-950 transition flex items-center justify-center gap-1.5'
+                    : 'py-2 px-4 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5';
+            }
+            if (tabCarPill) {
+                const sp = ai.skillPoints || 0;
+                tabCarPill.textContent = sp > 0 ? `+${sp} Punkte` : `${ai.career.badges.length}/8`;
+                tabCarPill.className = sp > 0
+                    ? 'px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] mono font-extrabold'
+                    : 'px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] mono font-bold';
+            }
+            if (bodyProf) bodyProf.classList.toggle('hidden', isCareer);
+            if (bodyCar) bodyCar.classList.toggle('hidden', !isCareer);
+
             const logoPicker = document.getElementById('ai-profile-logo-picker');
             const pLogoGrid = document.getElementById('profile-logo-grid');
             const pColorGrid = document.getElementById('profile-color-grid');
             if (logoPicker && pLogoGrid) {
-                logoPicker.classList.toggle('hidden', !brainState.logoPickerOpen);
-                if (brainState.logoPickerOpen) {
+                logoPicker.classList.toggle('hidden', !brainState.logoPickerOpen || isCareer);
+                if (brainState.logoPickerOpen && !isCareer) {
                     if (pColorGrid) {
                         pColorGrid.innerHTML = AI_COLORS.map(hex => `
                             <button type="button" onclick="changeActiveAIColor('${hex}')" class="w-6 h-6 rounded-full border-2 transition ${domCol === hex ? 'border-white scale-110 shadow' : 'border-white/20 hover:scale-105'}" style="background:${hex}"></button>
@@ -1002,6 +2214,11 @@
                         </button>
                     `).join('');
                 }
+            }
+
+            if (isCareer) {
+                renderCareerViewUI(ai);
+                return;
             }
 
             const pal = getLabThemePalette();
@@ -1052,11 +2269,11 @@
             if (perksEl) {
                 perksEl.innerHTML = ai.perks.map(pid => {
                     const p = AI_PERKS.find(x => x.id === pid);
-                    return p ? `<span title="${p.desc}" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10.5px] font-bold text-amber-200">${p.name}</span>` : '';
+                    if (!p) return '';
+                    const isBoss = Boolean(p.bossOnly);
+                    return `<span title="${p.desc}" class="px-2.5 py-1 rounded-full ${isBoss ? 'bg-purple-500/20 border border-purple-400/45 text-purple-200' : 'bg-amber-500/15 border border-amber-400/35 text-amber-200'} text-[10.5px] font-bold">${isBoss ? '★ ' : ''}${p.name}</span>`;
                 }).join('');
             }
-
-            
         }
         function nCr(n, r) {
             if (r < 0 || r > n) return 0;
