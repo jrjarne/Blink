@@ -2752,7 +2752,20 @@
     }
     function syncKursSidebars() { klSyncKursSidebars(); }
 
+    const KL_ADMIN_ACCOUNTS = new Set(['jarne', 'saranoelle']);
+
+    function klCanHostTeacherLobby() {
+        const u = (window.BlinkCloudAuth && typeof window.BlinkCloudAuth.getUsername === 'function')
+            ? String(window.BlinkCloudAuth.getUsername() || '').trim().toLowerCase()
+            : '';
+        return Boolean(u && KL_ADMIN_ACCOUNTS.has(u));
+    }
+
     function klCreateTeacherLobby() {
+        if (!klCanHostTeacherLobby()) {
+            showSonnerToast('Nur berechtigte Kursleiter-Konten können eine Kurs-Lobby eröffnen.', 'warn');
+            return;
+        }
         if (typeof Peer === 'undefined') {
             showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
             return;
@@ -3737,9 +3750,10 @@
             return;
         }
 
-        // 3. START-ANSICHT (AUSWAHL: ALS SCHÜLER BEITRETEN ODER ALS LEHRKRAFT ERSTELLEN)
+        // 3. START-ANSICHT (SCHÜLER BEITRETEN · LEHRKRAFT-KARTE NUR FÜR ADMIN-ACCOUNTS)
         const prefill = escHtml(klState.prefillCode || klLoadSavedStudentCode() || '');
         const curName = escHtml(getMyNameSafe());
+        const isAdmin = klCanHostTeacherLobby();
         const modeOpts = KL_MODES.map(m => `
             <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
                 class="kl-mode-pill text-left p-2.5 rounded-xl border transition ${klState.mode === m.id ? 'is-active' : ''}">
@@ -3747,6 +3761,57 @@
                 <div class="text-[10px] kl-sub mono">${escHtml(m.sub)}</div>
             </button>
         `).join('');
+
+        if (!isAdmin) {
+            root.innerHTML = `
+                <div class="max-w-lg mx-auto">
+                    <div class="aceternity-bento-card p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                        <div class="space-y-2">
+                            <span class="text-[10.5px] font-bold uppercase tracking-widest text-cyan-400 mono">
+                                Für Schüler &amp; Studierende
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
+                                Kurs-Lobby beitreten
+                            </h2>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Gib deinen Vornamen und den 4-stelligen Kurs-Code vom Beamer ein. Die Lehrkraft teilt euch danach automatisch in Zweiergruppen ein.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <label for="kl-join-name-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                                    Dein Name
+                                </label>
+                                <input id="kl-join-name-input" type="text" maxlength="18" value="${curName}" placeholder="z. B. Lea"
+                                    class="kl-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="kl-join-code-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                                    4-stelliger Kurs-Code
+                                </label>
+                                <input id="kl-join-code-input" type="text" maxlength="6" value="${prefill}" placeholder="ABCD"
+                                    onkeydown="if(event.key==='Enter') window.BlinkKursLobby.joinFromInputs()"
+                                    class="kl-input w-full rounded-xl px-3.5 py-2.5 text-base font-extrabold uppercase tracking-[0.22em] mono focus:outline-none">
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="window.BlinkKursLobby.joinFromInputs()"
+                            class="modal-pill-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
+                            Kurs-Lobby beitreten →
+                        </button>
+
+                        <div class="pt-2 border-t border-white/[0.06] text-center text-[11px] text-slate-500">
+                            Kursleitung?
+                            <button type="button" onclick="toggleSettingsModal()" class="text-cyan-400 hover:underline font-semibold ml-1">
+                                Mit Admin-Konto anmelden
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
 
         root.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

@@ -394,6 +394,9 @@
         if (sideTxt) {
             sideTxt.textContent = cloudState.user ? `Cloud · ${cloudState.username}` : 'Lokal';
         }
+        if (window.BlinkKursLobby && typeof window.BlinkKursLobby.render === 'function') {
+            window.BlinkKursLobby.render();
+        }
     }
 
     function renderCloudAccountView() {
@@ -577,7 +580,9 @@
         register: handleRegister,
         syncNow: () => pushToCloud(false, true),
         changePassword: handlePasswordChange,
-        logout: handleLogout
+        logout: handleLogout,
+        isLoggedIn: () => Boolean(cloudState.user),
+        getUsername: () => (cloudState.user ? cloudState.username : '')
     };
 
     if (document.readyState === 'loading') {
