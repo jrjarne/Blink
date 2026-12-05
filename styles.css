@@ -9417,3 +9417,89 @@ p {
     animation: none;
   }
 }
+
+/* ========================================================================== */
+/* KURS-LOBBY (KAHOOT-STYLE 2ER-GRUPPEN & BEAMER-DASHBOARD · ALLE 6 THEMES)   */
+/* ========================================================================== */
+.kl-qr-card,
+.kl-roster-panel,
+.kl-pair-card {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.kl-student-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.09));
+}
+
+.kl-mode-pill {
+  background: var(--surface-inset);
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.09));
+}
+.kl-mode-pill .kl-title {
+  color: var(--text-primary);
+}
+.kl-mode-pill .kl-sub {
+  color: var(--text-secondary);
+}
+.kl-mode-pill:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.06));
+  border-color: var(--border-active, rgba(255, 255, 255, 0.24));
+}
+.kl-mode-pill.is-active {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: var(--accent-primary, #22d3ee);
+  box-shadow: 0 0 0 1px var(--accent-primary, #22d3ee);
+}
+
+.kl-input {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  color: var(--text-primary);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.kl-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.55;
+}
+.kl-input:focus {
+  border-color: var(--accent-primary, #22d3ee);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+}
+
+.kl-student-banner {
+  padding: 6px 16px 2px;
+  z-index: 32;
+}
+.kl-student-banner-inner {
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: var(--surface-panel);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[data-theme="academic-light"] .kl-student-chip,
+[data-theme="arrakis-dune"] .kl-student-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--border-subtle);
+}
+[data-theme="academic-light"] .kl-mode-pill.is-active,
+[data-theme="arrakis-dune"] .kl-mode-pill.is-active {
+  background: rgba(2, 132, 199, 0.10);
+}
+[data-theme="academic-light"] .kl-student-banner-inner,
+[data-theme="arrakis-dune"] .kl-student-banner-inner {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+[data-theme="academic-light"] .kl-student-banner-inner .text-cyan-300,
+[data-theme="arrakis-dune"] .kl-student-banner-inner .text-cyan-300 {
+  color: #0369a1 !important;
+}

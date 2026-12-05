@@ -1591,7 +1591,10 @@
             if (p === 'home') return '#/start';
             if (p === 'basic-model') return '#/modelle/grundlegend';
             if (p === 'advanced-model') return '#/modelle/erweitert';
-            if (p === 'lesson') return `#/kurs/${state.currentLesson || 1}`;
+            if (p === 'lesson') {
+                if (state.lessonSubView === 'lobby') return '#/kurs/lobby';
+                return `#/kurs/${state.currentLesson || 1}`;
+            }
             if (p === 'ai') return '#/ki';
             if (p === 'lab') {
                 const sub = (typeof phaseState !== 'undefined' && phaseState.activeTab) ? phaseState.activeTab : 'montecarlo';
@@ -1649,8 +1652,12 @@
                         if (typeof setLabSubTab === 'function') setLabSubTab(subMap[sub] || 'montecarlo');
                     }
                 } else if (main === 'kurs' || main === 'lesson') {
-                    const num = Math.max(1, Math.min(8, parseInt(sub, 10) || 1));
-                    openLessonPage(num);
+                    if (sub === 'lobby' || sub === 'duos' || params.get('kurs')) {
+                        openKursLobbyPage(params.get('kurs') || null);
+                    } else {
+                        const num = Math.max(1, Math.min(8, parseInt(sub, 10) || 1));
+                        openLessonPage(num);
+                    }
                 } else if (main === 'spielen' || main === 'game') {
                     navigateTo('game');
                     const validGameTabs = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade'];
@@ -1663,7 +1670,7 @@
             }
             syncUrlHash(isInitial);
 
-            if ((params.get('join') || params.get('room')) && window.BlinkMultiplayer && typeof window.BlinkMultiplayer.handleDeepLink === 'function') {
+            if ((params.get('join') || params.get('room') || params.get('kurs')) && window.BlinkMultiplayer && typeof window.BlinkMultiplayer.handleDeepLink === 'function') {
                 const targetSub = sub || 'arena';
                 setTimeout(() => window.BlinkMultiplayer.handleDeepLink(targetSub, params), isInitial ? 260 : 60);
             }
@@ -1814,11 +1821,43 @@
                 initGameModesIfNeeded();
                 requestAnimationFrame(() => syncAllSlidingPills());
             } else if (pageId === 'lesson') {
-                requestAnimationFrame(() => moveSlidingPill('lesson-mode-tabs', `lesson-tab-${state.currentLesson}`));
+                const targetTabId = state.lessonSubView === 'lobby' ? 'lesson-tab-lobby' : `lesson-tab-${state.currentLesson}`;
+                requestAnimationFrame(() => moveSlidingPill('lesson-mode-tabs', targetTabId));
             }
         }
+        function openKursLobbyPage(prefillCode = null) {
+            state.lessonSubView = 'lobby';
+            if (prefillCode && window.BlinkKursLobby && typeof window.BlinkKursLobby.setPrefillCode === 'function') {
+                window.BlinkKursLobby.setPrefillCode(prefillCode);
+            }
+            const sessionCard = document.getElementById('lesson-session-card');
+            const lobbyRoot = document.getElementById('kurs-lobby-root');
+            if (sessionCard) sessionCard.classList.add('hidden');
+            if (lobbyRoot) lobbyRoot.classList.remove('hidden');
+
+            const lobbyTab = document.getElementById('lesson-tab-lobby');
+            if (lobbyTab) lobbyTab.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-active';
+            for (let i = 1; i <= 8; i++) {
+                const btn = document.getElementById(`lesson-tab-${i}`);
+                if (btn) btn.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-idle';
+            }
+
+            if (window.BlinkKursLobby && typeof window.BlinkKursLobby.render === 'function') {
+                window.BlinkKursLobby.render();
+            }
+            navigateTo('lesson');
+        }
+
         function openLessonPage(lessonNum) {
+            state.lessonSubView = 'session';
             state.currentLesson = Math.max(1, Math.min(8, lessonNum));
+            const sessionCard = document.getElementById('lesson-session-card');
+            const lobbyRoot = document.getElementById('kurs-lobby-root');
+            if (sessionCard) sessionCard.classList.remove('hidden');
+            if (lobbyRoot) lobbyRoot.classList.add('hidden');
+
+            const lobbyTab = document.getElementById('lesson-tab-lobby');
+            if (lobbyTab) lobbyTab.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-idle';
             const numStr = String(state.currentLesson).padStart(2, '0');
             const badgeEl = document.getElementById('lesson-badge-number');
             const titleEl = document.getElementById('lesson-title-heading');

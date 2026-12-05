@@ -2036,6 +2036,9 @@
             }
             vhState.winInfo = { didWin, cluster };
             renderVerhoerStandaloneUI();
+            if (window.BlinkKursLobby && typeof window.BlinkKursLobby.reportLocalMatchResult === 'function') {
+                window.BlinkKursLobby.reportLocalMatchResult(didWin);
+            }
         }
 
         function vhEndPlayerTurn() {

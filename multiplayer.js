@@ -12,6 +12,7 @@
 
     const VH_PREFIX = 'blink-vh-p2p-';
     const CR_PREFIX = 'blink-cr-p2p-';
+    const KL_PREFIX = 'blink-kl-p2p-';
 
     const ONLINE_MODES = [
         { id: 'arena', label: 'Blink-Arena', sub: '1v1 · Echtzeit' },
@@ -348,12 +349,12 @@
     }
 
    // Arena-Aktionen (mit stayInHub bleibt der Nutzer sauber in der Inline-Lobby)
-    function hubCreateArenaRoom(stayInHub = false) {
+    function hubCreateArenaRoom(stayInHub = false, forcedCode = null, silentToast = false) {
         closeAllOtherSessionsExcept('arena');
         if (!stayInHub && typeof setGameSubTab === 'function' && typeof labState !== 'undefined' && labState.activeGameTab !== 'arena') {
             setGameSubTab('arena');
         }
-        if (typeof p2pCreateRoom === 'function') p2pCreateRoom();
+        if (typeof p2pCreateRoom === 'function') p2pCreateRoom(forcedCode, silentToast);
         if (typeof syncGameConfigUI === 'function') syncGameConfigUI();
         syncArenaSidebarCard();
         updateGlobalOnlineButton();
@@ -451,7 +452,7 @@
         }
     }
 
-   function vhNetCreateRoom(stayInHub = false) {
+   function vhNetCreateRoom(stayInHub = false, forcedCode = null, silentToast = false) {
         if (typeof Peer === 'undefined') {
             showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
             return;
@@ -462,7 +463,9 @@
             setGameSubTab('verhoer');
         }
 
-        const code = genRoomCode(4);
+        const code = (typeof forcedCode === 'string' && forcedCode.trim().length >= 4)
+            ? forcedCode.trim().toUpperCase()
+            : genRoomCode(4);
         vhNet.active = true;
         vhNet.role = 'host';
         vhNet.roomCode = code;
@@ -475,7 +478,7 @@
         peer.on('open', () => {
             vhNet.statusText = 'Warte auf Gegner';
             updateGlobalOnlineButton();
-            showSonnerToast(`Verhör-Raum ${code} geöffnet!`, 'success');
+            if (!silentToast) showSonnerToast(`Verhör-Raum ${code} geöffnet!`, 'success');
         });
 
         peer.on('connection', (conn) => {
@@ -550,6 +553,10 @@
             vhNetSend({ type: 'VH_HELLO', name: getMyNameSafe(), profile: getMyProfileSafe() });
             updateGlobalOnlineButton();
             if (typeof renderVerhoerStandaloneUI === 'function') renderVerhoerStandaloneUI();
+            if (vhNet.role === 'host' && klState.pendingAutoStart === 'verhoer') {
+                klOnPairRoomConnected('verhoer');
+                return;
+            }
             const msg = vhNet.role === 'host'
                 ? 'Gegner im Verhör verbunden! Klicke auf „Spiel starten“.'
                 : 'Verbunden! Warte auf den Start durch den Host...';
@@ -760,6 +767,7 @@
                 if (view.winInfo.didWin && window.BlinkHaptics) {
                     window.BlinkHaptics.burst(document.getElementById('vh-discard-pile'), 'emerald', 28);
                 }
+                klReportLocalMatchResult(Boolean(view.winInfo.didWin));
             }
         }
 
@@ -1894,7 +1902,7 @@
         }
     }
 
-    function crCreateRoom(mode, stayInHub = false) {
+    function crCreateRoom(mode, stayInHub = false, forcedCode = null, silentToast = false) {
         if (typeof Peer === 'undefined') {
             showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
             return;
@@ -1906,7 +1914,9 @@
             setGameSubTab(targetMode);
         }
 
-        const code = genRoomCode(4);
+        const code = (typeof forcedCode === 'string' && forcedCode.trim().length >= 4)
+            ? forcedCode.trim().toUpperCase()
+            : genRoomCode(4);
         crState.active = true;
         crState.mode = targetMode;
         crState.role = 'host';
@@ -1932,7 +1942,7 @@
         crState.peer = peer;
 
         peer.on('open', () => {
-            showSonnerToast(`Raum ${code} geöffnet! QR-Code jetzt scanbar.`, 'success');
+            if (!silentToast) showSonnerToast(`Raum ${code} geöffnet! QR-Code jetzt scanbar.`, 'success');
             updateClassroomLiveBars();
             updateGlobalOnlineButton();
         });
@@ -2053,6 +2063,9 @@
                 remainingSec: crGetRemainingSeconds()
             });
             crHostScheduleLeaderboardBroadcast(true);
+            if (crState.role === 'host' && (klState.pendingAutoStart === 'daily' || klState.pendingAutoStart === 'sudoku')) {
+                klOnPairRoomConnected(crState.mode);
+            }
             return;
         }
 
@@ -2386,6 +2399,7 @@
         if (finished && !crState.myFinished) {
             crState.myFinished = true;
             crState.myFinishSec = Math.max(0.5, (performance.now() - crState.roundStartAt) / 1000);
+            klReportLocalMatchResult(true);
         }
 
         const sig = `${progress}|${total}|${linesDone}|${mistakes}|${crState.myHintsUsed}|${crState.myFinished}`;
@@ -2493,6 +2507,8 @@
                 const res = origEval.apply(this, arguments);
                 if (crState.active && crState.mode === 'daily' && crState.phase === 'playing') {
                     setTimeout(() => crReportMyProgress(false), 40);
+                } else if (klState.active && klState.myAssignment?.isBotMatch && typeof dailyState !== 'undefined' && dailyState.solutions?.length > 0 && dailyState.foundKeys?.size >= dailyState.solutions.length) {
+                    klReportLocalMatchResult(true);
                 }
                 return res;
             };
@@ -2519,6 +2535,8 @@
                 const res = origRender.apply(this, arguments);
                 if (crState.active && crState.mode === 'sudoku' && crState.phase === 'playing') {
                     crReportMyProgress(false);
+                } else if (klState.active && klState.myAssignment?.isBotMatch && typeof sudokuState !== 'undefined' && sudokuState.solved) {
+                    klReportLocalMatchResult(true);
                 }
                 return res;
             };
@@ -2562,6 +2580,10 @@
                 crState.hostConn.send({ type: 'CR_PROFILE_UPDATE', name, profile });
             }
         }
+
+        if (klState.active && klState.role === 'student' && klState.hostConn && klState.hostConn.open) {
+            klState.hostConn.send({ type: 'KL_PROFILE_UPDATE', name, profile });
+        }
     }
 
     function wireIdentityHooks() {
@@ -2581,6 +2603,13 @@
 
     function handleDeepLink(gameTab, params) {
         if (!params) return;
+        const kursCode = (params.get('kurs') || '').trim().toUpperCase();
+        if (kursCode) {
+            if (typeof window.openKursLobbyPage === 'function') {
+                window.openKursLobbyPage(kursCode);
+            }
+            return;
+        }
         const joinCode = (params.get('join') || '').trim().toUpperCase();
         const roomCode = (params.get('room') || '').trim().toUpperCase();
 
@@ -2600,12 +2629,1226 @@
         }
     }
 
+    // ------------------------------------------------------------------------
+    // 6. KAHOOT-STYLE KURS-LOBBY (2ER-GRUPPEN AUSLOSUNG & BEAMER-DASHBOARD)
+    // ------------------------------------------------------------------------
+    const KL_MODES = [
+        { id: 'arena-normal', label: 'Blink-Arena · Standard', sub: '1v1 Echtzeit · 2 Stapel', short: 'Arena (Standard)' },
+        { id: 'arena-cluster', label: 'Blink-Arena · Cluster', sub: '1v1 Echtzeit · 3 Stapel', short: 'Arena (Cluster)' },
+        { id: 'verhoer', label: 'Das Verhör', sub: '1v1 Taktik · 125 Karten', short: 'Das Verhör' },
+        { id: 'daily', label: 'Daily Challenge', sub: '1v1 Wettrennen · 4×3-Feld', short: 'Daily Challenge' },
+        { id: 'sudoku', label: 'Blink-Sudoku', sub: '1v1 Wettrennen · 5×5-Feld', short: 'Blink-Sudoku' }
+    ];
+
+    const klState = {
+        active: false,
+        role: null,            // 'teacher' | 'student' | null
+        kursCode: '',
+        prefillCode: '',
+        mode: 'arena-normal',
+        phase: 'lobby',        // 'lobby' | 'playing'
+        roundNum: 0,
+        peer: null,
+        hostConn: null,
+        guestConns: new Map(), // pid -> conn (teacher)
+        students: new Map(),   // pid -> { id, name, profile, online } (teacher)
+        rosterList: [],        // [{ id, name, profile, online }] (student view)
+        pairs: [],             // [{ tableNum, roomCode, mode, isBotMatch, playerA, playerB, status, winnerName }]
+        pastPairs: new Set(),  // 'idA|idB'
+        botPlayedIds: new Set(),
+        myId: '',
+        myAssignment: null,    // { tableNum, roomCode, mode, pairRole, oppName, isBotMatch, roundNum }
+        pendingAutoStart: null,// 'arena' | 'verhoer' | 'daily' | 'sudoku' | null
+        partnerWaitTimer: null,
+        partnerFallbackReady: false,
+        joinTimer: null,
+        resultSentForRound: 0
+    };
+
+    function klGetModeMeta(modeId) {
+        return KL_MODES.find(m => m.id === modeId) || KL_MODES[0];
+    }
+
+    function klBuildShareUrl(code) {
+        const clean = String(code || '').trim().toUpperCase();
+        const base = window.location.href.split('#')[0].split('?')[0];
+        return `${base}#/kurs/lobby?kurs=${encodeURIComponent(clean)}`;
+    }
+
+    function klSaveStudentSession() {
+        try {
+            if (klState.active && klState.role === 'student' && klState.kursCode) {
+                sessionStorage.setItem('blink_kurs_student_v1', JSON.stringify({
+                    kursCode: klState.kursCode,
+                    name: getMyNameSafe()
+                }));
+            } else {
+                sessionStorage.removeItem('blink_kurs_student_v1');
+            }
+        } catch (e) { }
+    }
+
+    function klLoadSavedStudentCode() {
+        try {
+            const raw = sessionStorage.getItem('blink_kurs_student_v1');
+            if (!raw) return '';
+            const parsed = JSON.parse(raw);
+            return typeof parsed?.kursCode === 'string' ? parsed.kursCode : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function klPairHistoryKey(idA, idB) {
+        return idA < idB ? `${idA}|${idB}` : `${idB}|${idA}`;
+    }
+
+    function klClearTimers() {
+        if (klState.partnerWaitTimer) { clearTimeout(klState.partnerWaitTimer); klState.partnerWaitTimer = null; }
+        if (klState.joinTimer) { clearTimeout(klState.joinTimer); klState.joinTimer = null; }
+    }
+
+    function klTeacherBroadcast(payload) {
+        if (klState.role !== 'teacher') return;
+        klState.guestConns.forEach(conn => {
+            if (conn && conn.open) {
+                try { conn.send(payload); } catch (e) { }
+            }
+        });
+    }
+
+    function klBuildRosterArray() {
+        return Array.from(klState.students.values()).map(s => ({
+            id: s.id,
+            name: s.name,
+            profile: s.profile || null,
+            online: Boolean(s.online)
+        }));
+    }
+
+    function klTeacherSyncLobby() {
+        if (!klState.active || klState.role !== 'teacher') return;
+        const roster = klBuildRosterArray();
+        klState.rosterList = roster;
+        klTeacherBroadcast({
+            type: 'KL_SYNC',
+            kursCode: klState.kursCode,
+            mode: klState.mode,
+            phase: klState.phase,
+            roundNum: klState.roundNum,
+            roster
+        });
+        renderKursLobbyUI();
+        syncKursSidebars();
+    }
+
+    function klSyncKursSidebars() {
+        if (window.BlinkGameHub && typeof window.BlinkGameHub.refreshSidebar === 'function') {
+            window.BlinkGameHub.refreshSidebar();
+        }
+        if (window.BlinkWorkspaceRails && typeof window.BlinkWorkspaceRails.syncAllRails === 'function') {
+            window.BlinkWorkspaceRails.syncAllRails();
+        }
+    }
+    function syncKursSidebars() { klSyncKursSidebars(); }
+
+    function klCreateTeacherLobby() {
+        if (typeof Peer === 'undefined') {
+            showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
+            return;
+        }
+        klLeaveLobby(true);
+        closeAllOtherSessionsExcept('__none__');
+
+        const code = genRoomCode(4);
+        klState.active = true;
+        klState.role = 'teacher';
+        klState.kursCode = code;
+        klState.phase = 'lobby';
+        klState.roundNum = 0;
+        klState.students.clear();
+        klState.guestConns.clear();
+        klState.pairs = [];
+        klState.pastPairs.clear();
+        klState.botPlayedIds.clear();
+        klState.rosterList = [];
+
+        const peer = new Peer(KL_PREFIX + code);
+        klState.peer = peer;
+
+        peer.on('open', () => {
+            if (typeof playSound === 'function') playSound('win');
+            showSonnerToast(`Kurs-Lobby ${code} geöffnet! QR-Code bereit für den Beamer.`, 'success');
+            renderKursLobbyUI();
+            syncKursSidebars();
+        });
+
+        peer.on('connection', (conn) => {
+            const pid = conn.peer || ('st-' + Math.random().toString(36).slice(2, 9));
+            klState.guestConns.set(pid, conn);
+
+            conn.on('data', (msg) => klTeacherHandleStudentMsg(pid, conn, msg));
+            conn.on('close', () => {
+                klState.guestConns.delete(pid);
+                const st = klState.students.get(pid);
+                if (st) {
+                    if (klState.phase === 'lobby') {
+                        klState.students.delete(pid);
+                    } else {
+                        st.online = false;
+                    }
+                    klTeacherSyncLobby();
+                }
+            });
+        });
+
+        peer.on('error', (err) => {
+            showSonnerToast(`Kurs-Lobby Fehler: ${err?.type || 'Verbindung fehlgeschlagen'}`, 'warn');
+            klLeaveLobby(true);
+        });
+
+        renderKursLobbyUI();
+        syncKursSidebars();
+    }
+
+    function klJoinAsStudent(forcedCode = null, customName = null) {
+        if (typeof Peer === 'undefined') {
+            showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
+            return;
+        }
+        const codeInp = document.getElementById('kl-join-code-input');
+        const nameInp = document.getElementById('kl-join-name-input');
+        const rawName = (customName !== null ? customName : (nameInp ? nameInp.value : '')).trim();
+        if (rawName && typeof window.setPlayerName === 'function') {
+            window.setPlayerName(rawName.slice(0, 18));
+        }
+        const code = String(forcedCode || (codeInp ? codeInp.value : '') || klState.prefillCode || '').trim().toUpperCase();
+        if (code.length < 4) {
+            showSonnerToast('Bitte gib den 4-stelligen Kurs-Code ein.', 'warn');
+            return;
+        }
+
+        klLeaveLobby(true);
+        closeAllOtherSessionsExcept('__none__');
+
+        klState.active = true;
+        klState.role = 'student';
+        klState.kursCode = code;
+        klState.phase = 'lobby';
+        klState.myAssignment = null;
+        klState.pendingAutoStart = null;
+        klState.partnerFallbackReady = false;
+        renderKursLobbyUI();
+        syncKursSidebars();
+
+        const peer = new Peer();
+        klState.peer = peer;
+
+        klState.joinTimer = setTimeout(() => {
+            klState.joinTimer = null;
+            if (klState.active && klState.role === 'student' && (!klState.hostConn || !klState.hostConn.open)) {
+                showSonnerToast(`Kurs-Lobby ${code} nicht gefunden oder nicht erreichbar.`, 'warn');
+                klLeaveLobby(true);
+            }
+        }, 10000);
+
+        peer.on('open', () => {
+            const conn = peer.connect(KL_PREFIX + code, { reliable: true });
+            klState.hostConn = conn;
+
+            conn.on('open', () => {
+                if (klState.joinTimer) { clearTimeout(klState.joinTimer); klState.joinTimer = null; }
+                if (typeof playSound === 'function') playSound('win');
+                conn.send({
+                    type: 'KL_JOIN',
+                    name: getMyNameSafe(),
+                    profile: getMyProfileSafe()
+                });
+                klSaveStudentSession();
+                showSonnerToast(`Mit Kurs-Lobby ${code} verbunden!`, 'success');
+                renderKursLobbyUI();
+                syncKursSidebars();
+            });
+
+            conn.on('data', (msg) => klStudentHandleTeacherMsg(msg));
+            conn.on('close', () => {
+                showSonnerToast('Die Kurs-Lobby wurde von der Lehrkraft geschlossen.', 'warn');
+                klLeaveLobby(true);
+            });
+        });
+
+        peer.on('error', () => {
+            if (klState.joinTimer) { clearTimeout(klState.joinTimer); klState.joinTimer = null; }
+            showSonnerToast(`Kurs-Lobby ${code} konnte nicht verbunden werden.`, 'warn');
+            klLeaveLobby(true);
+        });
+    }
+
+    function klLeaveLobby(silent = false) {
+        klClearTimers();
+        klState.pendingAutoStart = null;
+        klState.partnerFallbackReady = false;
+
+        if (klState.role === 'teacher') {
+            klTeacherBroadcast({ type: 'KL_CLOSED' });
+            klState.guestConns.forEach(c => { try { c.close(); } catch (e) { } });
+        } else if (klState.hostConn) {
+            try { klState.hostConn.close(); } catch (e) { }
+        }
+        if (klState.peer) {
+            try { klState.peer.destroy(); } catch (e) { }
+        }
+
+        const wasStudentInGame = klState.role === 'student' && klState.myAssignment;
+        klState.active = false;
+        klState.role = null;
+        klState.kursCode = '';
+        klState.phase = 'lobby';
+        klState.roundNum = 0;
+        klState.peer = null;
+        klState.hostConn = null;
+        klState.guestConns.clear();
+        klState.students.clear();
+        klState.rosterList = [];
+        klState.pairs = [];
+        klState.myId = '';
+        klState.myAssignment = null;
+        klSaveStudentSession();
+
+        if (wasStudentInGame) {
+            closeAllOtherSessionsExcept('__none__');
+        }
+        renderStudentMatchBanner();
+        renderKursLobbyUI();
+        syncKursSidebars();
+        if (!silent && typeof showSonnerToast === 'function') {
+            showSonnerToast('Kurs-Lobby verlassen.', 'neutral');
+        }
+    }
+
+    function klTeacherSetMode(modeId) {
+        if (!KL_MODES.some(m => m.id === modeId)) return;
+        klState.mode = modeId;
+        if (typeof playSound === 'function') playSound('tick');
+        if (klState.active && klState.role === 'teacher') {
+            klTeacherSyncLobby();
+        } else {
+            renderKursLobbyUI();
+        }
+    }
+
+    function klTeacherRemoveStudent(pid) {
+        if (!klState.active || klState.role !== 'teacher') return;
+        const conn = klState.guestConns.get(pid);
+        if (conn) {
+            try { conn.send({ type: 'KL_CLOSED' }); conn.close(); } catch (e) { }
+            klState.guestConns.delete(pid);
+        }
+        klState.students.delete(pid);
+        if (typeof playSound === 'function') playSound('tick');
+        klTeacherSyncLobby();
+    }
+
+    function klShuffleCopy(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function klBuildSmartPairs(onlineList, roundNum, startTableNum = 1) {
+        const pool = klShuffleCopy(onlineList);
+        let oddStudent = null;
+
+        // Ungerade Schülerzahl -> 1 Person spielt automatisch gegen Bot/KI (fair rotierend)
+        if (pool.length % 2 === 1) {
+            let candidateIdx = pool.findIndex(s => !klState.botPlayedIds.has(s.id));
+            if (candidateIdx < 0) {
+                klState.botPlayedIds.clear();
+                candidateIdx = 0;
+            }
+            oddStudent = pool.splice(candidateIdx, 1)[0];
+            if (oddStudent) klState.botPlayedIds.add(oddStudent.id);
+        }
+
+        const built = [];
+        let tableCursor = startTableNum;
+
+        while (pool.length >= 2) {
+            const a = pool.shift();
+            // Bevorzuge Partner, gegen den a in diesem Kurs noch nicht gespielt hat
+            let partnerIdx = pool.findIndex(cand => !klState.pastPairs.has(klPairHistoryKey(a.id, cand.id)));
+            if (partnerIdx < 0) partnerIdx = 0;
+            const b = pool.splice(partnerIdx, 1)[0];
+            klState.pastPairs.add(klPairHistoryKey(a.id, b.id));
+
+            built.push({
+                tableNum: tableCursor++,
+                roomCode: 'KL' + genRoomCode(4),
+                mode: klState.mode,
+                roundNum,
+                isBotMatch: false,
+                playerA: { id: a.id, name: a.name, profile: a.profile },
+                playerB: { id: b.id, name: b.name, profile: b.profile },
+                status: 'connecting',
+                winnerName: ''
+            });
+        }
+
+        if (oddStudent) {
+            built.push({
+                tableNum: tableCursor++,
+                roomCode: 'BOT-' + roundNum,
+                mode: klState.mode,
+                roundNum,
+                isBotMatch: true,
+                playerA: { id: oddStudent.id, name: oddStudent.name, profile: oddStudent.profile },
+                playerB: null,
+                status: 'playing',
+                winnerName: ''
+            });
+        }
+
+        return built;
+    }
+
+    function klDispatchPairToStudents(pair) {
+        if (pair.isBotMatch) {
+            const connA = klState.guestConns.get(pair.playerA.id);
+            if (connA && connA.open) {
+                connA.send({
+                    type: 'KL_ASSIGN',
+                    assignment: {
+                        tableNum: pair.tableNum,
+                        roomCode: pair.roomCode,
+                        mode: pair.mode,
+                        roundNum: pair.roundNum,
+                        pairRole: 'bot',
+                        oppName: 'Bot / KI',
+                        isBotMatch: true
+                    }
+                });
+            }
+            return;
+        }
+        const connA = klState.guestConns.get(pair.playerA.id);
+        const connB = klState.guestConns.get(pair.playerB.id);
+        if (connA && connA.open) {
+            connA.send({
+                type: 'KL_ASSIGN',
+                assignment: {
+                    tableNum: pair.tableNum,
+                    roomCode: pair.roomCode,
+                    mode: pair.mode,
+                    roundNum: pair.roundNum,
+                    pairRole: 'host',
+                    oppName: pair.playerB.name,
+                    isBotMatch: false
+                }
+            });
+        }
+        if (connB && connB.open) {
+            connB.send({
+                type: 'KL_ASSIGN',
+                assignment: {
+                    tableNum: pair.tableNum,
+                    roomCode: pair.roomCode,
+                    mode: pair.mode,
+                    roundNum: pair.roundNum,
+                    pairRole: 'guest',
+                    oppName: pair.playerA.name,
+                    isBotMatch: false
+                }
+            });
+        }
+    }
+
+    function klTeacherStartPairings() {
+        if (!klState.active || klState.role !== 'teacher') return;
+        const onlineList = Array.from(klState.students.values()).filter(s => s.online);
+        if (onlineList.length === 0) {
+            showSonnerToast('Noch keine Schüler verbunden! Lasse zuerst den QR-Code scannen.', 'warn');
+            return;
+        }
+
+        klState.roundNum++;
+        klState.phase = 'playing';
+        klState.pairs = klBuildSmartPairs(onlineList, klState.roundNum, 1);
+
+        if (typeof playSound === 'function') playSound('win');
+        klState.pairs.forEach(pair => klDispatchPairToStudents(pair));
+        klTeacherSyncLobby();
+
+        const duoCount = klState.pairs.filter(p => !p.isBotMatch).length;
+        const botCount = klState.pairs.filter(p => p.isBotMatch).length;
+        showSonnerToast(
+            `Runde ${klState.roundNum} gestartet: ${duoCount} Zweiergruppe${duoCount === 1 ? '' : 'n'}${botCount ? ' + 1× Bot-Match' : ''}!`,
+            'success'
+        );
+    }
+
+    function klTeacherRecallAll() {
+        if (!klState.active || klState.role !== 'teacher') return;
+        klState.phase = 'lobby';
+        klState.pairs = [];
+        // Entferne Schüler, die zwischenzeitlich offline gegangen sind
+        Array.from(klState.students.entries()).forEach(([pid, st]) => {
+            if (!st.online) klState.students.delete(pid);
+        });
+        klTeacherBroadcast({ type: 'KL_RECALL' });
+        if (typeof playSound === 'function') playSound('tick');
+        klTeacherSyncLobby();
+        showSonnerToast('Alle Schüler wurden zurück in die Warte-Lobby geholt.', 'neutral');
+    }
+
+    function klGetUnpairedOnlineStudents() {
+        const pairedIds = new Set();
+        klState.pairs.forEach(p => {
+            if (p.playerA) pairedIds.add(p.playerA.id);
+            if (p.playerB) pairedIds.add(p.playerB.id);
+        });
+        return Array.from(klState.students.values()).filter(s => s.online && !pairedIds.has(s.id));
+    }
+
+    function klTeacherHandleStudentMsg(pid, conn, msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'KL_JOIN') {
+            const cleanName = (typeof msg.name === 'string' && msg.name.trim())
+                ? msg.name.trim().slice(0, 18)
+                : `Schüler ${klState.students.size + 1}`;
+            klState.students.set(pid, {
+                id: pid,
+                name: cleanName,
+                profile: msg.profile || null,
+                online: true
+            });
+            conn.send({
+                type: 'KL_WELCOME',
+                myId: pid,
+                kursCode: klState.kursCode,
+                mode: klState.mode,
+                phase: klState.phase,
+                roundNum: klState.roundNum,
+                roster: klBuildRosterArray()
+            });
+
+            // Wenn die Runde bereits läuft und nun 2 Nachzügler warten -> automatisch zu neuem Tisch paaren!
+            if (klState.phase === 'playing') {
+                const unpaired = klGetUnpairedOnlineStudents();
+                if (unpaired.length >= 2) {
+                    const latePairs = klBuildSmartPairs(unpaired.slice(0, 2), klState.roundNum, klState.pairs.length + 1);
+                    latePairs.forEach(lp => {
+                        klState.pairs.push(lp);
+                        klDispatchPairToStudents(lp);
+                    });
+                }
+            }
+
+            klTeacherSyncLobby();
+            return;
+        }
+
+        if (msg.type === 'KL_PROFILE_UPDATE') {
+            const st = klState.students.get(pid);
+            if (st) {
+                if (typeof msg.name === 'string' && msg.name.trim()) st.name = msg.name.trim().slice(0, 18);
+                if (msg.profile) st.profile = msg.profile;
+                klTeacherSyncLobby();
+            }
+            return;
+        }
+
+        if (msg.type === 'KL_PAIR_STATUS') {
+            const pair = klState.pairs.find(p => p.tableNum === msg.tableNum);
+            if (pair && pair.status === 'connecting' && msg.status === 'playing') {
+                pair.status = 'playing';
+                renderKursLobbyUI();
+            }
+            return;
+        }
+
+        if (msg.type === 'KL_MATCH_RESULT') {
+            const pair = klState.pairs.find(p =>
+                p.tableNum === msg.tableNum ||
+                p.playerA?.id === pid ||
+                p.playerB?.id === pid
+            );
+            if (pair && pair.status !== 'finished') {
+                pair.status = 'finished';
+                pair.winnerName = String(msg.winnerName || '').slice(0, 22);
+                renderKursLobbyUI();
+            }
+        }
+    }
+
+    function klAbortActiveStudentMatch() {
+        klClearTimers();
+        klState.pendingAutoStart = null;
+        klState.partnerFallbackReady = false;
+        closeAllOtherSessionsExcept('__none__');
+        if (window.BlinkGameHub && typeof window.BlinkGameHub.exitFocusMode === 'function') {
+            window.BlinkGameHub.exitFocusMode(true);
+        } else {
+            if (typeof abortCurrentBlinkGame === 'function') abortCurrentBlinkGame(true);
+            if (typeof vhAbortGame === 'function' && typeof vhState !== 'undefined' && vhState.isRunning) vhAbortGame(true);
+        }
+    }
+
+    function klStudentPlayBotNow() {
+        if (!klState.active || klState.role !== 'student') return;
+        const fallbackAssign = {
+            tableNum: klState.myAssignment?.tableNum || 0,
+            roomCode: 'BOT-SOLO',
+            mode: klState.myAssignment?.mode || klState.mode,
+            roundNum: klState.roundNum || 1,
+            pairRole: 'bot',
+            oppName: 'Bot / KI',
+            isBotMatch: true
+        };
+        klExecuteStudentAssignment(fallbackAssign);
+    }
+
+    function klExecuteStudentAssignment(assign) {
+        if (!assign) return;
+        klAbortActiveStudentMatch();
+        klState.myAssignment = assign;
+        klState.phase = 'playing';
+        klState.resultSentForRound = 0;
+        klState.partnerFallbackReady = false;
+
+        if (typeof window.navigateTo === 'function') {
+            window.navigateTo._bypassGuard = true;
+            try { window.navigateTo('game'); } finally { window.navigateTo._bypassGuard = false; }
+        }
+
+        const mode = assign.mode || 'arena-normal';
+
+        // FALL A: Ungerade Schülerzahl -> Spielt direkt gegen Bot / Solo
+        if (assign.isBotMatch || assign.pairRole === 'bot') {
+            renderStudentMatchBanner();
+            if (mode === 'arena-normal' || mode === 'arena-cluster') {
+                const rule = mode === 'arena-cluster' ? 'cluster' : 'normal';
+                const modeSel = document.getElementById('select-game-mode');
+                const ruleSel = document.getElementById('select-rule-mode');
+                const diffSel = document.getElementById('select-ai-difficulty');
+                if (modeSel) modeSel.value = 'ai';
+                if (ruleSel) ruleSel.value = rule;
+                if (diffSel && !diffSel.value) diffSel.value = 'medium';
+                if (typeof gameState !== 'undefined') {
+                    gameState.isTrainingMatch = false;
+                    gameState.mode = 'ai';
+                    gameState.ruleMode = rule;
+                }
+                if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                    window.BlinkGameHub.openGame('arena');
+                }
+                setTimeout(() => {
+                    if (typeof startNewBlinkGame === 'function') startNewBlinkGame();
+                    showSonnerToast('Kurs-Runde gestartet: Du spielst gegen den Blink-Bot!', 'success');
+                }, 120);
+            } else if (mode === 'verhoer') {
+                if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                    window.BlinkGameHub.openGame('verhoer');
+                }
+                setTimeout(() => {
+                    if (typeof vhStartNewGame === 'function') vhStartNewGame();
+                    showSonnerToast('Kurs-Runde gestartet: Du spielst gegen den Taktik-Bot!', 'success');
+                }, 120);
+            } else if (mode === 'daily') {
+                if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                    window.BlinkGameHub.openGame('daily');
+                }
+                setTimeout(() => {
+                    if (typeof initDailyChallenge === 'function') initDailyChallenge(true);
+                    if (window.BlinkGameHub && typeof window.BlinkGameHub.replayActivePuzzle === 'function') {
+                        window.BlinkGameHub.replayActivePuzzle();
+                    }
+                    showSonnerToast('Kurs-Runde gestartet: Löse das Cluster-Rätsel!', 'success');
+                }, 120);
+            } else if (mode === 'sudoku') {
+                if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                    window.BlinkGameHub.openGame('sudoku');
+                }
+                setTimeout(() => {
+                    if (typeof startSudokuGame === 'function') startSudokuGame(10, 'Mittel');
+                    if (window.BlinkGameHub && typeof window.BlinkGameHub.replayActivePuzzle === 'function') {
+                        window.BlinkGameHub.replayActivePuzzle();
+                    }
+                    showSonnerToast('Kurs-Runde gestartet: Löse das Blink-Sudoku!', 'success');
+                }, 120);
+            }
+            return;
+        }
+
+        // FALL B: 2er-Gruppe (Host oder Gast)
+        renderStudentMatchBanner();
+
+        // Fallback-Option nach 8.5s anbieten, falls Partner-Gerät offline ging
+        klState.partnerWaitTimer = setTimeout(() => {
+            klState.partnerWaitTimer = null;
+            const stillWaiting = (mode.startsWith('arena') && typeof p2pState !== 'undefined' && !p2pState.connected) ||
+                (mode === 'verhoer' && !vhNet.connected) ||
+                ((mode === 'daily' || mode === 'sudoku') && crState.phase !== 'playing');
+            if (klState.active && klState.myAssignment && stillWaiting) {
+                klState.partnerFallbackReady = true;
+                renderStudentMatchBanner();
+            }
+        }, 8500);
+
+        if (mode === 'arena-normal' || mode === 'arena-cluster') {
+            const rule = mode === 'arena-cluster' ? 'cluster' : 'normal';
+            mpHub.suppressAutoOpen = true;
+            try {
+                const modeSel = document.getElementById('select-game-mode');
+                const ruleSel = document.getElementById('select-rule-mode');
+                if (modeSel) modeSel.value = 'online';
+                if (ruleSel) ruleSel.value = rule;
+                if (typeof gameState !== 'undefined') {
+                    gameState.isTrainingMatch = false;
+                    gameState.mode = 'online';
+                    gameState.ruleMode = rule;
+                }
+            } finally {
+                mpHub.suppressAutoOpen = false;
+            }
+            if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                window.BlinkGameHub.openGame('arena');
+            }
+            if (assign.pairRole === 'host') {
+                klState.pendingAutoStart = 'arena';
+                hubCreateArenaRoom(false, assign.roomCode, true);
+            } else {
+                setTimeout(() => {
+                    if (!klState.active || klState.myAssignment !== assign) return;
+                    hubJoinArenaRoom(assign.roomCode, false);
+                }, 480);
+            }
+            return;
+        }
+
+        if (mode === 'verhoer') {
+            if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                window.BlinkGameHub.openGame('verhoer');
+            }
+            if (assign.pairRole === 'host') {
+                klState.pendingAutoStart = 'verhoer';
+                vhNetCreateRoom(false, assign.roomCode, true);
+            } else {
+                setTimeout(() => {
+                    if (!klState.active || klState.myAssignment !== assign) return;
+                    vhNetJoinRoom(assign.roomCode, false);
+                }, 480);
+            }
+            return;
+        }
+
+        if (mode === 'daily' || mode === 'sudoku') {
+            if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                window.BlinkGameHub.openGame(mode);
+            }
+            if (assign.pairRole === 'host') {
+                klState.pendingAutoStart = mode;
+                crState.hostPlays = true;
+                crCreateRoom(mode, false, assign.roomCode, true);
+            } else {
+                setTimeout(() => {
+                    if (!klState.active || klState.myAssignment !== assign) return;
+                    crJoinRoom(mode, assign.roomCode);
+                }, 480);
+            }
+        }
+    }
+
+    function klOnPairRoomConnected(kind) {
+        if (!klState.active || klState.role !== 'student' || !klState.myAssignment) return;
+        if (klState.pendingAutoStart !== kind) return;
+        klState.pendingAutoStart = null;
+        klState.partnerFallbackReady = false;
+        if (klState.partnerWaitTimer) { clearTimeout(klState.partnerWaitTimer); klState.partnerWaitTimer = null; }
+
+        if (klState.hostConn && klState.hostConn.open) {
+            klState.hostConn.send({
+                type: 'KL_PAIR_STATUS',
+                tableNum: klState.myAssignment.tableNum,
+                status: 'playing'
+            });
+        }
+        renderStudentMatchBanner();
+
+        setTimeout(() => {
+            if (!klState.active) return;
+            if (kind === 'arena') hubStartArenaMatch();
+            else if (kind === 'verhoer') vhHostStartOnlineMatch();
+            else if (kind === 'daily' || kind === 'sudoku') crHostStartRound();
+        }, 280);
+    }
+
+    function klReportLocalMatchResult(didWin) {
+        if (!klState.active || klState.role !== 'student' || !klState.myAssignment) return;
+        const rNum = klState.myAssignment.roundNum || 1;
+        if (klState.resultSentForRound === rNum) return;
+        if (!didWin && !klState.myAssignment.isBotMatch) {
+            // Im echten 1v1 meldet der Gewinner seinen eigenen Namen zuverlässig (verhindert Doppelmeldung)
+            return;
+        }
+        klState.resultSentForRound = rNum;
+        const winnerName = didWin
+            ? getMyNameSafe()
+            : (klState.myAssignment.oppName || 'Bot / KI');
+        if (klState.hostConn && klState.hostConn.open) {
+            klState.hostConn.send({
+                type: 'KL_MATCH_RESULT',
+                tableNum: klState.myAssignment.tableNum,
+                winnerName
+            });
+        }
+    }
+
+    function klStudentHandleTeacherMsg(msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'KL_WELCOME' || msg.type === 'KL_SYNC') {
+            if (msg.myId) klState.myId = msg.myId;
+            if (msg.mode) klState.mode = msg.mode;
+            if (msg.phase) klState.phase = msg.phase;
+            if (typeof msg.roundNum === 'number') klState.roundNum = msg.roundNum;
+            if (Array.isArray(msg.roster)) klState.rosterList = msg.roster;
+            renderKursLobbyUI();
+            renderStudentMatchBanner();
+            syncKursSidebars();
+            return;
+        }
+
+        if (msg.type === 'KL_ASSIGN' && msg.assignment) {
+            klState.roundNum = msg.assignment.roundNum || (klState.roundNum + 1);
+            if (typeof playSound === 'function') playSound('flip');
+            const oppTxt = msg.assignment.isBotMatch ? 'Bot / KI' : msg.assignment.oppName;
+            showSonnerToast(`Tisch ${msg.assignment.tableNum}: Du spielst gegen ${oppTxt}!`, 'success');
+            klExecuteStudentAssignment(msg.assignment);
+            return;
+        }
+
+        if (msg.type === 'KL_RECALL') {
+            klAbortActiveStudentMatch();
+            klState.myAssignment = null;
+            klState.phase = 'lobby';
+            renderStudentMatchBanner();
+            if (typeof window.openKursLobbyPage === 'function') {
+                window.openKursLobbyPage();
+            }
+            showSonnerToast('Runde beendet — zurück in der Kurs-Lobby.', 'neutral');
+            return;
+        }
+
+        if (msg.type === 'KL_CLOSED') {
+            showSonnerToast('Die Kurs-Lobby wurde von der Lehrkraft beendet.', 'warn');
+            klLeaveLobby(true);
+        }
+    }
+
+    function ensureStudentMatchBannerDOM() {
+        let bar = document.getElementById('kl-student-banner');
+        if (bar) return bar;
+        const gamePage = document.getElementById('page-game');
+        if (!gamePage) return null;
+        bar = document.createElement('div');
+        bar.id = 'kl-student-banner';
+        bar.className = 'hidden kl-student-banner shrink-0';
+        gamePage.insertBefore(bar, gamePage.firstElementChild);
+        return bar;
+    }
+
+    function renderStudentMatchBanner() {
+        const bar = ensureStudentMatchBannerDOM();
+        if (!bar) return;
+        const show = klState.active && klState.role === 'student' && Boolean(klState.myAssignment);
+        bar.classList.toggle('hidden', !show);
+        if (!show) return;
+
+        const a = klState.myAssignment;
+        const modeMeta = klGetModeMeta(a.mode);
+        const oppLabel = a.isBotMatch ? 'Bot / KI' : escHtml(a.oppName || 'Partner');
+        bar.innerHTML = `
+            <div class="kl-student-banner-inner">
+                <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span class="mono text-[11px] font-extrabold text-white">Kurs ${escHtml(klState.kursCode)}</span>
+                    <span class="opacity-35">·</span>
+                    <span class="text-[11px] font-bold text-cyan-300">Tisch ${a.tableNum}: Du vs. ${oppLabel}</span>
+                    <span class="hidden sm:inline text-[10.5px] mono text-slate-400">(${escHtml(modeMeta.short)} · Runde ${a.roundNum || 1})</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    ${klState.partnerFallbackReady ? `
+                        <button type="button" onclick="window.BlinkKursLobby.playBotFallback()"
+                            class="px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
+                            Partner fehlt? Gegen Bot starten
+                        </button>
+                    ` : ''}
+                    <button type="button" onclick="window.openKursLobbyPage()"
+                        class="px-3 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[11px] font-semibold text-slate-200 transition">
+                        Kurs-Lobby
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderKursLobbyUI() {
+        const root = document.getElementById('kurs-lobby-root');
+        if (!root) return;
+
+        // 1. LEHRKRAFT-ANSICHT (BEAMER-DASHBOARD)
+        if (klState.active && klState.role === 'teacher') {
+            const shareUrl = klBuildShareUrl(klState.kursCode);
+            const qrHtml = buildQrSvgHTML(shareUrl, 168);
+            const onlineStudents = Array.from(klState.students.values()).filter(s => s.online);
+            const count = onlineStudents.length;
+            const duoPreview = Math.floor(count / 2);
+            const hasOdd = count % 2 === 1;
+
+            const modeButtons = KL_MODES.map(m => {
+                const active = klState.mode === m.id;
+                return `
+                    <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
+                        class="kl-mode-pill text-left p-3 rounded-2xl border transition ${active ? 'is-active' : ''}">
+                        <div class="text-xs font-extrabold kl-title">${escHtml(m.label)}</div>
+                        <div class="text-[10.5px] kl-sub mt-0.5 mono">${escHtml(m.sub)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const finishedPairs = klState.pairs.filter(p => p.status === 'finished').length;
+            const pairsSection = klState.phase === 'playing' && klState.pairs.length > 0 ? `
+                <div class="aceternity-bento-card p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+                        <div>
+                            <div class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-400 mono">
+                                Live-Beamer-Übersicht · Runde ${klState.roundNum}
+                            </div>
+                            <h3 class="text-lg font-extrabold text-white mt-0.5">
+                                Aktive Zweiergruppen (${finishedPairs} / ${klState.pairs.length} fertig)
+                            </h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="window.BlinkKursLobby.startPairings()"
+                                class="modal-pill-cta px-4 py-2 rounded-full font-extrabold text-xs transition">
+                                ↻ Neue Runde mischen &amp; starten
+                            </button>
+                            <button type="button" onclick="window.BlinkKursLobby.recallAll()"
+                                class="g3-action-btn px-3.5 py-2 rounded-full font-semibold text-xs transition">
+                                ⏸ Alle in Lobby holen
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${klState.pairs.map(p => {
+                            const badgeCls = p.status === 'finished'
+                                ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300'
+                                : (p.status === 'playing'
+                                    ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+                                    : 'bg-amber-500/15 border-amber-400/40 text-amber-200');
+                            const badgeTxt = p.status === 'finished'
+                                ? (p.winnerName ? `🏆 ${escHtml(p.winnerName)}` : '✓ Beendet')
+                                : (p.status === 'playing' ? '● Spielt live' : 'Verbindet…');
+                            return `
+                                <div class="kl-pair-card rounded-2xl p-3.5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mono">Tisch ${p.tableNum}</span>
+                                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold mono ${badgeCls}">${badgeTxt}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                            <span class="shrink-0">${renderAvatarSafe(p.playerA.profile, 24)}</span>
+                                            <span class="text-xs font-bold text-white truncate">${escHtml(p.playerA.name)}</span>
+                                        </div>
+                                        <span class="text-[10px] font-extrabold mono text-slate-400 shrink-0">${p.isBotMatch ? '🤖' : '⚔'}</span>
+                                        <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
+                                            <span class="text-xs font-bold ${p.isBotMatch ? 'text-amber-300' : 'text-white'} truncate">${p.isBotMatch ? 'Bot / KI' : escHtml(p.playerB?.name || '')}</span>
+                                            ${p.isBotMatch ? '' : `<span class="shrink-0">${renderAvatarSafe(p.playerB?.profile, 24)}</span>`}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            root.innerHTML = `
+                <div class="aceternity-bento-card p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-b border-white/[0.07] pb-6">
+                        <div class="space-y-2.5 flex-1 min-w-0">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300 mono">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Lehrkraft · Beamer-Lobby aktiv
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white heading-font">
+                                Kurs-Code: <span class="text-cyan-300 mono tracking-[0.18em] ml-1">${escHtml(klState.kursCode)}</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xl">
+                                Schüler scannen einfach den QR-Code rechts oder geben unter <strong>Kurs → Kurs-Lobby</strong> den Code <strong>${escHtml(klState.kursCode)}</strong> ein. Danach teilst du alle per Klick in Zweiergruppen ein.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="button" onclick="window.BlinkMultiplayer.copyCode('${escHtml(klState.kursCode)}', this)"
+                                    class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold mono transition">
+                                    Code kopieren
+                                </button>
+                                <button type="button" onclick="window.BlinkMultiplayer.copyLink('${escHtml(shareUrl)}', this)"
+                                    class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition">
+                                    Beitritts-Link kopieren
+                                </button>
+                                <button type="button" onclick="window.BlinkKursLobby.leaveLobby()"
+                                    class="px-3.5 py-2 rounded-full border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition">
+                                    Lobby schließen
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="kl-qr-card rounded-2xl p-3 flex flex-col items-center gap-2 shrink-0 self-center lg:self-auto">
+                            <div class="mp-qr-frame p-2 bg-white rounded-xl">${qrHtml}</div>
+                            <span class="text-[10px] mono font-bold text-slate-400">Mit Handy / iPad scannen</span>
+                        </div>
+                    </div>
+
+                    <!-- Spielmodus für die Zweiergruppen wählen -->
+                    <div class="space-y-2.5">
+                        <div class="text-[10.5px] font-bold uppercase tracking-widest text-slate-400 mono">
+                            1. Spielmodus für die 2er-Gruppen wählen
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                            ${modeButtons}
+                        </div>
+                    </div>
+
+                    <!-- Verbundene Schüler & Start-Button -->
+                    <div class="kl-roster-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div class="text-sm font-extrabold text-white">
+                                    ${count} ${count === 1 ? 'Schüler' : 'Schüler'} in der Lobby
+                                </div>
+                                <div class="text-xs text-slate-400 mono mt-0.5">
+                                    ${count === 0
+                                        ? 'Warte auf Beitritt per QR-Code oder Code-Eingabe…'
+                                        : `${duoPreview} Zweiergruppe${duoPreview === 1 ? '' : 'n'}${hasOdd ? ' + 1× automatisch gegen Bot/KI (ungerade Anzahl)' : ' (geht glatt auf)'}`}
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.BlinkKursLobby.startPairings()" ${count === 0 ? 'disabled' : ''}
+                                class="modal-pill-cta px-6 py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition disabled:opacity-40 disabled:pointer-events-none">
+                                🎲 ${klState.roundNum > 0 ? 'Neue 2er-Gruppen auslosen & starten' : '2er-Gruppen auslosen & starten'}
+                            </button>
+                        </div>
+
+                        ${count > 0 ? `
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                                ${onlineStudents.map(st => `
+                                    <div class="kl-student-chip rounded-xl px-2.5 py-2 flex items-center gap-2 min-w-0">
+                                        <span class="shrink-0">${renderAvatarSafe(st.profile, 24)}</span>
+                                        <span class="text-xs font-bold text-white truncate flex-1">${escHtml(st.name)}</span>
+                                        <button type="button" onclick="window.BlinkKursLobby.removeStudent('${escHtml(st.id)}')"
+                                            title="Entfernen" class="text-slate-500 hover:text-rose-400 text-xs font-bold px-1">×</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="py-8 text-center text-xs text-slate-500 mono border border-dashed border-white/10 rounded-xl">
+                                Sobald Schüler den QR-Code scannen, erscheinen ihre Namen live hier.
+                            </div>
+                        `}
+                    </div>
+                </div>
+                ${pairsSection}
+            `;
+            return;
+        }
+
+        // 2. SCHÜLER-WARTEANSICHT (VERBUNDEN MIT LEHRKRAFT)
+        if (klState.active && klState.role === 'student') {
+            const modeMeta = klGetModeMeta(klState.mode);
+            const onlineRoster = (klState.rosterList || []).filter(s => s.online);
+            const lateWaiting = klState.phase === 'playing' && !klState.myAssignment;
+
+            root.innerHTML = `
+                <div class="aceternity-bento-card p-6 sm:p-9 space-y-6 text-center">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-xs font-extrabold text-cyan-300 mono mx-auto">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Verbunden mit Kurs ${escHtml(klState.kursCode)}
+                    </div>
+
+                    <div class="space-y-2 max-w-lg mx-auto">
+                        <h2 class="text-2xl font-extrabold text-white heading-font">
+                            ${lateWaiting ? 'Runde läuft bereits' : 'Du bist in der Kurs-Lobby!'}
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            ${lateWaiting
+                                ? 'Sobald ein weiterer Mitschüler beitritt, werdet ihr automatisch gepaart – oder starte direkt ein Match gegen den Bot.'
+                                : 'Lehne dich kurz zurück: Sobald die Lehrkraft die Zweiergruppen auslost, startet dein Spiel automatisch auf deinem Bildschirm.'}
+                        </p>
+                    </div>
+
+                    <div class="kl-roster-panel rounded-2xl p-4 max-w-xl mx-auto space-y-3 text-left">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-400 mono">Geplanter Spielmodus:</span>
+                            <span class="font-extrabold text-cyan-300">${escHtml(modeMeta.label)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-xs border-t border-white/[0.06] pt-2.5">
+                            <span class="text-slate-400 mono">Dein Anzeigename:</span>
+                            <span class="font-bold text-white">${escHtml(getMyNameSafe())}</span>
+                        </div>
+                        <div class="border-t border-white/[0.06] pt-2.5 space-y-2">
+                            <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                                Anwesend im Kurs (${onlineRoster.length})
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+                                ${onlineRoster.map(st => `
+                                    <span class="kl-student-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${st.id === klState.myId ? 'border-cyan-400/60 text-cyan-200' : 'text-slate-200'}">
+                                        ${renderAvatarSafe(st.profile, 16)}
+                                        <span>${escHtml(st.name)}</span>
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        ${lateWaiting ? `
+                            <button type="button" onclick="window.BlinkKursLobby.playBotFallback()"
+                                class="modal-pill-cta px-5 py-2.5 rounded-full font-extrabold text-xs transition">
+                                🤖 Jetzt gegen Bot mitspielen
+                            </button>
+                        ` : ''}
+                        ${klState.myAssignment ? `
+                            <button type="button" onclick="navigateTo('game')"
+                                class="modal-pill-cta px-5 py-2.5 rounded-full font-extrabold text-xs transition">
+                                ▶ Zurück zu deinem laufenden Spiel
+                            </button>
+                        ` : ''}
+                        <button type="button" onclick="window.BlinkKursLobby.leaveLobby()"
+                            class="px-4 py-2 rounded-full border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition">
+                            Lobby verlassen
+                        </button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // 3. START-ANSICHT (AUSWAHL: ALS SCHÜLER BEITRETEN ODER ALS LEHRKRAFT ERSTELLEN)
+        const prefill = escHtml(klState.prefillCode || klLoadSavedStudentCode() || '');
+        const curName = escHtml(getMyNameSafe());
+        const modeOpts = KL_MODES.map(m => `
+            <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
+                class="kl-mode-pill text-left p-2.5 rounded-xl border transition ${klState.mode === m.id ? 'is-active' : ''}">
+                <div class="text-xs font-bold kl-title">${escHtml(m.label)}</div>
+                <div class="text-[10px] kl-sub mono">${escHtml(m.sub)}</div>
+            </button>
+        `).join('');
+
+        root.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <!-- Links: Als Schüler beitreten -->
+                <div class="lg:col-span-6 aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <span class="text-[10.5px] font-bold uppercase tracking-widest text-cyan-400 mono">
+                            Für Schüler &amp; Studierende
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
+                            Kurs-Lobby beitreten
+                        </h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Gib deinen Vornamen und den 4-stelligen Kurs-Code vom Beamer ein. Die Lehrkraft teilt euch danach automatisch in Zweiergruppen ein.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="kl-join-name-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                                Dein Name
+                            </label>
+                            <input id="kl-join-name-input" type="text" maxlength="18" value="${curName}" placeholder="z. B. Lea"
+                                class="kl-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="kl-join-code-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                                4-stelliger Kurs-Code
+                            </label>
+                            <input id="kl-join-code-input" type="text" maxlength="6" value="${prefill}" placeholder="ABCD"
+                                onkeydown="if(event.key==='Enter') window.BlinkKursLobby.joinFromInputs()"
+                                class="kl-input w-full rounded-xl px-3.5 py-2.5 text-base font-extrabold uppercase tracking-[0.22em] mono focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="window.BlinkKursLobby.joinFromInputs()"
+                        class="modal-pill-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
+                        Kurs-Lobby beitreten →
+                    </button>
+                </div>
+
+                <!-- Rechts: Als Lehrkraft Kurs-Lobby starten -->
+                <div class="lg:col-span-6 aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <span class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-400 mono">
+                            Für Lehrkräfte &amp; Kursleitung
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
+                            2er-Gruppen-Aktivität leiten
+                        </h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Erzeuge einen Beamer-QR-Code für bis zu 30+ Teilnehmende, wähle den Spielmodus und lose per Klick alle Zweiergruppen live aus.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
+                            Start-Spielmodus wählen
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${modeOpts}
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="window.BlinkKursLobby.createTeacherLobby()"
+                        class="g3-start-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
+                        + Neue Kurs-Lobby eröffnen (Beamer)
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    window.BlinkKursLobby = {
+        isActive: () => Boolean(klState.active),
+        getState: () => klState,
+        createTeacherLobby: klCreateTeacherLobby,
+        joinFromInputs: () => klJoinAsStudent(null, null),
+        joinWithCode: (code) => klJoinAsStudent(code, null),
+        leaveLobby: () => klLeaveLobby(false),
+        setMode: klTeacherSetMode,
+        removeStudent: klTeacherRemoveStudent,
+        startPairings: klTeacherStartPairings,
+        recallAll: klTeacherRecallAll,
+        playBotFallback: klStudentPlayBotNow,
+        onPairRoomConnected: klOnPairRoomConnected,
+        reportLocalMatchResult: klReportLocalMatchResult,
+        setPrefillCode: (code) => {
+            if (code) klState.prefillCode = String(code).trim().toUpperCase();
+        },
+        render: renderKursLobbyUI,
+        renderBanner: renderStudentMatchBanner
+    };
+
     function bootMultiplayerSuite() {
         injectSharedModals();
         enhanceArenaP2PHooks();
         enhanceVerhoerHooks();
         enhanceClassroomHooks();
         wireIdentityHooks();
+        ensureStudentMatchBannerDOM();
+        renderKursLobbyUI();
     }
 
     function getFullOnlineSession() {

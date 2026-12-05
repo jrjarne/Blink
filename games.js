@@ -2497,6 +2497,9 @@ function checkWinCondition() {
         if (gameState.mode === 'online' && p2pState.role === 'host') {
             p2pSendStateSync('Dein Online-Gegner hat alle Karten abgelegt und gewinnt!', 'ai', 'host');
         }
+        if (window.BlinkKursLobby && typeof window.BlinkKursLobby.reportLocalMatchResult === 'function') {
+            window.BlinkKursLobby.reportLocalMatchResult(true);
+        }
     } else if ((gameState.mode === 'ai' || gameState.mode === 'online') && aiTotal === 0) {
         gameState.isRunning = false;
         gameState.lastMatchDuration = elapsed;
@@ -2516,6 +2519,9 @@ function checkWinCondition() {
         }
         if (gameState.mode === 'online' && p2pState.role === 'host') {
             p2pSendStateSync(`GEWONNEN! Du hast das Online-Duell in ${timeStr} gewonnen!`, 'success', 'guest');
+        }
+        if (window.BlinkKursLobby && typeof window.BlinkKursLobby.reportLocalMatchResult === 'function') {
+            window.BlinkKursLobby.reportLocalMatchResult(false);
         }
     }
 }
@@ -2637,13 +2643,15 @@ function p2pUpdateUI(statusText = null, tone = 'idle') {
     syncPlayerNameUI();
 }
 
-function p2pCreateRoom() {
+function p2pCreateRoom(forcedCode = null, silentToast = false) {
     if (typeof Peer === 'undefined') {
         showSonnerToast('PeerJS konnte nicht geladen werden (Internetverbindung nötig).', 'warn');
         return;
     }
     p2pDisconnect(true);
-    const code = generateP2PCode();
+    const code = (typeof forcedCode === 'string' && forcedCode.trim().length >= 4)
+        ? forcedCode.trim().toUpperCase()
+        : generateP2PCode();
     p2pState.role = 'host';
     p2pState.roomCode = code;
     p2pUpdateUI('Erstelle Raum...', 'wait');
@@ -2654,7 +2662,9 @@ function p2pCreateRoom() {
 
     peer.on('open', () => {
         p2pUpdateUI('Warte auf Gegner', 'wait');
-        showSonnerToast(`Raum ${code} offen! Gib den Code an deinen Gegner weiter.`, 'success');
+        if (!silentToast) {
+            showSonnerToast(`Raum ${code} offen! Gib den Code an deinen Gegner weiter.`, 'success');
+        }
     });
 
     peer.on('connection', (conn) => {
@@ -2730,6 +2740,9 @@ function p2pAttachConnection(conn) {
         p2pSend({ type: 'ELO_SYNC', elo: playerEloState.elo, name: getPlayerName(), profile: getPlayerProfile() });
         if (p2pState.role === 'host') {
             p2pSend({ type: 'RULE_SYNC', ruleMode: gameState.ruleMode });
+            if (window.BlinkKursLobby && typeof window.BlinkKursLobby.onPairRoomConnected === 'function') {
+                window.BlinkKursLobby.onPairRoomConnected('arena');
+            }
         }
     });
 

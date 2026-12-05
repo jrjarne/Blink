@@ -3759,12 +3759,15 @@
         const railEl = document.getElementById('ws-rail-lesson');
         if (!railEl) return;
 
+        const isLobby = typeof state !== 'undefined' && state.lessonSubView === 'lobby';
         const current = (typeof state !== 'undefined' && state.currentLesson) ? state.currentLesson : 1;
+        const klActive = Boolean(window.BlinkKursLobby && typeof window.BlinkKursLobby.isActive === 'function' && window.BlinkKursLobby.isActive());
+
         let itemsHtml = '';
         for (let i = 1; i <= 8; i++) {
             itemsHtml += `
                 <button type="button" onclick="openLessonPage(${i})"
-                    class="g3-mode-btn g3-accent-amber ${current === i ? 'is-active' : ''}">
+                    class="g3-mode-btn g3-accent-amber ${!isLobby && current === i ? 'is-active' : ''}">
                     <span class="g3-mode-icon mono text-[10.5px] font-extrabold">U${i}</span>
                     <span class="g3-mode-name">Sitzung ${i}</span>
                 </button>
@@ -3773,6 +3776,17 @@
 
         railEl.innerHTML = `
             <div class="aceternity-bento-card g3-rail-card">
+                <div class="g3-rail-group">
+                    <div class="g3-rail-heading">Live im Kurs</div>
+                    <button type="button" onclick="openKursLobbyPage()"
+                        class="g3-mode-btn g3-accent-emerald ${isLobby ? 'is-active' : ''}">
+                        <span class="g3-mode-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </span>
+                        <span class="g3-mode-name">Kurs-Lobby (2er-Duos)</span>
+                        ${klActive ? `<span class="g3-live-dot is-ok" title="Kurs-Lobby aktiv"></span>` : ''}
+                    </button>
+                </div>
                 <div class="g3-rail-group">
                     <div class="g3-rail-heading">Kursreihe</div>
                     ${itemsHtml}
@@ -3825,6 +3839,7 @@
         wrapAfter('setLabSubTab', () => renderLabRail());
         wrapAfter('renderBrainLabUI', () => hideLabPlayerProfileCard());
         wrapAfter('openLessonPage', () => renderLessonRail());
+        wrapAfter('openKursLobbyPage', () => renderLessonRail());
         wrapAfter('setAdvStructureMode', () => renderModelRail('advanced-model'));
         wrapAfter('toggleBasicFullSpace', () => renderModelRail('basic-model'));
     }

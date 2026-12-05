@@ -2257,6 +2257,8 @@
             <div id="lesson-mode-tabs"
                 class="relative inline-flex flex-wrap items-center bg-slate-950/75 backdrop-blur-md p-1 rounded-full border border-white/10 gap-1">
                 <div class="sliding-pill-bg sliding-pill-cyan"></div>
+                <button onclick="openKursLobbyPage()" id="lesson-tab-lobby"
+                    class="relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-idle">Kurs-Lobby (2er)</button>
                 <button onclick="openLessonPage(1)" id="lesson-tab-1"
                     class="relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-active">Sitzung
                     1</button>
@@ -2290,7 +2292,7 @@
 
         <div class="flex-1 overflow-y-auto p-6 sm:p-10">
             <div class="max-w-5xl mx-auto space-y-6">
-                <div class="aceternity-bento-card p-7 sm:p-10 space-y-6">
+                <div id="lesson-session-card" class="aceternity-bento-card p-7 sm:p-10 space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5 lesson-card-header">
                         <div class="flex items-center gap-4">
                             <div id="lesson-badge-number"
@@ -2319,6 +2321,9 @@
                         <!-- Platzhalter -->
                     </div>
                 </div>
+
+                <!-- LIVE KURS-LOBBY (2ER-GRUPPEN AUSLOSUNG FÜR UNTERRICHT & SEMINARE) -->
+                <div id="kurs-lobby-root" class="hidden space-y-5"></div>
             </div>
         </div>
     </main>
