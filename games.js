@@ -1718,7 +1718,7 @@ function maybeTriggerAITrainingPause(eventType) {
     // Neue Spezial-Fähigkeit bei Elo-Meilensteinen (ab 1000 Elo für 2. Perk, ab 1400 Elo für 3. Perk)
     const canUnlockPerk = (ai.elo >= 1000 && ai.perks.length < 2) || (ai.elo >= 1400 && ai.perks.length < 3);
     if (canUnlockPerk && typeof AI_PERKS !== 'undefined') {
-        const avail = AI_PERKS.filter(p => !ai.perks.includes(p.id));
+        const avail = AI_PERKS.filter(p => !p.bossOnly && !ai.perks.includes(p.id));
         if (avail.length > 0) {
             const perk = avail[Math.floor(Math.random() * avail.length)];
             choices.push({
@@ -1784,6 +1784,30 @@ function applyTrainingPauseBonus(choiceIdx) {
 
     showSonnerToast(`${ai.name} hat „${picked.label}“ gelernt — weiter geht's!`, 'success');
 }
+window.generateDisjointHyperclusterPair = function generateDisjointHyperclusterPair() {
+    const baseU = [1, 2, 3];
+    const baseV = [2, 1, 1];
+    const shift = [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
+    const scale = [1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4)];
+    const perm = [0, 1, 2];
+    for (let i = 2; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [perm[i], perm[j]] = [perm[j], perm[i]];
+    }
+    const cosetDelta = 1 + Math.floor(Math.random() * 4);
+    const buildPlane = (extraShift0) => {
+        const cards = [];
+        for (let s = 0; s < 5; s++) {
+            for (let t = 0; t < 5; t++) {
+                const raw = [0, 1, 2].map(k => (shift[k] + (k === 0 ? extraShift0 : 0) + scale[k] * (s * baseU[k] + t * baseV[k])) % 5);
+                cards.push([raw[perm[0]], raw[perm[1]], raw[perm[2]]]);
+            }
+        }
+        return shuffleArray(cards);
+    };
+    return [buildPlane(0), buildPlane(cosetDelta)];
+};
+
 function startNewBlinkGame() {
     syncGameConfigUI();
     if (gameState.mode === 'online') {
@@ -1867,31 +1891,7 @@ function startNewBlinkGame() {
         setGameBanner('🕵️ Das Verhör: Ziehe zuerst deine 6. Karte (vom Nachziehstapel oder Rückruf von M₁)!', 'neutral');
     } else if (gameState.ruleMode === 'cluster') {
         // Cluster-Arena: Jeder Spieler erhält ein beliebiges 25er-Hypercluster (affine Ebene in F_5^3) aus dem 125er-Deck
-        const generateDisjointHyperclusterPair = () => {
-            const baseU = [1, 2, 3];
-            const baseV = [2, 1, 1];
-            const shift = [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
-            const scale = [1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4)];
-            const perm = [0, 1, 2];
-            for (let i = 2; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [perm[i], perm[j]] = [perm[j], perm[i]];
-            }
-            const cosetDelta = 1 + Math.floor(Math.random() * 4);
-            const buildPlane = (extraShift0) => {
-                const cards = [];
-                for (let s = 0; s < 5; s++) {
-                    for (let t = 0; t < 5; t++) {
-                        const raw = [0, 1, 2].map(k => (shift[k] + (k === 0 ? extraShift0 : 0) + scale[k] * (s * baseU[k] + t * baseV[k])) % 5);
-                        cards.push([raw[perm[0]], raw[perm[1]], raw[perm[2]]]);
-                    }
-                }
-                return shuffleArray(cards);
-            };
-            return [buildPlane(0), buildPlane(cosetDelta)];
-        };
-
-        const [hcPlayer, hcOpponent] = generateDisjointHyperclusterPair();
+        const [hcPlayer, hcOpponent] = window.generateDisjointHyperclusterPair();
         const usedKeys = new Set([...hcPlayer, ...hcOpponent].map(c => c.join(',')));
         const remaining125 = shuffleArray(CARDS_125.filter(c => !usedKeys.has(c.join(','))));
 
