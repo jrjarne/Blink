@@ -578,11 +578,12 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.roster)) {
                         parsed.roster.forEach(ensureAICareerFields);
+                        parsed.ruleMode = 'cluster';
                         return parsed;
                     }
                 }
             } catch (e) {}
-            return { activeIdx: 0, ruleMode: 'normal', roster: [] };
+            return { activeIdx: 0, ruleMode: 'cluster', roster: [] };
         }
 
         const brainState = {
@@ -971,10 +972,8 @@
             }
         }
 
-        function setBrainRuleMode(mode) {
-            if (brainState.ruleMode === mode) return;
-            brainState.ruleMode = mode;
-            playSound('tick');
+        function setBrainRuleMode() {
+            brainState.ruleMode = 'cluster';
             const ai = getActiveTrainedAI();
             if (ai) evaluateAIEloBenchmark(ai);
             renderBrainLabUI();
@@ -1094,8 +1093,9 @@
             gameState.isTrainingMatch = true;
             const modeSel = document.getElementById('select-game-mode');
             const ruleSel = document.getElementById('select-rule-mode');
+            brainState.ruleMode = 'cluster';
             if (modeSel) modeSel.value = 'trained-ai';
-            if (ruleSel) ruleSel.value = brainState.ruleMode;
+            if (ruleSel) ruleSel.value = 'cluster';
 
             openGameTab('arena');
             setTimeout(() => {
@@ -2064,14 +2064,6 @@
                 }
                 rosterEl.innerHTML = html;
             }
-
-            ['normal', 'cluster'].forEach(m => {
-                const b = document.getElementById(`brain-rule-${m}`);
-                if (!b) return;
-                b.className = m === brainState.ruleMode
-                    ? 'py-2 px-3 rounded-2xl text-xs font-bold bg-white text-slate-950 transition'
-                    : 'py-2 px-3 rounded-2xl text-xs font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition';
-            });
 
             const sideActions = document.getElementById('ai-sidebar-actions');
             if (sideActions) sideActions.classList.toggle('hidden', !ai || brainState.creatorOpen);
@@ -6321,7 +6313,7 @@ window.onload = function () {
         const el = document.getElementById('settings-last-updated');
         if (!el) return;
 
-        const FALLBACK_UPDATED_ISO = '2026-12-07T10:28:00+01:00';
+        const FALLBACK_UPDATED_ISO = '2026-12-07T10:46:00+01:00';
         const formatAndRender = (ms) => {
             if (!ms || isNaN(ms)) return;
             const d = new Date(ms);

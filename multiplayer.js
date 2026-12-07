@@ -15,7 +15,7 @@
     const KL_PREFIX = 'blink-kl-p2p-';
 
     const ONLINE_MODES = [
-        { id: 'arena', label: 'Blink-Arena', sub: '1v1 · Echtzeit' },
+        { id: 'arena', label: 'Blink', sub: '1v1 · Echtzeit' },
         { id: 'verhoer', label: 'Das Verhör', sub: '1v1 · Taktik' },
         { id: 'daily', label: 'Daily Challenge', sub: '1v1 · Freunde' },
         { id: 'sudoku', label: 'Blink-Sudoku', sub: '1v1 · Freunde' }
@@ -151,7 +151,7 @@
         if (typeof p2pState !== 'undefined' && (p2pState.peer || p2pState.connected)) {
             return {
                 kind: 'arena',
-                label: 'Blink-Arena',
+                label: 'Blink',
                 code: p2pState.roomCode || '----',
                 connected: Boolean(p2pState.connected),
                 isHost: p2pState.role === 'host',
@@ -2673,8 +2673,8 @@
     // 6. KAHOOT-STYLE KURS-LOBBY (2ER-GRUPPEN AUSLOSUNG & BEAMER-DASHBOARD)
     // ------------------------------------------------------------------------
     const KL_MODES = [
-        { id: 'arena-normal', label: 'Blink-Arena · Standard', sub: '1v1 Echtzeit · 2 Stapel', short: 'Arena (Standard)', accent: 'g3-accent-cyan' },
-        { id: 'arena-cluster', label: 'Blink-Arena · Cluster', sub: '1v1 Echtzeit · 3 Stapel', short: 'Arena (Cluster)', accent: 'g3-accent-sky' },
+        { id: 'arena-normal', label: 'Blink', sub: '1v1 Echtzeit · 2 Stapel', short: 'Blink', accent: 'g3-accent-cyan' },
+        { id: 'arena-cluster', label: 'Cluster-Arena', sub: '1v1 Echtzeit · 3 Stapel', short: 'Cluster-Arena', accent: 'g3-accent-sky' },
         { id: 'verhoer', label: 'Das Verhör', sub: '1v1 Taktik · 125 Karten', short: 'Das Verhör', accent: 'g3-accent-amber' },
         { id: 'daily', label: 'Daily Challenge', sub: '20–30 Rennen oder 2er', short: 'Daily Challenge', accent: 'g3-accent-emerald' },
         { id: 'sudoku', label: 'Blink-Sudoku', sub: '20–30 Rennen oder 2er', short: 'Blink-Sudoku', accent: 'g3-accent-purple' }

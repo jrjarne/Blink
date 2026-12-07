@@ -1572,7 +1572,7 @@ function abortCurrentBlinkGame(skipConfirm = false) {
             title: 'Laufende Partie beenden?',
             message: isOnline
                 ? 'Das laufende Online-Duell wird abgebrochen.'
-                : 'Dein aktueller Fortschritt in „Blink-Arena“ geht dabei verloren.',
+                : 'Dein aktueller Fortschritt in „Blink“ geht dabei verloren.',
             confirmLabel: 'Beenden',
             cancelLabel: 'Weiterspielen',
             danger: true,

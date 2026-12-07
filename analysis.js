@@ -482,7 +482,7 @@ function renderPersonalStatsDashboard() {
       <div class="px-4 py-7 text-center space-y-1.5">
         <div class="text-xs font-bold text-slate-300">Noch keine Partien im Verlauf</div>
         <p class="text-[11px] text-slate-500 max-w-sm mx-auto leading-relaxed">
-          Sobald du eine Partie in der Blink-Arena abschließt, wird sie hier automatisch gespeichert und kann jederzeit nachträglich analysiert werden.
+          Sobald du eine Partie in Blink oder der Cluster-Arena abschließt, wird sie hier automatisch gespeichert und kann jederzeit nachträglich analysiert werden.
         </p>
       </div>
     `;
@@ -602,7 +602,7 @@ function renderEvalChartSVG(report) {
 function openMatchAnalysisModal(reportOverride = null) {
   const report = reportOverride || matchAnalysisState.lastReport;
   if (!report) {
-    showSonnerToast('Spiele zuerst eine Partie in der Blink-Arena, um sie zu analysieren.', 'neutral');
+    showSonnerToast('Spiele zuerst eine Partie in Blink oder der Cluster-Arena, um sie zu analysieren.', 'neutral');
     return;
   }
 

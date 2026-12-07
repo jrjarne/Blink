@@ -1199,7 +1199,7 @@
             cycleLayer: 0,
             colorMode: 'y',
             showEmptyNodes: true,
-            showFullSpace: false,
+            showFullSpace: true,
             showCycleLines: true,
             showGridBox: true,
             highlightedCard: null,
@@ -1288,17 +1288,16 @@
         }
 
         const SETTINGS_SECTIONS = {
-            appearance: { title: 'Design & Ansicht', sub: 'Farbschema und visuelle Hilfen' },
-            profile:    { title: 'Charakter & Profil', sub: 'Erstelle deinen Avatar für Arena, Verhör & Online-1v1' },
-            stats:      { title: 'Statistik & Verlauf', sub: 'Deine Leistung, Rekorde und die letzten 10 Partien' },
             cloud:      { title: 'Cloud-Konto', sub: 'Spielstand, Charakter & Elo geräteübergreifend synchronisieren' },
             audio:      { title: 'Audio & Sound', sub: 'Klick-Akustik, Spielmusik & Master-Lautstärke' },
-            mapping:    { title: 'Codierung', sub: 'Zuordnung von Anzahl (X), Farbe (Y) und Symbol (Z)' }
+            appearance: { title: 'Design & Ansicht', sub: 'Farbschema und visuelle Hilfen' },
+            mapping:    { title: 'Codierung', sub: 'Zuordnung von Anzahl (X), Farbe (Y) und Symbol (Z)' },
+            profile:    { title: 'Charakter & Profil', sub: 'Erstelle deinen Avatar für Arena, Verhör & Online-1v1' }
         };
-        let activeSettingsSection = 'appearance';
+        let activeSettingsSection = 'cloud';
 
-        function setSettingsSection(sectionId = 'appearance', silent = false) {
-            const sec = SETTINGS_SECTIONS[sectionId] ? sectionId : 'appearance';
+        function setSettingsSection(sectionId = 'cloud', silent = false) {
+            const sec = SETTINGS_SECTIONS[sectionId] ? sectionId : 'cloud';
             if (!silent && activeSettingsSection !== sec && typeof playSound === 'function') playSound('tick');
             activeSettingsSection = sec;
 
@@ -1327,8 +1326,6 @@
 
             if (sec === 'profile' && typeof renderProfileModalUI === 'function') {
                 renderProfileModalUI();
-            } else if (sec === 'stats' && typeof renderPersonalStatsDashboard === 'function') {
-                renderPersonalStatsDashboard();
             } else if (sec === 'cloud' && window.BlinkCloudAuth && typeof window.BlinkCloudAuth.render === 'function') {
                 window.BlinkCloudAuth.render();
             } else if (sec === 'audio' && window.BlinkHaptics && typeof window.BlinkHaptics.syncRanges === 'function') {

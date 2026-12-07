@@ -92,9 +92,13 @@
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+            if (k && k.startsWith(STORAGE_PREFIX) && k !== 'blink_course_access_cache_v1') keys.push(k);
         }
         keys.forEach(k => localStorage.removeItem(k));
+        try {
+            sessionStorage.removeItem('blink_cloud_hydrated');
+            sessionStorage.removeItem('blink_kurs_student_v1');
+        } catch (e) {}
     }
 
     function applyCloudSaveData(saveData) {
@@ -350,7 +354,7 @@
         setCloudFeedback('Passwort erfolgreich geändert!', 'ok');
     }
 
-    async function handleLogout(resetDevice = false) {
+    async function handleLogout() {
         if (!cloudState.client || cloudState.busy) return;
         cloudState.busy = true;
         if (cloudState.syncTimer) {
@@ -366,19 +370,15 @@
         cloudState.dirty = false;
         cloudState.busy = false;
 
-        if (resetDevice) {
-            clearLocalBlinkKeys();
-            if (window.BlinkProfileSync && typeof window.BlinkProfileSync.clearVault === 'function') {
-                await window.BlinkProfileSync.clearVault();
-            }
-            if (typeof showSonnerToast === 'function') showSonnerToast('Abgemeldet & Gerät zurückgesetzt.', 'neutral');
-            setTimeout(() => window.location.reload(), 380);
-            return;
+        // Alle lokalen Kontodaten (Name, Charakter, Elo, KIs, Spielstände) sauber entfernen
+        clearLocalBlinkKeys();
+        if (window.BlinkProfileSync && typeof window.BlinkProfileSync.clearVault === 'function') {
+            try { await window.BlinkProfileSync.clearVault(); } catch (e) {}
         }
-
-        updateHeaderCloudDot();
-        setCloudFeedback('Erfolgreich abgemeldet. Lokaler Stand bleibt auf diesem Gerät.', 'neutral');
-        if (typeof showSonnerToast === 'function') showSonnerToast('Aus Cloud-Konto abgemeldet.', 'neutral');
+        if (typeof showSonnerToast === 'function') {
+            showSonnerToast('Abgemeldet & alle Kontodaten von diesem Gerät entfernt.', 'neutral');
+        }
+        setTimeout(() => window.location.reload(), 380);
     }
 
     // ------------------------------------------------------------------------
@@ -465,14 +465,14 @@
                             <button type="button" onclick="window.BlinkCloudAuth.syncNow()" ${cloudState.busy ? 'disabled' : ''} class="flex-1 py-2.5 px-4 rounded-full bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs transition">
                                 Jetzt synchronisieren
                             </button>
-                            <button type="button" onclick="window.BlinkCloudAuth.logout(false)" ${cloudState.busy ? 'disabled' : ''} class="py-2.5 px-4 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] text-slate-200 font-semibold text-xs transition">
+                            <button type="button" onclick="window.BlinkCloudAuth.logout()" ${cloudState.busy ? 'disabled' : ''} class="py-2.5 px-4 rounded-full border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold text-xs transition">
                                 Abmelden
                             </button>
                         </div>
                     </div>
 
                     <div class="md:col-span-6 space-y-3">
-                        <div class="apple-set-section-label">Sicherheit &amp; Leih-Geräte</div>
+                        <div class="apple-set-section-label">Passwort ändern</div>
                         <div class="apple-inset-group">
                             <div class="apple-set-row">
                                 <label for="cloud-newpass-input" class="text-xs text-slate-300 shrink-0">Neues Passwort</label>
@@ -482,9 +482,9 @@
                         <button type="button" onclick="window.BlinkCloudAuth.changePassword()" ${cloudState.busy ? 'disabled' : ''} class="w-full py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-xs font-bold text-white transition">
                             Passwort speichern
                         </button>
-                        <button type="button" onclick="window.BlinkCloudAuth.logout(true)" ${cloudState.busy ? 'disabled' : ''} class="w-full py-2 rounded-full border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition">
-                            Abmelden &amp; lokales Gerät leeren (für Leih-iPads)
-                        </button>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Beim Abmelden wird dein Stand zuerst in der Cloud gesichert und anschließend vollständig von diesem Gerät gelöscht.
+                        </p>
                     </div>
                 </div>
             `;

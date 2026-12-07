@@ -102,7 +102,7 @@
             <div class="hdr-actions justify-self-end">
                 <button type="button" onclick="toggleSettingsModal()" id="settings-gear-btn"
                     class="header-unified-settings-pill hdr-gear-btn group"
-                    title="Einstellungen, Profil, Statistik, Cloud &amp; Codierung" aria-label="Einstellungen öffnen">
+                    title="Einstellungen, Cloud, Audio, Design &amp; Codierung" aria-label="Einstellungen öffnen">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
                         stroke-linecap="round" stroke-linejoin="round"
                         class="transition-transform duration-300 group-hover:rotate-45 shrink-0">
@@ -365,9 +365,9 @@
                             class="relative z-10 px-2 py-0.5 rounded-full transition-colors pill-btn-idle">5*</button>
                     </div>
                 </div>
-                <button type="button" id="btn-basic-fullspace" onclick="toggleBasicFullSpace()" aria-pressed="false"
+                <button type="button" id="btn-basic-fullspace" onclick="toggleBasicFullSpace()" aria-pressed="true"
                     title="Alle 180 Punkte des 5×6×6 Vollraums ein-/ausblenden"
-                    class="apple-fullspace-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] mono font-semibold transition">
+                    class="apple-fullspace-btn is-active inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] mono font-semibold transition">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path
@@ -665,7 +665,7 @@
                 class="relative inline-flex flex-wrap items-center bg-slate-950/75 backdrop-blur-md p-1 rounded-full border border-white/10 gap-1">
                 <div class="sliding-pill-bg sliding-pill-cyan"></div>
                 <button onclick="setGameSubTab('arena')" id="game-tab-arena"
-                    class="relative z-10 px-3.5 py-1 rounded-full text-xs transition-colors pill-btn-active">Blink-Arena</button>
+                    class="relative z-10 px-3.5 py-1 rounded-full text-xs transition-colors pill-btn-active">Blink</button>
                 <button onclick="setGameSubTab('verhoer')" id="game-tab-verhoer"
                     class="relative z-10 px-3.5 py-1 rounded-full text-xs transition-colors pill-btn-idle">Das
                     Verhör</button>
@@ -741,7 +741,7 @@
                                     <!-- Titel & Kurzbeschreibung -->
                                     <div class="space-y-1 max-w-md">
                                         <h3 class="text-lg sm:text-xl font-extrabold text-white heading-font leading-tight">
-                                            Blink-Arena
+                                            Blink
                                         </h3>
                                         <p id="arena-lobby-rule-desc" class="text-[11.5px] sm:text-xs text-slate-300 leading-relaxed">
                                             Lege schneller als dein Gegner passende Karten nach <strong>Farbe</strong>,
@@ -1001,7 +1001,7 @@
                                 <h3 class="text-base font-extrabold tracking-tight text-white heading-font">Spielen</h3>
                                 <button type="button" onclick="toggleGameInfoModal('arena')"
                                     class="game-rules-pill-btn px-3 py-1.5 rounded-full text-xs font-semibold transition inline-flex items-center gap-1.5"
-                                    title="Regeln: Blink-Arena">
+                                    title="Regeln: Blink">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="12" cy="12" r="10"></circle>
@@ -2017,9 +2017,9 @@
                 class="relative inline-flex flex-wrap items-center bg-slate-950/75 backdrop-blur-md p-1 rounded-full border border-white/10 gap-1">
                 <div class="sliding-pill-bg sliding-pill-purple"></div>
                 <button onclick="setAdvStructureMode('all')" id="adv-struct-all"
-                    class="relative z-10 px-3 py-1 rounded-full text-xs mono transition-colors pill-btn-idle">Vollraum</button>
+                    class="relative z-10 px-3 py-1 rounded-full text-xs mono transition-colors pill-btn-active">Vollraum</button>
                 <button onclick="setAdvStructureMode('hyper120')" id="adv-struct-hyper120"
-                    class="relative z-10 px-3 py-1 rounded-full text-xs mono transition-colors pill-btn-active">Hyper-Cluster</button>
+                    class="relative z-10 px-3 py-1 rounded-full text-xs mono transition-colors pill-btn-idle">Hyper-Cluster</button>
                 <button onclick="setAdvStructureMode('hyper15')" id="adv-struct-hyper15"
                     class="relative z-10 px-3 py-1 rounded-full text-xs mono transition-colors pill-btn-idle">MDS-Ebene</button>
                 <button onclick="setAdvStructureMode('line')" id="adv-struct-line"
@@ -2362,7 +2362,7 @@
                             <div class="space-y-2">
                                 <button onclick="selectMcExperiment('deadlock')" id="mc-exp-deadlock"
                                     class="w-full text-left p-3.5 rounded-2xl border border-cyan-400/50 bg-cyan-500/10 transition space-y-1">
-                                    <div class="text-xs font-bold text-white">Blink-Arena</div>
+                                    <div class="text-xs font-bold text-white">Blink</div>
                                     <div class="text-[11px] text-slate-400">Wahrscheinlichkeiten für Deadlocks</div>
                                 </button>
                                 <button onclick="selectMcExperiment('verhoer')" id="mc-exp-verhoer"
@@ -2636,20 +2636,6 @@
 
                             <div id="ai-roster-grid" class="grid grid-cols-2 gap-2.5"></div>
 
-                            <!-- Regelvariante -->
-                            <div class="space-y-1.5 pt-1">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono">
-                                    Spielregeln für Training &amp; Elo</div>
-                                <div class="ws-seg-rail grid grid-cols-2 gap-1">
-                                    <button onclick="setBrainRuleMode('normal')" id="brain-rule-normal"
-                                        class="py-1.5 px-3 rounded-full text-xs font-bold bg-white text-slate-950 transition">Standard
-                                        (2 Stapel)</button>
-                                    <button onclick="setBrainRuleMode('cluster')" id="brain-rule-cluster"
-                                        class="py-1.5 px-3 rounded-full text-xs font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">Cluster
-                                        (3 Stapel)</button>
-                                </div>
-                            </div>
-
                             <!-- Aktionen (nur sichtbar, wenn eine KI existiert) -->
                             <div id="ai-sidebar-actions" class="hidden pt-2 border-t border-white/[0.06] space-y-2">
                                 <button onclick="startAITrainingMatch()"
@@ -2684,7 +2670,7 @@
                             <div class="space-y-2 max-w-md mx-auto">
                                 <h3 class="text-xl font-extrabold text-white">Noch keine KI erstellt</h3>
                                 <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                    Erschaffe deine eigene Blink-KI: Vergib einen Namen, wähle ein Symbol, verteile
+                                    Erschaffe deine eigene KI für die <strong>Cluster-Arena</strong>: Vergib einen Namen, wähle ein Symbol, verteile
                                     deine Start-Fokuspunkte und trainiere sie anschließend direkt im Spiel gegen dich.
                                 </p>
                             </div>
@@ -2986,10 +2972,10 @@
                 <div class="ios-set-detail-head apple-set-header flex flex-wrap items-center justify-between gap-2.5 px-5 py-3.5 shrink-0">
                     <div class="min-w-0">
                         <h3 id="game-info-active-title" class="text-sm sm:text-base font-extrabold text-white heading-font leading-tight truncate">
-                            Blink-Arena
+                            Blink
                         </h3>
-                        <p id="game-info-subtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">Blink-Arena ·
-                            Standard- &amp; Cluster-Regeln</p>
+                        <p id="game-info-subtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">Blink ·
+                            60er-Standardkartendeck &amp; Standardregeln (2 Ablagestapel)</p>
                     </div>
                     <button type="button" onclick="toggleGameInfoModal()"
                         class="hidden md:inline-flex modal-pill-cta px-4 py-1.5 rounded-full font-bold text-xs tracking-wide transition shrink-0">
@@ -3682,50 +3668,8 @@
                     <!-- Navigations-Kategorien -->
                     <nav class="ios-set-nav-wrap flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-0.5 md:pb-0"
                         aria-label="Einstellungsbereiche">
-                        <button type="button" onclick="setSettingsSection('appearance')" id="ios-nav-appearance"
-                            class="ios-set-nav-item is-active">
-                            <span class="ios-set-nav-icon icon-blue" aria-hidden="true">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="5"></circle>
-                                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                                </svg>
-                            </span>
-                            <span class="truncate">Design &amp; Ansicht</span>
-                        </button>
-
-                        <button type="button" onclick="setSettingsSection('profile')" id="ios-nav-profile"
-                            class="ios-set-nav-item">
-                            <span class="ios-set-nav-icon icon-purple" aria-hidden="true">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                </svg>
-                            </span>
-                            <span class="truncate">Charakter &amp; Profil</span>
-                        </button>
-
-                        <button type="button" onclick="setSettingsSection('stats')" id="ios-nav-stats"
-                            class="ios-set-nav-item">
-                            <span class="ios-set-nav-icon icon-cyan" aria-hidden="true">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="18" y1="20" x2="18" y2="10"></line>
-                                    <line x1="12" y1="20" x2="12" y2="4"></line>
-                                    <line x1="6" y1="20" x2="6" y2="14"></line>
-                                </svg>
-                            </span>
-                            <span class="truncate">Statistik</span>
-                        </button>
-
                         <button type="button" onclick="setSettingsSection('cloud')" id="ios-nav-cloud"
-                            class="ios-set-nav-item">
+                            class="ios-set-nav-item is-active">
                             <span class="ios-set-nav-icon icon-emerald" aria-hidden="true">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3747,6 +3691,23 @@
                                 </svg>
                             </span>
                             <span class="truncate">Audio &amp; Sound</span>
+                        </button>
+
+                        <button type="button" onclick="setSettingsSection('appearance')" id="ios-nav-appearance"
+                            class="ios-set-nav-item">
+                            <span class="ios-set-nav-icon icon-blue" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                </svg>
+                            </span>
+                            <span class="truncate">Design &amp; Ansicht</span>
                         </button>
 
                         <button type="button" onclick="setSettingsSection('mapping')" id="ios-nav-mapping"
@@ -3778,9 +3739,9 @@
                 <div class="ios-set-detail-head apple-set-header flex flex-wrap items-center justify-between gap-2.5 px-5 py-3.5 shrink-0">
                     <div class="min-w-0">
                         <h3 id="ios-detail-title" class="text-[15.5px] font-extrabold text-white heading-font leading-tight">
-                            Design &amp; Ansicht</h3>
+                            Cloud-Konto</h3>
                         <p id="ios-detail-subtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">
-                            Farbschema und visuelle Hilfen</p>
+                            Spielstand, Charakter &amp; Elo geräteübergreifend synchronisieren</p>
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
@@ -3824,7 +3785,7 @@
                 <div class="ios-set-detail-body flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
 
                     <!-- PANE 1: DESIGN & ANSICHT -->
-                    <div id="ios-pane-appearance" class="space-y-4">
+                    <div id="ios-pane-appearance" class="hidden space-y-4">
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="apple-set-section-label">Erscheinungsbild</div>
@@ -4057,7 +4018,7 @@
                     </div>
 
                     <!-- PANE 3: CLOUD-KONTO -->
-                    <div id="ios-pane-cloud" class="hidden space-y-4">
+                    <div id="ios-pane-cloud" class="space-y-4">
                         <div id="profile-cloud-account-body" class="space-y-4"></div>
                     </div>
 
@@ -4173,31 +4134,6 @@
                                 </thead>
                                 <tbody id="modal-table-body"></tbody>
                             </table>
-                        </div>
-                    </div>
-
-                    <!-- PANE 6: PERSÖNLICHES STATISTIK-DASHBOARD & MATCH HISTORY (LETZTE 10 SPIELE) -->
-                    <div id="ios-pane-stats" class="hidden space-y-4">
-                        <div id="stats-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-                        <div id="stats-spark-wrap" class="hidden stats-spark-card space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono">Spiel-Rating Verlauf (Letzte 10)</span>
-                                <span class="text-[10px] mono text-slate-500">● Sieg · ● Niederlage</span>
-                            </div>
-                            <div id="stats-spark-svg"></div>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="apple-set-section-label !m-0">Match History</span>
-                                    <span id="stats-history-count" class="g3-stat-pill">0 / 10</span>
-                                </div>
-                                <button type="button" id="stats-clear-history-btn" onclick="clearMatchHistory()"
-                                    class="hidden text-[10.5px] mono text-slate-400 hover:text-rose-400 transition">Verlauf leeren</button>
-                            </div>
-                            <div id="stats-match-history" class="apple-inset-group divide-y divide-white/[0.06] overflow-hidden"></div>
                         </div>
                     </div>
 

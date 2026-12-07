@@ -8,7 +8,7 @@ const MAGIC_CUBE_BASIS = {
 
 const advState = {
     initialized: false,
-    structureMode: 'hyper120',
+    structureMode: 'all',
     layerX: null,
     siameseOrder: false,
     cubeSlice: 0,

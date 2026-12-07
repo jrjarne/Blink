@@ -258,11 +258,15 @@
                 }, { onConflict: 'id' });
 
             if (error) {
-                if (error.code === '42P01' || String(error.message || '').includes('does not exist') || String(error.message || '').includes('schema cache')) {
-                    caState.cloudTableMissing = true;
-                }
+                console.warn('[BlinkCourseAccess] upsert error:', error);
+                const msg = String(error.message || '');
+                const isMissing = error.code === '42P01' || msg.includes('does not exist') || msg.includes('schema cache');
+                caState.cloudTableMissing = isMissing;
                 if (typeof showSonnerToast === 'function') {
-                    showSonnerToast('Cloud-Tabelle blink_course_access fehlt noch in Supabase (lokal aktiv).', 'warn', 4200);
+                    const userMsg = isMissing
+                        ? 'Supabase erkennt die Tabelle noch nicht (Schema-Cache). Bitte kurz „NOTIFY pgrst, \'reload schema\'“ ausführen.'
+                        : `Supabase-Fehler (${error.code || 'RLS'}): ${msg || 'Zugriff verweigert'}`;
+                    showSonnerToast(userMsg, 'warn', 5200);
                 }
                 caState.saving = false;
                 applyAllRestrictions();
@@ -492,7 +496,7 @@
             const origSwitch = window.switchGameTab;
             window.switchGameTab = function guardedSwitchGameTab(tabId) {
                 if (!isGameModeAllowed(tabId)) {
-                    const labels = { arena: 'Blink-Arena', verhoer: 'Das Verhör', daily: 'Daily Challenge', sudoku: 'Blink-Sudoku' };
+                    const labels = { arena: 'Blink & Cluster-Arena', verhoer: 'Das Verhör', daily: 'Daily Challenge', sudoku: 'Blink-Sudoku' };
                     notifyBlocked(labels[tabId] || 'Dieser Spielmodus');
                     return;
                 }
@@ -628,7 +632,7 @@
         ];
 
         const gameRows = [
-            { key: 'arena',   label: 'Blink-Arena', sub: 'Standard & Cluster' },
+            { key: 'arena',   label: 'Blink & Cluster-Arena', sub: 'Standard (2 Stapel) & Cluster (3 Stapel)' },
             { key: 'verhoer', label: 'Das Verhör', sub: '125-Karten-Taktik' },
             { key: 'daily',   label: 'Daily Challenge', sub: 'Tagesrätsel' },
             { key: 'sudoku',  label: 'Blink-Sudoku', sub: '5×5-Logikrätsel' }
