@@ -6320,12 +6320,41 @@ window.onload = function () {
     (function updateSettingsLastModifiedNote() {
         const el = document.getElementById('settings-last-updated');
         if (!el) return;
-        const raw = document.lastModified;
-        const d = raw ? new Date(raw) : null;
-        if (d && !isNaN(d.getTime())) {
+
+        const FALLBACK_UPDATED_ISO = '2026-12-07T10:28:00+01:00';
+        const formatAndRender = (ms) => {
+            if (!ms || isNaN(ms)) return;
+            const d = new Date(ms);
+            if (isNaN(d.getTime())) return;
             const dateStr = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const timeStr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
             el.textContent = `Zuletzt geändert: ${dateStr} · ${timeStr} Uhr`;
+        };
+
+        let newestMs = Math.max(
+            Date.parse(document.lastModified || '') || 0,
+            Date.parse(FALLBACK_UPDATED_ISO) || 0
+        );
+        formatAndRender(newestMs);
+
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            const files = [
+                'index.html', 'styles.css', 'core.js', 'models.js', 'lab.js',
+                'games.js', 'game-hub.js', 'haptics.js', 'multiplayer.js',
+                'realtime-p2p.js', 'cloud-auth.js', 'profile-sync.js'
+            ];
+            Promise.allSettled(
+                files.map(f => fetch(f, { method: 'HEAD', cache: 'no-cache' }).then(r => {
+                    const lm = r.headers.get('last-modified');
+                    return lm ? (Date.parse(lm) || 0) : 0;
+                }))
+            ).then(results => {
+                let maxRemote = newestMs;
+                results.forEach(res => {
+                    if (res.status === 'fulfilled' && res.value > maxRemote) maxRemote = res.value;
+                });
+                if (maxRemote > newestMs) formatAndRender(maxRemote);
+            }).catch(() => { });
         }
     })();
         let heroSpinCount = 0;

@@ -397,6 +397,9 @@
         if (window.BlinkKursLobby && typeof window.BlinkKursLobby.render === 'function') {
             window.BlinkKursLobby.render();
         }
+        if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.onAuthChanged === 'function') {
+            window.BlinkCourseAccess.onAuthChanged();
+        }
     }
 
     function renderCloudAccountView() {
@@ -572,6 +575,9 @@
 
         updateHeaderCloudDot();
         renderCloudAccountView();
+        if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.onAuthChanged === 'function') {
+            window.BlinkCourseAccess.onAuthChanged();
+        }
     }
 
     window.BlinkCloudAuth = {
@@ -582,7 +588,8 @@
         changePassword: handlePasswordChange,
         logout: handleLogout,
         isLoggedIn: () => Boolean(cloudState.user),
-        getUsername: () => (cloudState.user ? cloudState.username : '')
+        getUsername: () => (cloudState.user ? cloudState.username : ''),
+        getClient: () => cloudState.client
     };
 
     if (document.readyState === 'loading') {

@@ -2291,7 +2291,7 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-6 sm:p-10">
-            <div class="max-w-5xl mx-auto space-y-6">
+            <div class="max-w-5xl mx-auto">
                 <div id="lesson-session-card" class="aceternity-bento-card p-7 sm:p-10 space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5 lesson-card-header">
                         <div class="flex items-center gap-4">
@@ -2324,6 +2324,9 @@
 
                 <!-- LIVE KURS-LOBBY (2ER-GRUPPEN AUSLOSUNG FÜR UNTERRICHT & SEMINARE) -->
                 <div id="kurs-lobby-root" class="hidden space-y-5"></div>
+
+                <!-- ADMIN KURS-FREIGABEN (SITZUNGS-STEUERUNG VIA SUPABASE) -->
+                <div id="kurs-access-root" class="hidden space-y-5"></div>
             </div>
         </div>
     </main>
@@ -4411,6 +4414,7 @@
     <script defer src="multiplayer.js"></script>
     <script defer src="realtime-p2p.js"></script>
     <script defer src="cloud-auth.js"></script>
+    <script defer src="course-access.js"></script>
     <script defer src="deduction.js"></script>
     <script defer src="game-hub.js"></script>
     <script defer src="profile-sync.js"></script>

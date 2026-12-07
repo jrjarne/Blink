@@ -1939,15 +1939,24 @@
         const duels = GAME_CATALOG.filter(g => g.group === 'duel');
         const puzzles = GAME_CATALOG.filter(g => g.group === 'puzzle');
 
+        const ca = window.BlinkCourseAccess;
+        const caRestricted = Boolean(ca && typeof ca.isRestrictedNow === 'function' && ca.isRestrictedNow());
+        const caHide = Boolean(caRestricted && ca.getConfig && ca.getConfig().hideLocked);
+
         const renderBtn = (item) => {
             const isSel = item.id === hubState.activeGame;
             const isLive = Boolean(session && session.kind === item.id);
+            const isLocked = Boolean(caRestricted && typeof ca.isGameModeAllowed === 'function' && !ca.isGameModeAllowed(item.id));
+            if (isLocked && caHide) return '';
             return `
                 <button type="button" onclick="window.BlinkGameHub.selectMode('${item.id}')"
-                    class="g3-mode-btn g3-accent-${item.accent} ${isSel ? 'is-active' : ''}">
+                    class="g3-mode-btn g3-accent-${item.accent} ${isSel ? 'is-active' : ''} ${isLocked ? 'ca-locked' : ''}"
+                    ${isLocked ? 'aria-disabled="true" title="Noch nicht für diese Kurssitzung freigeschaltet"' : ''}>
                     <span class="g3-mode-icon">${item.icon}</span>
                     <span class="g3-mode-name">${item.title}</span>
-                    ${isLive ? `<span class="g3-live-dot ${session.connected ? 'is-ok' : 'is-wait'}" title="Raum ${escHtml(session.code)}"></span>` : ''}
+                    ${isLocked
+                        ? '<span class="ca-lock-ic" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>'
+                        : (isLive ? `<span class="g3-live-dot ${session.connected ? 'is-ok' : 'is-wait'}" title="Raum ${escHtml(session.code)}"></span>` : '')}
                 </button>
             `;
         };
@@ -2029,9 +2038,10 @@
     }
 
     function buildInlineOnlineHTML(session) {
-        const isGroup = session.kind === 'daily' || session.kind === 'sudoku';
+        const isRaceMode = session.kind === 'daily' || session.kind === 'sudoku';
+        const isGroup = isRaceMode && session.is1v1 === false;
 
-        if (isGroup && (session.phase === 'playing' || session.phase === 'results')) {
+        if (isRaceMode && (session.phase === 'playing' || session.phase === 'results')) {
             const list = session.leaderboard || [];
             const rows = list.map((p, idx) => {
                 const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
@@ -2395,6 +2405,12 @@
     // ------------------------------------------------------------------------
     function selectMode(gameId) {
         if (!GAME_IDS.includes(gameId)) return;
+        if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.isGameModeAllowed === 'function' && !window.BlinkCourseAccess.isGameModeAllowed(gameId)) {
+            if (typeof showSonnerToast === 'function') {
+                showSonnerToast('Dieser Spielmodus ist für die aktuelle Kurssitzung noch nicht freigeschaltet.', 'info', 2800);
+            }
+            return;
+        }
         ensureWorkspaceDOM();
         PUZZLE_MODES.forEach(m => {
             clearPuzzleAutoExit(m);
@@ -3760,19 +3776,41 @@
         if (!railEl) return;
 
         const isLobby = typeof state !== 'undefined' && state.lessonSubView === 'lobby';
+        const isAccess = typeof state !== 'undefined' && state.lessonSubView === 'access';
         const current = (typeof state !== 'undefined' && state.currentLesson) ? state.currentLesson : 1;
         const klActive = Boolean(window.BlinkKursLobby && typeof window.BlinkKursLobby.isActive === 'function' && window.BlinkKursLobby.isActive());
 
+        const ca = window.BlinkCourseAccess;
+        const caIsAdmin = Boolean(ca && typeof ca.isAdmin === 'function' && ca.isAdmin());
+        const caRestricted = Boolean(ca && typeof ca.isRestrictedNow === 'function' && ca.isRestrictedNow());
+        const caCfg = (ca && typeof ca.getConfig === 'function') ? ca.getConfig() : null;
+        const caHide = Boolean(caRestricted && caCfg && caCfg.hideLocked);
+
         let itemsHtml = '';
         for (let i = 1; i <= 8; i++) {
+            const isLocked = Boolean(caRestricted && typeof ca.isLessonAllowed === 'function' && !ca.isLessonAllowed(i));
+            if (isLocked && caHide) continue;
             itemsHtml += `
                 <button type="button" onclick="openLessonPage(${i})"
-                    class="g3-mode-btn g3-accent-amber ${!isLobby && current === i ? 'is-active' : ''}">
+                    class="g3-mode-btn g3-accent-amber ${!isLobby && !isAccess && current === i ? 'is-active' : ''} ${isLocked ? 'ca-locked' : ''}"
+                    ${isLocked ? 'aria-disabled="true" title="Noch nicht freigeschaltet"' : ''}>
                     <span class="g3-mode-icon mono text-[10.5px] font-extrabold">U${i}</span>
                     <span class="g3-mode-name">Sitzung ${i}</span>
+                    ${isLocked ? '<span class="ca-lock-ic" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>' : ''}
                 </button>
             `;
         }
+
+        const adminAccessBtn = caIsAdmin ? `
+                    <button type="button" onclick="window.BlinkCourseAccess.openAdminPage()"
+                        class="g3-mode-btn g3-accent-cyan ${isAccess ? 'is-active' : ''}">
+                        <span class="g3-mode-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                        <span class="g3-mode-name">Freigaben</span>
+                        ${caCfg && caCfg.enabled ? `<span class="g3-live-dot is-ok" title="Kurs-Freigaben aktiv (Sitzung ${caCfg.activeSession})"></span>` : ''}
+                    </button>
+        ` : '';
 
         railEl.innerHTML = `
             <div class="aceternity-bento-card g3-rail-card">
@@ -3786,6 +3824,7 @@
                         <span class="g3-mode-name">Kurs-Lobby</span>
                         ${klActive ? `<span class="g3-live-dot is-ok" title="Kurs-Lobby aktiv"></span>` : ''}
                     </button>
+                    ${adminAccessBtn}
                 </div>
                 <div class="g3-rail-group">
                     <div class="g3-rail-heading">Kursreihe</div>

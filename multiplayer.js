@@ -17,8 +17,8 @@
     const ONLINE_MODES = [
         { id: 'arena', label: 'Blink-Arena', sub: '1v1 · Echtzeit' },
         { id: 'verhoer', label: 'Das Verhör', sub: '1v1 · Taktik' },
-        { id: 'daily', label: 'Daily Challenge', sub: 'Gruppe · Live' },
-        { id: 'sudoku', label: 'Blink-Sudoku', sub: 'Gruppe · Live' }
+        { id: 'daily', label: 'Daily Challenge', sub: '1v1 · Freunde' },
+        { id: 'sudoku', label: 'Blink-Sudoku', sub: '1v1 · Freunde' }
     ];
 
     const mpHub = {
@@ -171,13 +171,16 @@
             };
         }
         if (crState.active) {
+            const is1v1Room = (crState.maxPlayers || 2) <= 2;
+            const liveCount = crState.leaderboard.length;
             return {
                 kind: crState.mode,
                 label: crState.mode === 'sudoku' ? 'Blink-Sudoku' : 'Daily Challenge',
                 code: crState.roomCode || '----',
-                connected: true,
+                connected: is1v1Room ? liveCount >= 2 : true,
                 isHost: crState.role === 'host',
-                count: crState.leaderboard.length,
+                is1v1: is1v1Room,
+                count: liveCount,
                 phase: crState.phase
             };
         }
@@ -1749,6 +1752,7 @@
         phase: 'idle', // 'idle' | 'lobby' | 'playing' | 'results'
         roundNum: 0,
         hostPlays: true,
+        maxPlayers: 2,
         timeLimitSec: 180,
         dailyVariant: 'random',
         sudokuEmptyCount: 10,
@@ -1822,6 +1826,9 @@
             });
             updateClassroomLiveBars();
             updateGlobalOnlineButton();
+            if (klState.active && klState.role === 'teacher' && klState.activeRaceCode) {
+                renderKursLobbyUI();
+            }
 
             if (crState.phase === 'playing' && crState.leaderboard.length > 0) {
                 const activePlayers = crState.leaderboard.filter(p => p.online);
@@ -1902,7 +1909,7 @@
         }
     }
 
-    function crCreateRoom(mode, stayInHub = false, forcedCode = null, silentToast = false) {
+    function crCreateRoom(mode, stayInHub = false, forcedCode = null, silentToast = false, maxPlayers = 2) {
         if (typeof Peer === 'undefined') {
             showSonnerToast('Online-Transport nicht verfügbar (Internetverbindung nötig).', 'warn');
             return;
@@ -1923,6 +1930,8 @@
         crState.roomCode = code;
         crState.phase = 'lobby';
         crState.roundNum = 0;
+        crState.maxPlayers = Math.max(2, parseInt(maxPlayers, 10) || 2);
+        if (crState.maxPlayers <= 2) crState.hostPlays = true;
         crState.players.clear();
 
         if (crState.hostPlays) {
@@ -1945,6 +1954,9 @@
             if (!silentToast) showSonnerToast(`Raum ${code} geöffnet! QR-Code jetzt scanbar.`, 'success');
             updateClassroomLiveBars();
             updateGlobalOnlineButton();
+            if (klState.active && klState.role === 'teacher' && klState.activeRaceCode) {
+                renderKursLobbyUI();
+            }
         });
 
         peer.on('connection', (conn) => {
@@ -2034,6 +2046,20 @@
         if (!msg || !msg.type) return;
 
         if (msg.type === 'CR_JOIN') {
+            const limit = crState.maxPlayers || 2;
+            if (!crState.players.has(pid) && crState.players.size >= limit) {
+                try {
+                    conn.send({
+                        type: 'CR_FULL',
+                        message: limit <= 2
+                            ? 'Dieser 1v1-Freunde-Raum ist bereits voll (max. 2 Spieler). Für 20–30 Personen bitte die Kurs-Lobby nutzen.'
+                            : 'Dieser Raum hat die maximale Teilnehmerzahl erreicht.'
+                    });
+                } catch (e) { }
+                setTimeout(() => { try { conn.close(); } catch (e) { } }, 140);
+                crState.guestConns.delete(pid);
+                return;
+            }
             const cleanName = (typeof msg.name === 'string' && msg.name.trim()) ? msg.name.trim().slice(0, 18) : `Gast ${crState.players.size + 1}`;
             const existing = crState.players.get(pid);
             crState.players.set(pid, {
@@ -2055,6 +2081,7 @@
                 myId: pid,
                 mode: crState.mode,
                 roomCode: crState.roomCode,
+                maxPlayers: crState.maxPlayers || 2,
                 phase: crState.phase,
                 timeLimitSec: crState.timeLimitSec,
                 roundNum: crState.roundNum,
@@ -2098,9 +2125,16 @@
     function crGuestHandleHostMsg(msg) {
         if (!msg || !msg.type) return;
 
+        if (msg.type === 'CR_FULL') {
+            showSonnerToast(msg.message || 'Dieser 1v1-Raum ist bereits voll.', 'warn');
+            crLeaveRoom(true);
+            return;
+        }
+
         if (msg.type === 'CR_WELCOME') {
             crState.myId = msg.myId;
             crState.mode = msg.mode;
+            crState.maxPlayers = msg.maxPlayers || 2;
             crState.phase = msg.phase;
             crState.timeLimitSec = msg.timeLimitSec || 0;
             crState.roundNum = msg.roundNum || 0;
@@ -2115,6 +2149,9 @@
             }
             updateClassroomLiveBars();
             updateGlobalOnlineButton();
+            if (klState.active && klState.role === 'teacher' && klState.activeRaceCode) {
+                renderKursLobbyUI();
+            }
             return;
         }
 
@@ -2139,6 +2176,9 @@
             if (msg.phase) crState.phase = msg.phase;
             updateClassroomLiveBars();
             updateGlobalOnlineButton();
+            if (klState.active && klState.role === 'teacher' && klState.activeRaceCode) {
+                renderKursLobbyUI();
+            }
             return;
         }
 
@@ -2633,12 +2673,29 @@
     // 6. KAHOOT-STYLE KURS-LOBBY (2ER-GRUPPEN AUSLOSUNG & BEAMER-DASHBOARD)
     // ------------------------------------------------------------------------
     const KL_MODES = [
-        { id: 'arena-normal', label: 'Blink-Arena · Standard', sub: '1v1 Echtzeit · 2 Stapel', short: 'Arena (Standard)' },
-        { id: 'arena-cluster', label: 'Blink-Arena · Cluster', sub: '1v1 Echtzeit · 3 Stapel', short: 'Arena (Cluster)' },
-        { id: 'verhoer', label: 'Das Verhör', sub: '1v1 Taktik · 125 Karten', short: 'Das Verhör' },
-        { id: 'daily', label: 'Daily Challenge', sub: '1v1 Wettrennen · 4×3-Feld', short: 'Daily Challenge' },
-        { id: 'sudoku', label: 'Blink-Sudoku', sub: '1v1 Wettrennen · 5×5-Feld', short: 'Blink-Sudoku' }
+        { id: 'arena-normal', label: 'Blink-Arena · Standard', sub: '1v1 Echtzeit · 2 Stapel', short: 'Arena (Standard)', accent: 'g3-accent-cyan' },
+        { id: 'arena-cluster', label: 'Blink-Arena · Cluster', sub: '1v1 Echtzeit · 3 Stapel', short: 'Arena (Cluster)', accent: 'g3-accent-sky' },
+        { id: 'verhoer', label: 'Das Verhör', sub: '1v1 Taktik · 125 Karten', short: 'Das Verhör', accent: 'g3-accent-amber' },
+        { id: 'daily', label: 'Daily Challenge', sub: '20–30 Rennen oder 2er', short: 'Daily Challenge', accent: 'g3-accent-emerald' },
+        { id: 'sudoku', label: 'Blink-Sudoku', sub: '20–30 Rennen oder 2er', short: 'Blink-Sudoku', accent: 'g3-accent-purple' }
     ];
+
+    function klModeIconSvg(modeId) {
+        switch (modeId) {
+            case 'arena-normal':
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+            case 'arena-cluster':
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>';
+            case 'verhoer':
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+            case 'daily':
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>';
+            case 'sudoku':
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>';
+            default:
+                return '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+        }
+    }
 
     const klState = {
         active: false,
@@ -2646,6 +2703,10 @@
         kursCode: '',
         prefillCode: '',
         mode: 'arena-normal',
+        groupFormat: 'race',   // 'race' (Alle 20-30 gegeneinander bei Daily/Sudoku) | 'duos' (2er-Gruppen)
+        qrExpanded: false,
+        activeRaceCode: '',
+        raceStartTimer: null,
         phase: 'lobby',        // 'lobby' | 'playing'
         roundNum: 0,
         peer: null,
@@ -2706,6 +2767,7 @@
     function klClearTimers() {
         if (klState.partnerWaitTimer) { clearTimeout(klState.partnerWaitTimer); klState.partnerWaitTimer = null; }
         if (klState.joinTimer) { clearTimeout(klState.joinTimer); klState.joinTimer = null; }
+        if (klState.raceStartTimer) { clearTimeout(klState.raceStartTimer); klState.raceStartTimer = null; }
     }
 
     function klTeacherBroadcast(payload) {
@@ -2912,6 +2974,10 @@
             try { klState.peer.destroy(); } catch (e) { }
         }
 
+        if (klState.role === 'teacher' && klState.activeRaceCode) {
+            crLeaveRoom(true);
+            klState.activeRaceCode = '';
+        }
         const wasStudentInGame = klState.role === 'student' && klState.myAssignment;
         klState.active = false;
         klState.role = null;
@@ -3078,11 +3144,59 @@
         }
     }
 
+    function klTeacherSetGroupFormat(fmt) {
+        klState.groupFormat = fmt === 'duos' ? 'duos' : 'race';
+        if (typeof playSound === 'function') playSound('tick');
+        renderKursLobbyUI();
+    }
+
+    function klToggleQrSize() {
+        klState.qrExpanded = !klState.qrExpanded;
+        if (typeof playSound === 'function') playSound('tick');
+        renderKursLobbyUI();
+    }
+
     function klTeacherStartPairings() {
         if (!klState.active || klState.role !== 'teacher') return;
         const onlineList = Array.from(klState.students.values()).filter(s => s.online);
         if (onlineList.length === 0) {
             showSonnerToast('Noch keine Schüler verbunden! Lasse zuerst den QR-Code scannen.', 'warn');
+            return;
+        }
+
+        if (klState.raceStartTimer) { clearTimeout(klState.raceStartTimer); klState.raceStartTimer = null; }
+        if (klState.activeRaceCode) {
+            crLeaveRoom(true);
+            klState.activeRaceCode = '';
+        }
+
+        const isRaceEligible = klState.mode === 'daily' || klState.mode === 'sudoku';
+        if (isRaceEligible && klState.groupFormat === 'race') {
+            klState.roundNum++;
+            klState.phase = 'playing';
+            klState.pairs = [];
+            const raceCode = 'KR' + genRoomCode(4);
+            klState.activeRaceCode = raceCode;
+            crState.hostPlays = false;
+            crCreateRoom(klState.mode, true, raceCode, true, 60);
+
+            if (typeof playSound === 'function') playSound('win');
+            klTeacherBroadcast({
+                type: 'KL_CLASS_RACE',
+                mode: klState.mode,
+                roomCode: raceCode,
+                roundNum: klState.roundNum
+            });
+            klTeacherSyncLobby();
+            showSonnerToast(`Klassen-Wettrennen (${onlineList.length} Schüler) verbindet sich — Start in Kürze!`, 'success');
+
+            klState.raceStartTimer = setTimeout(() => {
+                klState.raceStartTimer = null;
+                if (klState.active && klState.role === 'teacher' && klState.activeRaceCode === raceCode && crState.active && crState.phase === 'lobby') {
+                    crHostStartRound();
+                    renderKursLobbyUI();
+                }
+            }, 1500);
             return;
         }
 
@@ -3104,6 +3218,11 @@
 
     function klTeacherRecallAll() {
         if (!klState.active || klState.role !== 'teacher') return;
+        if (klState.raceStartTimer) { clearTimeout(klState.raceStartTimer); klState.raceStartTimer = null; }
+        if (klState.activeRaceCode) {
+            crLeaveRoom(true);
+            klState.activeRaceCode = '';
+        }
         klState.phase = 'lobby';
         klState.pairs = [];
         // Entferne Schüler, die zwischenzeitlich offline gegangen sind
@@ -3148,8 +3267,15 @@
                 roster: klBuildRosterArray()
             });
 
-            // Wenn die Runde bereits läuft und nun 2 Nachzügler warten -> automatisch zu neuem Tisch paaren!
-            if (klState.phase === 'playing') {
+            // Wenn ein Klassen-Wettrennen läuft -> Nachzügler direkt ins laufende Rennen schicken!
+            if (klState.phase === 'playing' && klState.activeRaceCode) {
+                conn.send({
+                    type: 'KL_CLASS_RACE',
+                    mode: klState.mode,
+                    roomCode: klState.activeRaceCode,
+                    roundNum: klState.roundNum
+                });
+            } else if (klState.phase === 'playing') {
                 const unpaired = klGetUnpairedOnlineStudents();
                 if (unpaired.length >= 2) {
                     const latePairs = klBuildSmartPairs(unpaired.slice(0, 2), klState.roundNum, klState.pairs.length + 1);
@@ -3435,6 +3561,35 @@
             return;
         }
 
+        if (msg.type === 'KL_CLASS_RACE' && msg.roomCode) {
+            klAbortActiveStudentMatch();
+            klState.roundNum = msg.roundNum || (klState.roundNum + 1);
+            klState.phase = 'playing';
+            klState.myAssignment = {
+                tableNum: 0,
+                roomCode: msg.roomCode,
+                mode: msg.mode || 'daily',
+                roundNum: klState.roundNum,
+                pairRole: 'race',
+                oppName: 'Alle im Kurs',
+                isBotMatch: false
+            };
+            if (typeof window.navigateTo === 'function') {
+                window.navigateTo._bypassGuard = true;
+                try { window.navigateTo('game'); } finally { window.navigateTo._bypassGuard = false; }
+            }
+            if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
+                window.BlinkGameHub.openGame(msg.mode === 'sudoku' ? 'sudoku' : 'daily');
+            }
+            renderStudentMatchBanner();
+            setTimeout(() => {
+                if (!klState.active || !klState.myAssignment || klState.myAssignment.roomCode !== msg.roomCode) return;
+                crJoinRoom(msg.mode === 'sudoku' ? 'sudoku' : 'daily', msg.roomCode);
+            }, 320);
+            showSonnerToast('Klassen-Wettrennen gestartet — mach dich bereit!', 'success');
+            return;
+        }
+
         if (msg.type === 'KL_ASSIGN' && msg.assignment) {
             klState.roundNum = msg.assignment.roundNum || (klState.roundNum + 1);
             if (typeof playSound === 'function') playSound('flip');
@@ -3490,7 +3645,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                     <span class="mono text-[11px] font-extrabold text-white">Kurs ${escHtml(klState.kursCode)}</span>
                     <span class="opacity-35">·</span>
-                    <span class="text-[11px] font-bold text-cyan-300">Tisch ${a.tableNum}: Du vs. ${oppLabel}</span>
+                    <span class="text-[11px] font-bold text-cyan-300">${a.pairRole === 'race' ? '🏆 Klassen-Wettrennen (Alle im Kurs)' : `Tisch ${a.tableNum}: Du vs. ${oppLabel}`}</span>
                     <span class="hidden sm:inline text-[10.5px] mono text-slate-400">(${escHtml(modeMeta.short)} · Runde ${a.roundNum || 1})</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -3516,43 +3671,115 @@
         // 1. LEHRKRAFT-ANSICHT (BEAMER-DASHBOARD)
         if (klState.active && klState.role === 'teacher') {
             const shareUrl = klBuildShareUrl(klState.kursCode);
-            const qrHtml = buildQrSvgHTML(shareUrl, 168);
+            const qrExpanded = Boolean(klState.qrExpanded);
+            const qrSize = qrExpanded ? 288 : 164;
+            const qrHtml = buildQrSvgHTML(shareUrl, qrSize);
             const onlineStudents = Array.from(klState.students.values()).filter(s => s.online);
             const count = onlineStudents.length;
             const duoPreview = Math.floor(count / 2);
             const hasOdd = count % 2 === 1;
+            const activeModeMeta = klGetModeMeta(klState.mode);
 
-            const modeButtons = KL_MODES.map(m => {
-                const active = klState.mode === m.id;
-                return `
-                    <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
-                        class="kl-mode-pill text-left p-3 rounded-2xl border transition ${active ? 'is-active' : ''}">
-                        <div class="text-xs font-extrabold kl-title">${escHtml(m.label)}</div>
-                        <div class="text-[10.5px] kl-sub mt-0.5 mono">${escHtml(m.sub)}</div>
-                    </button>
-                `;
-            }).join('');
+            const isRaceEligible = klState.mode === 'daily' || klState.mode === 'sudoku';
+            const isClassRace = isRaceEligible && klState.groupFormat === 'race';
+            const formatLabel = isClassRace ? 'Alle (20–30 · Rangliste)' : '2er-Gruppen (1v1)';
+            const isClassRaceActive = klState.phase === 'playing' && Boolean(klState.activeRaceCode);
+            const raceBoard = crState.leaderboard || [];
+            const raceFinishedCnt = raceBoard.filter(p => p.finished).length;
+
+            const raceSection = isClassRaceActive ? `
+                <div class="aceternity-bento-card p-6 sm:p-7 space-y-5">
+                    <div class="kl-card-head flex flex-wrap items-center justify-between gap-3 pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="apple-set-title-badge" aria-hidden="true">
+                                ${klModeIconSvg(klState.mode)}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base sm:text-lg font-extrabold heading-font kl-heading truncate">
+                                        Beamer-Rangliste
+                                    </h3>
+                                    <span class="g3-stat-pill">Runde ${klState.roundNum} · ${raceFinishedCnt}/${raceBoard.length} fertig</span>
+                                </div>
+                                <p class="text-[11.5px] kl-muted">${escHtml(activeModeMeta.label)} · Live-Wettrennen</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${crState.phase === 'playing' ? `
+                                <button type="button" onclick="window.BlinkMultiplayer.crEndRound(); window.BlinkKursLobby.render();"
+                                    class="modal-pill-cta px-4 py-2 rounded-full font-bold text-xs inline-flex items-center gap-1.5 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Runde auswerten</span>
+                                </button>
+                            ` : `
+                                <button type="button" onclick="window.BlinkKursLobby.startPairings()"
+                                    class="modal-pill-cta px-4 py-2 rounded-full font-bold text-xs inline-flex items-center gap-1.5 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z"/></svg>
+                                    <span>Neue Runde starten</span>
+                                </button>
+                            `}
+                            <button type="button" onclick="window.BlinkKursLobby.recallAll()"
+                                class="g3-action-btn px-3.5 py-2 rounded-full font-semibold text-xs transition">
+                                Alle in Lobby holen
+                            </button>
+                        </div>
+                    </div>
+                    ${raceBoard.length > 0 ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${raceBoard.map((p, idx) => {
+                                const medal = idx === 0 ? '1.' : (idx === 1 ? '2.' : (idx === 2 ? '3.' : `#${idx + 1}`));
+                                const pct = p.total > 0 ? Math.min(100, Math.round((p.progress / p.total) * 100)) : 0;
+                                return `
+                                    <div class="kl-pair-card rounded-2xl p-3 flex items-center gap-2.5">
+                                        <span class="w-6 text-center text-xs font-extrabold mono shrink-0 kl-heading">${medal}</span>
+                                        <span class="shrink-0">${renderAvatarSafe(p.profile, 24)}</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold kl-heading truncate">${escHtml(p.name)}</div>
+                                            <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden mt-1">
+                                                <div class="h-full rounded-full ${p.finished ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width:${pct}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right mono shrink-0">
+                                            <div class="text-xs font-extrabold kl-heading">${(p.score || 0).toLocaleString('de-DE')}</div>
+                                            <div class="text-[9.5px] kl-muted">${p.finished && p.finishSec ? fmtSecondsMMSS(p.finishSec) : `${p.progress}/${p.total || '?'}`}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : `
+                        <div class="kl-empty-box py-6 text-center text-xs kl-muted mono rounded-xl">Teilnehmende verbinden sich mit dem Wettrennen…</div>
+                    `}
+                </div>
+            ` : '';
 
             const finishedPairs = klState.pairs.filter(p => p.status === 'finished').length;
-            const pairsSection = klState.phase === 'playing' && klState.pairs.length > 0 ? `
-                <div class="aceternity-bento-card p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3.5">
-                        <div>
-                            <div class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-400 mono">
-                                Live-Beamer-Übersicht · Runde ${klState.roundNum}
+            const pairsSection = !isClassRaceActive && klState.phase === 'playing' && klState.pairs.length > 0 ? `
+                <div class="aceternity-bento-card p-6 sm:p-7 space-y-5">
+                    <div class="kl-card-head flex flex-wrap items-center justify-between gap-3 pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="apple-set-title-badge" aria-hidden="true">
+                                ${klModeIconSvg(klState.mode)}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base sm:text-lg font-extrabold heading-font kl-heading truncate">
+                                        Aktive Zweiergruppen
+                                    </h3>
+                                    <span class="g3-stat-pill">Runde ${klState.roundNum} · ${finishedPairs}/${klState.pairs.length} fertig</span>
+                                </div>
+                                <p class="text-[11.5px] kl-muted">${escHtml(activeModeMeta.label)} · Live-Beamer-Übersicht</p>
                             </div>
-                            <h3 class="text-lg font-extrabold text-white mt-0.5">
-                                Aktive Zweiergruppen (${finishedPairs} / ${klState.pairs.length} fertig)
-                            </h3>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="window.BlinkKursLobby.startPairings()"
-                                class="modal-pill-cta px-4 py-2 rounded-full font-extrabold text-xs transition">
-                                ↻ Neue Runde mischen &amp; starten
+                                class="modal-pill-cta px-4 py-2 rounded-full font-bold text-xs inline-flex items-center gap-1.5 transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>Neue Runde mischen</span>
                             </button>
                             <button type="button" onclick="window.BlinkKursLobby.recallAll()"
                                 class="g3-action-btn px-3.5 py-2 rounded-full font-semibold text-xs transition">
-                                ⏸ Alle in Lobby holen
+                                Alle in Lobby holen
                             </button>
                         </div>
                     </div>
@@ -3560,27 +3787,27 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         ${klState.pairs.map(p => {
                             const badgeCls = p.status === 'finished'
-                                ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300'
+                                ? 'g3-stat-pill is-done'
                                 : (p.status === 'playing'
-                                    ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
-                                    : 'bg-amber-500/15 border-amber-400/40 text-amber-200');
+                                    ? 'g3-live-badge'
+                                    : 'g3-stat-pill');
                             const badgeTxt = p.status === 'finished'
-                                ? (p.winnerName ? `🏆 ${escHtml(p.winnerName)}` : '✓ Beendet')
-                                : (p.status === 'playing' ? '● Spielt live' : 'Verbindet…');
+                                ? (p.winnerName ? `Sieger: ${escHtml(p.winnerName)}` : 'Beendet')
+                                : (p.status === 'playing' ? 'Live' : 'Verbindet…');
                             return `
                                 <div class="kl-pair-card rounded-2xl p-3.5 space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mono">Tisch ${p.tableNum}</span>
-                                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold mono ${badgeCls}">${badgeTxt}</span>
+                                        <span class="text-[10.5px] font-bold uppercase tracking-wider kl-muted mono">Tisch ${p.tableNum}</span>
+                                        <span class="${badgeCls}">${badgeTxt}</span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2 min-w-0 flex-1">
                                             <span class="shrink-0">${renderAvatarSafe(p.playerA.profile, 24)}</span>
-                                            <span class="text-xs font-bold text-white truncate">${escHtml(p.playerA.name)}</span>
+                                            <span class="text-xs font-bold kl-heading truncate">${escHtml(p.playerA.name)}</span>
                                         </div>
-                                        <span class="text-[10px] font-extrabold mono text-slate-400 shrink-0">${p.isBotMatch ? '🤖' : '⚔'}</span>
+                                        <span class="text-[10px] font-bold mono kl-muted shrink-0">${p.isBotMatch ? 'KI' : 'vs'}</span>
                                         <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-                                            <span class="text-xs font-bold ${p.isBotMatch ? 'text-amber-300' : 'text-white'} truncate">${p.isBotMatch ? 'Bot / KI' : escHtml(p.playerB?.name || '')}</span>
+                                            <span class="text-xs font-bold ${p.isBotMatch ? 'text-amber-400' : 'kl-heading'} truncate">${p.isBotMatch ? 'Bot / KI' : escHtml(p.playerB?.name || '')}</span>
                                             ${p.isBotMatch ? '' : `<span class="shrink-0">${renderAvatarSafe(p.playerB?.profile, 24)}</span>`}
                                         </div>
                                     </div>
@@ -3592,67 +3819,103 @@
             ` : '';
 
             root.innerHTML = `
-                <div class="aceternity-bento-card p-6 sm:p-8 space-y-6">
-                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-b border-white/[0.07] pb-6">
-                        <div class="space-y-2.5 flex-1 min-w-0">
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300 mono">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                Lehrkraft · Beamer-Lobby aktiv
+                <div class="aceternity-bento-card p-6 sm:p-7 space-y-6">
+                    <div class="kl-card-head flex flex-col lg:flex-row items-start justify-between gap-6 pb-6">
+                        <!-- Links: Lobby-Infos, Kurs-Code & Aktionen -->
+                        <div class="space-y-4 flex-1 min-w-0 w-full">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="apple-set-title-badge" aria-hidden="true">
+                                        ${klModeIconSvg(klState.mode)}
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h2 class="text-lg sm:text-xl font-extrabold heading-font kl-heading truncate">
+                                                ${escHtml(activeModeMeta.label)}
+                                            </h2>
+                                            <span class="g3-live-badge shrink-0">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                                Beamer-Lobby aktiv
+                                            </span>
+                                        </div>
+                                        <p class="text-[11.5px] kl-muted mt-0.5">${escHtml(formatLabel)} · Bis zu 30 Teilnehmende</p>
+                                    </div>
+                                </div>
                             </div>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white heading-font">
-                                Kurs-Code: <span class="text-cyan-300 mono tracking-[0.18em] ml-1">${escHtml(klState.kursCode)}</span>
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xl">
-                                Schüler scannen einfach den QR-Code rechts oder geben unter <strong>Kurs → Kurs-Lobby</strong> den Code <strong>${escHtml(klState.kursCode)}</strong> ein. Danach teilst du alle per Klick in Zweiergruppen ein.
-                            </p>
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <button type="button" onclick="window.BlinkMultiplayer.copyCode('${escHtml(klState.kursCode)}', this)"
-                                    class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold mono transition">
-                                    Code kopieren
-                                </button>
-                                <button type="button" onclick="window.BlinkMultiplayer.copyLink('${escHtml(shareUrl)}', this)"
-                                    class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition">
-                                    Beitritts-Link kopieren
-                                </button>
+
+                            <div class="apple-inset-group">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="space-y-0.5">
+                                        <div class="g3-setting-label !pl-0">Kurs-Code</div>
+                                        <div class="text-2xl sm:text-3xl font-extrabold mono tracking-[0.22em] kl-code-accent">
+                                            ${escHtml(klState.kursCode)}
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="window.BlinkMultiplayer.copyCode('${escHtml(klState.kursCode)}', this)"
+                                            class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                                            <span>Code kopieren</span>
+                                        </button>
+                                        <button type="button" onclick="window.BlinkMultiplayer.copyLink('${escHtml(shareUrl)}', this)"
+                                            class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                                            <span>Link kopieren</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p class="text-xs kl-muted leading-relaxed max-w-xl">
+                                    Teilnehmende scannen den QR-Code rechts oder geben unter <strong class="kl-heading">Kurs → Kurs-Lobby</strong> den Code <strong class="kl-heading mono">${escHtml(klState.kursCode)}</strong> ein.
+                                </p>
                                 <button type="button" onclick="window.BlinkKursLobby.leaveLobby()"
-                                    class="px-3.5 py-2 rounded-full border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition">
-                                    Lobby schließen
+                                    class="kl-danger-btn px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    <span>Lobby schließen</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="kl-qr-card rounded-2xl p-3 flex flex-col items-center gap-2 shrink-0 self-center lg:self-auto">
-                            <div class="mp-qr-frame p-2 bg-white rounded-xl">${qrHtml}</div>
-                            <span class="text-[10px] mono font-bold text-slate-400">Mit Handy / iPad scannen</span>
-                        </div>
+                        <!-- Rechts: QR-Code-Karte (Klick zum Vergrößern/Verkleinern) -->
+                        <button type="button" onclick="window.BlinkKursLobby.toggleQrSize()"
+                            title="${qrExpanded ? 'Klicken zum Verkleinern' : 'Klicken zum Vergrößern'}"
+                            class="kl-qr-card ${qrExpanded ? 'is-expanded' : ''} rounded-2xl p-3.5 flex flex-col items-center gap-2.5 shrink-0 self-center lg:self-start cursor-pointer text-center">
+                            <div class="mp-qr-frame p-2.5 bg-white rounded-xl shadow-sm">${qrHtml}</div>
+                            <div class="text-center">
+                                ${qrExpanded ? `<div class="text-lg font-extrabold mono tracking-[0.22em] kl-code-accent">${escHtml(klState.kursCode)}</div>` : ''}
+                                <span class="text-[10.5px] mono font-semibold kl-muted">${qrExpanded ? 'Klicken zum Verkleinern' : 'Klicken zum Vergrößern'}</span>
+                            </div>
+                        </button>
                     </div>
 
-                    <!-- Spielmodus für die Zweiergruppen wählen -->
-                    <div class="space-y-2.5">
-                        <div class="text-[10.5px] font-bold uppercase tracking-widest text-slate-400 mono">
-                            1. Spielmodus für die 2er-Gruppen wählen
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                            ${modeButtons}
-                        </div>
-                    </div>
-
-                    <!-- Verbundene Schüler & Start-Button -->
+                    <!-- Verbundene Teilnehmende & Start-Button -->
                     <div class="kl-roster-panel rounded-2xl p-4 sm:p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div class="text-sm font-extrabold text-white">
-                                    ${count} ${count === 1 ? 'Schüler' : 'Schüler'} in der Lobby
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-extrabold kl-heading">
+                                        ${count} ${count === 1 ? 'Teilnehmende/r' : 'Teilnehmende'} in der Lobby
+                                    </span>
+                                    <span class="g3-stat-pill">${count}/30</span>
                                 </div>
-                                <div class="text-xs text-slate-400 mono mt-0.5">
+                                <div class="text-xs kl-muted mono mt-0.5">
                                     ${count === 0
                                         ? 'Warte auf Beitritt per QR-Code oder Code-Eingabe…'
-                                        : `${duoPreview} Zweiergruppe${duoPreview === 1 ? '' : 'n'}${hasOdd ? ' + 1× automatisch gegen Bot/KI (ungerade Anzahl)' : ' (geht glatt auf)'}`}
+                                        : (isClassRace
+                                            ? `Alle ${count} spielen gleichzeitig auf demselben Rätsel gegeneinander`
+                                            : `${duoPreview} Zweiergruppe${duoPreview === 1 ? '' : 'n'}${hasOdd ? ' + 1× automatisch gegen Bot/KI (ungerade Anzahl)' : ' (geht glatt auf)'}`)}
                                 </div>
                             </div>
                             <button type="button" onclick="window.BlinkKursLobby.startPairings()" ${count === 0 ? 'disabled' : ''}
-                                class="modal-pill-cta px-6 py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition disabled:opacity-40 disabled:pointer-events-none">
-                                🎲 ${klState.roundNum > 0 ? 'Neue 2er-Gruppen auslosen & starten' : '2er-Gruppen auslosen & starten'}
+                                class="modal-pill-cta px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm tracking-wide inline-flex items-center gap-2 transition disabled:opacity-40 disabled:pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z"/>
+                                </svg>
+                                <span>${isClassRace
+                                    ? 'Klassen-Wettrennen starten'
+                                    : (klState.roundNum > 0 ? 'Neue 2er-Gruppen auslosen & starten' : '2er-Gruppen auslosen & starten')}</span>
                             </button>
                         </div>
 
@@ -3661,19 +3924,20 @@
                                 ${onlineStudents.map(st => `
                                     <div class="kl-student-chip rounded-xl px-2.5 py-2 flex items-center gap-2 min-w-0">
                                         <span class="shrink-0">${renderAvatarSafe(st.profile, 24)}</span>
-                                        <span class="text-xs font-bold text-white truncate flex-1">${escHtml(st.name)}</span>
+                                        <span class="text-xs font-bold kl-heading truncate flex-1">${escHtml(st.name)}</span>
                                         <button type="button" onclick="window.BlinkKursLobby.removeStudent('${escHtml(st.id)}')"
-                                            title="Entfernen" class="text-slate-500 hover:text-rose-400 text-xs font-bold px-1">×</button>
+                                            title="Entfernen" class="kl-muted hover:text-rose-400 text-xs font-bold px-1">×</button>
                                     </div>
                                 `).join('')}
                             </div>
                         ` : `
-                            <div class="py-8 text-center text-xs text-slate-500 mono border border-dashed border-white/10 rounded-xl">
-                                Sobald Schüler den QR-Code scannen, erscheinen ihre Namen live hier.
+                            <div class="kl-empty-box py-8 text-center text-xs kl-muted mono rounded-xl">
+                                Sobald Teilnehmende den QR-Code scannen, erscheinen ihre Namen live hier.
                             </div>
                         `}
                     </div>
                 </div>
+                ${raceSection}
                 ${pairsSection}
             `;
             return;
@@ -3754,132 +4018,161 @@
         const prefill = escHtml(klState.prefillCode || klLoadSavedStudentCode() || '');
         const curName = escHtml(getMyNameSafe());
         const isAdmin = klCanHostTeacherLobby();
-        const modeOpts = KL_MODES.map(m => `
-            <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
-                class="kl-mode-pill text-left p-2.5 rounded-xl border transition ${klState.mode === m.id ? 'is-active' : ''}">
-                <div class="text-xs font-bold kl-title">${escHtml(m.label)}</div>
-                <div class="text-[10px] kl-sub mono">${escHtml(m.sub)}</div>
-            </button>
-        `).join('');
+        const adminUsername = (window.BlinkCloudAuth && typeof window.BlinkCloudAuth.getUsername === 'function')
+            ? String(window.BlinkCloudAuth.getUsername() || '').trim()
+            : '';
+        const startRaceEligible = klState.mode === 'daily' || klState.mode === 'sudoku';
 
-        if (!isAdmin) {
-            root.innerHTML = `
-                <div class="max-w-lg mx-auto">
-                    <div class="aceternity-bento-card p-6 sm:p-8 flex flex-col justify-between space-y-5">
-                        <div class="space-y-2">
-                            <span class="text-[10.5px] font-bold uppercase tracking-widest text-cyan-400 mono">
-                                Für Schüler &amp; Studierende
+        const modeRowsHtml = KL_MODES.map(m => {
+            const active = klState.mode === m.id;
+            return `
+                <button type="button" onclick="window.BlinkKursLobby.setMode('${m.id}')"
+                    class="kl-mode-row g3-mode-btn ${m.accent || 'g3-accent-cyan'} ${active ? 'is-active' : ''}">
+                    <span class="g3-mode-icon">${klModeIconSvg(m.id)}</span>
+                    <span class="min-w-0 flex-1 text-left">
+                        <span class="block text-[13px] font-bold truncate kl-mode-title">${escHtml(m.label)}</span>
+                        <span class="block text-[10.5px] mono truncate kl-mode-sub">${escHtml(m.sub)}</span>
+                    </span>
+                    <span class="kl-mode-check" aria-hidden="true">
+                        ${active
+                            ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                            : '<span class="kl-mode-radio"></span>'}
+                    </span>
+                </button>
+            `;
+        }).join('');
+
+        const studentJoinCardHtml = `
+            <div class="aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                <div class="space-y-4">
+                    <div class="kl-card-head flex items-center justify-between gap-3 pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="apple-set-title-badge" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+                                </svg>
                             </span>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
-                                Kurs-Lobby beitreten
-                            </h2>
-                            <p class="text-xs text-slate-400 leading-relaxed">
-                                Gib deinen Vornamen und den 4-stelligen Kurs-Code vom Beamer ein. Die Lehrkraft teilt euch danach automatisch in Zweiergruppen ein.
-                            </p>
-                        </div>
-
-                        <div class="space-y-3">
-                            <div class="space-y-1">
-                                <label for="kl-join-name-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
-                                    Dein Name
-                                </label>
-                                <input id="kl-join-name-input" type="text" maxlength="18" value="${curName}" placeholder="z. B. Lea"
-                                    class="kl-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                            <div class="min-w-0">
+                                <h2 class="text-lg sm:text-xl font-extrabold heading-font kl-heading truncate">
+                                    Kurs-Lobby beitreten
+                                </h2>
+                                <p class="text-[11.5px] kl-muted">Mit 4-stelligem Beamer-Code</p>
                             </div>
-                            <div class="space-y-1">
-                                <label for="kl-join-code-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
-                                    4-stelliger Kurs-Code
-                                </label>
+                        </div>
+                        <span class="g3-stat-pill shrink-0">Teilnehmende</span>
+                    </div>
+
+                    <p class="text-xs kl-muted leading-relaxed">
+                        Gib deinen Namen und den 4-stelligen Code vom Beamer ein. Sobald die Kursleitung startet, öffnet sich dein Spiel automatisch.
+                    </p>
+
+                    <div class="g3-setting-block">
+                        <div class="g3-setting-label">Zugangsdaten</div>
+                        <div class="apple-inset-group">
+                            <div class="kl-field-row">
+                                <label for="kl-join-name-input" class="kl-field-label">Dein Name</label>
+                                <input id="kl-join-name-input" type="text" maxlength="18" value="${curName}" placeholder="z. B. Lea"
+                                    class="kl-field-input text-sm font-semibold">
+                            </div>
+                            <div class="kl-field-row">
+                                <label for="kl-join-code-input" class="kl-field-label">Kurs-Code</label>
                                 <input id="kl-join-code-input" type="text" maxlength="6" value="${prefill}" placeholder="ABCD"
                                     onkeydown="if(event.key==='Enter') window.BlinkKursLobby.joinFromInputs()"
-                                    class="kl-input w-full rounded-xl px-3.5 py-2.5 text-base font-extrabold uppercase tracking-[0.22em] mono focus:outline-none">
+                                    class="kl-field-input text-sm sm:text-base font-extrabold uppercase tracking-[0.22em] mono">
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        <button type="button" onclick="window.BlinkKursLobby.joinFromInputs()"
-                            class="modal-pill-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
-                            Kurs-Lobby beitreten →
-                        </button>
-
-                        <div class="pt-2 border-t border-white/[0.06] text-center text-[11px] text-slate-500">
+                <div class="space-y-3 pt-1">
+                    <button type="button" onclick="window.BlinkKursLobby.joinFromInputs()"
+                        class="modal-pill-cta w-full py-3 px-5 rounded-full font-bold text-xs sm:text-sm tracking-wide inline-flex items-center justify-center gap-2 transition">
+                        <span>Kurs-Lobby beitreten</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                        </svg>
+                    </button>
+                    ${!isAdmin ? `
+                        <div class="pt-2 border-t border-white/[0.06] text-center text-[11px] kl-muted">
                             Kursleitung?
                             <button type="button" onclick="toggleSettingsModal()" class="text-cyan-400 hover:underline font-semibold ml-1">
                                 Mit Admin-Konto anmelden
                             </button>
                         </div>
-                    </div>
+                    ` : ''}
                 </div>
-            `;
+            </div>
+        `;
+
+        if (!isAdmin) {
+            root.innerHTML = `<div class="max-w-lg mx-auto">${studentJoinCardHtml}</div>`;
             return;
         }
 
         root.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <!-- Links: Als Schüler beitreten -->
-                <div class="lg:col-span-6 aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
-                    <div class="space-y-2">
-                        <span class="text-[10.5px] font-bold uppercase tracking-widest text-cyan-400 mono">
-                            Für Schüler &amp; Studierende
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
-                            Kurs-Lobby beitreten
-                        </h2>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Gib deinen Vornamen und den 4-stelligen Kurs-Code vom Beamer ein. Die Lehrkraft teilt euch danach automatisch in Zweiergruppen ein.
-                        </p>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div class="space-y-1">
-                            <label for="kl-join-name-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
-                                Dein Name
-                            </label>
-                            <input id="kl-join-name-input" type="text" maxlength="18" value="${curName}" placeholder="z. B. Lea"
-                                class="kl-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
-                        </div>
-                        <div class="space-y-1">
-                            <label for="kl-join-code-input" class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
-                                4-stelliger Kurs-Code
-                            </label>
-                            <input id="kl-join-code-input" type="text" maxlength="6" value="${prefill}" placeholder="ABCD"
-                                onkeydown="if(event.key==='Enter') window.BlinkKursLobby.joinFromInputs()"
-                                class="kl-input w-full rounded-xl px-3.5 py-2.5 text-base font-extrabold uppercase tracking-[0.22em] mono focus:outline-none">
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="window.BlinkKursLobby.joinFromInputs()"
-                        class="modal-pill-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
-                        Kurs-Lobby beitreten →
-                    </button>
+                <div class="lg:col-span-5 flex flex-col [&>*]:flex-1">
+                    ${studentJoinCardHtml}
                 </div>
 
-                <!-- Rechts: Als Lehrkraft Kurs-Lobby starten -->
-                <div class="lg:col-span-6 aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
-                    <div class="space-y-2">
-                        <span class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-400 mono">
-                            Für Lehrkräfte &amp; Kursleitung
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-white heading-font">
-                            2er-Gruppen-Aktivität leiten
-                        </h2>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Erzeuge einen Beamer-QR-Code für bis zu 30+ Teilnehmende, wähle den Spielmodus und lose per Klick alle Zweiergruppen live aus.
-                        </p>
+                <!-- Rechts: Als Admin / Kursleitung neue Kurs-Lobby eröffnen -->
+                <div class="lg:col-span-7 aceternity-bento-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                        <div class="kl-card-head flex items-center justify-between gap-3 pb-4">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="apple-set-title-badge" aria-hidden="true">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <rect x="2" y="3" width="20" height="14" rx="2.5"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4"/>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <h2 class="text-lg sm:text-xl font-extrabold heading-font kl-heading truncate">
+                                        Neue Kurs-Lobby eröffnen
+                                    </h2>
+                                    <p class="text-[11.5px] kl-muted">Für 20–30 Teilnehmende · QR-Code &amp; Beamer</p>
+                                </div>
+                            </div>
+                            <span class="g3-live-badge shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                Admin${adminUsername ? ` · ${escHtml(adminUsername)}` : ''}
+                            </span>
+                        </div>
+
+                        <div class="g3-setting-block">
+                            <div class="g3-setting-label">Spielmodus wählen</div>
+                            <div class="apple-inset-group kl-mode-list">
+                                ${modeRowsHtml}
+                            </div>
+                        </div>
+
+                        ${startRaceEligible ? `
+                            <div class="g3-setting-block">
+                                <div class="g3-setting-label">Kurs-Format</div>
+                                <div class="g3-seg-rail">
+                                    <button type="button" onclick="window.BlinkKursLobby.setGroupFormat('race')"
+                                        class="g3-seg-btn ${klState.groupFormat === 'race' ? 'is-active' : ''}">
+                                        Alle (20–30 · Rangliste)
+                                    </button>
+                                    <button type="button" onclick="window.BlinkKursLobby.setGroupFormat('duos')"
+                                        class="g3-seg-btn ${klState.groupFormat === 'duos' ? 'is-active' : ''}">
+                                        2er-Gruppen (1v1)
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
 
-                    <div class="space-y-2">
-                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">
-                            Start-Spielmodus wählen
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            ${modeOpts}
-                        </div>
+                    <div class="pt-1">
+                        <button type="button" onclick="window.BlinkKursLobby.createTeacherLobby()"
+                            class="modal-pill-cta w-full py-3 px-5 rounded-full font-bold text-xs sm:text-sm tracking-wide inline-flex items-center justify-center gap-2 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                            </svg>
+                            <span>Neue Kurs-Lobby eröffnen</span>
+                        </button>
                     </div>
-
-                    <button type="button" onclick="window.BlinkKursLobby.createTeacherLobby()"
-                        class="g3-start-cta w-full py-3 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition">
-                        + Neue Kurs-Lobby eröffnen (Beamer)
-                    </button>
                 </div>
             </div>
         `;
@@ -3893,6 +4186,8 @@
         joinWithCode: (code) => klJoinAsStudent(code, null),
         leaveLobby: () => klLeaveLobby(false),
         setMode: klTeacherSetMode,
+        setGroupFormat: klTeacherSetGroupFormat,
+        toggleQrSize: klToggleQrSize,
         removeStudent: klTeacherRemoveStudent,
         startPairings: klTeacherStartPairings,
         recallAll: klTeacherRecallAll,
@@ -3940,10 +4235,16 @@
                 oppProfile: vhNet.oppProfile || null
             };
         }
+        const myCrId = crState.role === 'host' ? '__host__' : crState.myId;
+        const oppCr = (crState.leaderboard || []).find(p => p.id !== myCrId) || null;
         return {
             ...base,
+            is1v1: (crState.maxPlayers || 2) <= 2,
+            maxPlayers: crState.maxPlayers || 2,
+            oppName: oppCr ? oppCr.name : '',
+            oppProfile: oppCr ? oppCr.profile : null,
             leaderboard: crState.leaderboard || [],
-            myId: crState.role === 'host' ? '__host__' : crState.myId,
+            myId: myCrId,
             timeLimitSec: crState.timeLimitSec,
             dailyVariant: crState.dailyVariant,
             sudokuEmptyCount: crState.sudokuEmptyCount,
