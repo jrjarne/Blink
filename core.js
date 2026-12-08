@@ -1477,8 +1477,69 @@
 
         function closeAllCustomSelects(exceptWrap = null) {
             document.querySelectorAll('.fu-cselect.open').forEach(el => {
-                if (el !== exceptWrap) el.classList.remove('open');
+                if (el === exceptWrap) return;
+                el.classList.remove('open');
+                const m = el._portalMenu;
+                if (m) {
+                    m.classList.remove('is-portal-open');
+                    m.style.top = '';
+                    m.style.left = '';
+                    m.style.width = '';
+                    m.style.minWidth = '';
+                    if (el.isConnected && m.parentNode !== el) {
+                        el.appendChild(m);
+                    } else if (!el.isConnected && m.parentNode) {
+                        m.remove();
+                    }
+                }
             });
+            // Verwaiste Portal-Menüs aufräumen (z. B. nach Re-Render via innerHTML)
+            document.querySelectorAll('body > .fu-cselect-menu').forEach(m => {
+                const owner = m._ownerWrap;
+                if (!owner || !owner.isConnected || !owner.classList.contains('open')) {
+                    m.classList.remove('is-portal-open');
+                    if (owner && owner.isConnected) {
+                        m.style.top = '';
+                        m.style.left = '';
+                        m.style.width = '';
+                        m.style.minWidth = '';
+                        owner.appendChild(m);
+                    } else {
+                        m.remove();
+                    }
+                }
+            });
+        }
+
+        function positionCustomSelectMenu(wrap, trigger, menu) {
+            if (!wrap.isConnected || !trigger.isConnected) {
+                closeAllCustomSelects();
+                return;
+            }
+            const rect = trigger.getBoundingClientRect();
+            if ((rect.width === 0 && rect.height === 0) || rect.bottom < 0 || rect.top > window.innerHeight) {
+                closeAllCustomSelects();
+                return;
+            }
+            const isFull = wrap.classList.contains('fu-cselect-full');
+            menu.style.minWidth = `${Math.max(rect.width, 120)}px`;
+            menu.style.width = isFull ? `${rect.width}px` : 'max-content';
+
+            const menuRect = menu.getBoundingClientRect();
+            const menuH = menuRect.height || 220;
+            const menuW = menuRect.width || rect.width;
+            const spaceBelow = window.innerHeight - rect.bottom - 10;
+            const spaceAbove = rect.top - 10;
+
+            let top = rect.bottom + 6;
+            if (spaceBelow < menuH && spaceAbove > spaceBelow) {
+                top = Math.max(10, rect.top - menuH - 6);
+            } else if (top + menuH > window.innerHeight - 10) {
+                top = Math.max(10, window.innerHeight - menuH - 10);
+            }
+            const left = Math.max(10, Math.min(rect.left, window.innerWidth - menuW - 10));
+            menu.style.top = `${Math.round(top)}px`;
+            menu.style.left = `${Math.round(left)}px`;
         }
 
         function enhanceCustomSelects() {
@@ -1517,6 +1578,9 @@
 
                 const menu = document.createElement('div');
                 menu.className = 'fu-cselect-menu';
+                menu._ownerWrap = wrap;
+                wrap._portalMenu = menu;
+                wrap._repositionMenu = () => positionCustomSelectMenu(wrap, trigger, menu);
 
                 const syncUI = () => {
                     const activeOpt = select.options[select.selectedIndex] || select.options[0];
@@ -1540,7 +1604,7 @@
                         const changed = select.value !== opt.value;
                         select.value = opt.value;
                         syncUI();
-                        wrap.classList.remove('open');
+                        closeAllCustomSelects();
                         playSound('tick');
                         if (changed) {
                             select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1552,8 +1616,13 @@
                 trigger.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const wasOpen = wrap.classList.contains('open');
-                    closeAllCustomSelects(wrap);
-                    wrap.classList.toggle('open', !wasOpen);
+                    closeAllCustomSelects(wasOpen ? null : wrap);
+                    if (!wasOpen) {
+                        wrap.classList.add('open');
+                        document.body.appendChild(menu);
+                        menu.classList.add('is-portal-open');
+                        positionCustomSelectMenu(wrap, trigger, menu);
+                    }
                     playSound('tick');
                 });
 
@@ -1573,10 +1642,21 @@
 
             if (!window._fuCustomSelectBound) {
                 window._fuCustomSelectBound = true;
-                window.addEventListener('click', () => closeAllCustomSelects());
+                window.addEventListener('click', (e) => {
+                    if (e.target && e.target.closest && e.target.closest('.fu-cselect-menu.is-portal-open')) return;
+                    closeAllCustomSelects();
+                });
                 window.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') closeAllCustomSelects();
                 });
+                window.addEventListener('resize', () => closeAllCustomSelects());
+                window.addEventListener('scroll', (e) => {
+                    if (e.target && e.target.classList && e.target.classList.contains('fu-cselect-menu')) return;
+                    const openWrap = document.querySelector('.fu-cselect.open');
+                    if (openWrap && typeof openWrap._repositionMenu === 'function') {
+                        openWrap._repositionMenu();
+                    }
+                }, true);
             }
         }
 
@@ -1765,33 +1845,19 @@
                 const btn = document.getElementById(btnId);
                 if (!btn) return;
                 const isSpecial = (key === 'game');
+                const keepLocked = btn.classList.contains('ca-locked');
+                const keepHidden = btn.classList.contains('ca-hidden');
 
                 if (key === navKey) {
                     btn.className = `nav-item-clean font-bold ${isSpecial ? 'text-emerald-400' : 'text-cyan-400'}`;
-                    if (indicator && navBar) {
-                        requestAnimationFrame(() => {
-                            const navRect = navBar.getBoundingClientRect();
-                            const targetRect = btn.getBoundingClientRect();
-                            indicator.style.width = `${Math.round(targetRect.width)}px`;
-                            if (window.BlinkModePhysics) {
-                        window.BlinkModePhysics.animateNavPill(indicator, targetRect.left - navRect.left, targetRect.width);
-                    } else {
-                        indicator.style.left = `${Math.round(targetRect.left - navRect.left)}px`;
-                    }
-
-                            if (isMonochromeTheme) {
-                                indicator.style.backgroundColor = 'var(--border-focus)';
-                                indicator.style.boxShadow = 'none';
-                            } else {
-                                indicator.style.backgroundColor = isSpecial ? '#34d399' : '#22d3ee';
-                                indicator.style.boxShadow = `0 0 10px ${isSpecial ? 'rgba(52,211,153,0.7)' : 'rgba(34,211,238,0.7)'}`;
-                            }
-                        });
-                    }
                 } else {
                     btn.className = `nav-item-clean ${isSpecial ? 'text-slate-400 hover:text-emerald-400' : 'text-slate-400 hover:text-white'}`;
                 }
+                if (keepLocked) btn.classList.add('ca-locked');
+                if (keepHidden) btn.classList.add('ca-hidden');
             });
+
+    updateNavIndicator();
 
     // 4. Einmalige, saubere Canvas-Initialisierung & Pill-Sync nach Sichtbarwerden
     if (pageId === 'basic-model') {
@@ -1819,10 +1885,52 @@
                 initGameModesIfNeeded();
                 requestAnimationFrame(() => syncAllSlidingPills());
             } else if (pageId === 'lesson') {
-                const targetTabId = state.lessonSubView === 'lobby' ? 'lesson-tab-lobby' : `lesson-tab-${state.currentLesson}`;
-                requestAnimationFrame(() => moveSlidingPill('lesson-mode-tabs', targetTabId));
+                if (state.lessonSubView !== 'access') {
+                    const targetTabId = state.lessonSubView === 'lobby' ? 'lesson-tab-lobby' : `lesson-tab-${state.currentLesson}`;
+                    requestAnimationFrame(() => moveSlidingPill('lesson-mode-tabs', targetTabId));
+                }
             }
         }
+
+        function updateNavIndicator() {
+            const pageId = state.currentPage || 'home';
+            const isModelPage = (pageId === 'basic-model' || pageId === 'advanced-model');
+            const navKey = isModelPage ? 'models' : pageId;
+            const navButtons = {
+                'home': 'nav-btn-home',
+                'models': 'nav-btn-models',
+                'lab': 'nav-btn-lab',
+                'ai': 'nav-btn-ai',
+                'lesson': 'nav-btn-lessons',
+                'game': 'nav-btn-game'
+            };
+            const navBar = document.getElementById('main-nav-bar');
+            const indicator = document.getElementById('nav-indicator');
+            const btn = document.getElementById(navButtons[navKey]);
+            if (!navBar || !indicator || !btn || btn.classList.contains('ca-hidden')) return;
+            const isSpecial = (navKey === 'game');
+            const isMonochromeTheme = state.theme === 'academic-light' || state.theme === 'onyx-oled';
+
+            requestAnimationFrame(() => {
+                const navRect = navBar.getBoundingClientRect();
+                const targetRect = btn.getBoundingClientRect();
+                if (targetRect.width <= 0) return;
+                indicator.style.width = `${Math.round(targetRect.width)}px`;
+                if (window.BlinkModePhysics) {
+                    window.BlinkModePhysics.animateNavPill(indicator, targetRect.left - navRect.left, targetRect.width);
+                } else {
+                    indicator.style.left = `${Math.round(targetRect.left - navRect.left)}px`;
+                }
+                if (isMonochromeTheme) {
+                    indicator.style.backgroundColor = 'var(--border-focus)';
+                    indicator.style.boxShadow = 'none';
+                } else {
+                    indicator.style.backgroundColor = isSpecial ? '#34d399' : '#22d3ee';
+                    indicator.style.boxShadow = `0 0 10px ${isSpecial ? 'rgba(52,211,153,0.7)' : 'rgba(34,211,238,0.7)'}`;
+                }
+            });
+        }
+        window.updateNavIndicator = updateNavIndicator;
         function openKursLobbyPage(prefillCode = null) {
             state.lessonSubView = 'lobby';
             if (prefillCode && window.BlinkKursLobby && typeof window.BlinkKursLobby.setPrefillCode === 'function') {
@@ -1834,10 +1942,12 @@
             if (lobbyRoot) lobbyRoot.classList.remove('hidden');
 
             const lobbyTab = document.getElementById('lesson-tab-lobby');
-            if (lobbyTab) lobbyTab.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-active';
+            if (lobbyTab) { lobbyTab.classList.add('pill-btn-active'); lobbyTab.classList.remove('pill-btn-idle'); }
+            const lessonPillL = document.querySelector('#lesson-mode-tabs .sliding-pill-bg');
+            if (lessonPillL) lessonPillL.style.opacity = '';
             for (let i = 1; i <= 8; i++) {
                 const btn = document.getElementById(`lesson-tab-${i}`);
-                if (btn) btn.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-idle';
+                if (btn) { btn.classList.remove('pill-btn-active'); btn.classList.add('pill-btn-idle'); }
             }
 
             if (window.BlinkKursLobby && typeof window.BlinkKursLobby.render === 'function') {
@@ -1855,30 +1965,47 @@
             if (lobbyRoot) lobbyRoot.classList.add('hidden');
 
             const lobbyTab = document.getElementById('lesson-tab-lobby');
-            if (lobbyTab) lobbyTab.className = 'relative z-10 px-3 py-1 rounded-full text-xs transition-colors pill-btn-idle';
+            if (lobbyTab) { lobbyTab.classList.remove('pill-btn-active'); lobbyTab.classList.add('pill-btn-idle'); }
+            const lessonPillS = document.querySelector('#lesson-mode-tabs .sliding-pill-bg');
+            if (lessonPillS) lessonPillS.style.opacity = '';
+            const LESSON_TITLES = {
+                1: 'Vorstellung des Spiels & erste Modellierung',
+                2: 'Modellierung von Blink & mathematische Relationen',
+                3: 'Blink als Match-Graph',
+                4: 'Erarbeitung der Cluster und SKTs',
+                5: 'Spieldesign und Cluster-Variation',
+                6: 'Hyper-Cluster und Vektoren im ℝ³',
+                7: 'Design eigener Spielvarianten',
+                8: 'Abschlusssitzung'
+            };
             const numStr = String(state.currentLesson).padStart(2, '0');
             const badgeEl = document.getElementById('lesson-badge-number');
             const titleEl = document.getElementById('lesson-title-heading');
             if (badgeEl) badgeEl.textContent = numStr;
-            if (titleEl) titleEl.textContent = `Kurssitzung ${state.currentLesson}`;
+            if (titleEl) titleEl.textContent = LESSON_TITLES[state.currentLesson] || `Kurssitzung ${state.currentLesson}`;
 
             for (let i = 1; i <= 8; i++) {
                 const btn = document.getElementById(`lesson-tab-${i}`);
                 if (btn) {
-                    btn.className = `relative z-10 px-3 py-1 rounded-full text-xs transition-colors ${i === state.currentLesson ? 'pill-btn-active' : 'pill-btn-idle'}`;
+                    btn.classList.toggle('pill-btn-active', i === state.currentLesson);
+                    btn.classList.toggle('pill-btn-idle', i !== state.currentLesson);
                 }
             }
 
             const contentEl = document.getElementById('lesson-dynamic-content');
             if (contentEl) {
-                contentEl.innerHTML = `
-                    <div class="rounded-2xl border border-dashed border-white/[0.10] bg-white/[0.015] min-h-[280px] flex flex-col items-center justify-center text-center p-8 space-y-2.5">
-                        <span class="mono text-[11px] font-bold uppercase tracking-widest text-slate-500">Sitzung ${numStr} / 08</span>
-                        <p class="text-xs text-slate-400 max-w-sm leading-relaxed">
-                            Dieser Bereich ist für die Inhalte von Kurssitzung ${state.currentLesson} vorbereitet.
-                        </p>
-                    </div>
-                `;
+                if (state.currentLesson === 1 && window.BlinkLesson01 && typeof window.BlinkLesson01.render === 'function') {
+                    window.BlinkLesson01.render(contentEl);
+                } else {
+                    contentEl.innerHTML = `
+                        <div class="rounded-2xl border border-dashed border-white/[0.10] bg-white/[0.015] min-h-[280px] flex flex-col items-center justify-center text-center p-8 space-y-2.5">
+                            <span class="mono text-[11px] font-bold uppercase tracking-widest text-slate-500">Sitzung ${numStr} / 08</span>
+                            <p class="text-xs text-slate-400 max-w-sm leading-relaxed">
+                                Dieser Bereich ist für die Inhalte von Kurssitzung ${state.currentLesson} vorbereitet.
+                            </p>
+                        </div>
+                    `;
+                }
             }
 
             safeRenderMathJax();
@@ -2001,7 +2128,8 @@
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const _isTouchGpu = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, _isTouchGpu ? 1.25 : 1.75));
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);

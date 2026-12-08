@@ -971,13 +971,16 @@
     function flushGlobalSpotlight() {
         spotlightQueued = false;
 
-        // 1. Read-Phase: alle sichtbaren Bento-Card-Rects zuerst einlesen (kein Read/Write-Interleaving)
-        const cards = document.querySelectorAll('.aceternity-bento-card');
+        // 1. Read-Phase: nur klickbare Bento-Cards mit sichtbarem Spotlight prüfen (verhindert 60fps-Style-Recalc auf allen Kind-Buttons/Dropdowns)
+        const cards = document.querySelectorAll('.aceternity-bento-card[onclick]');
         const batch = [];
         for (let i = 0; i < cards.length; i++) {
             const c = cards[i];
             if (c.offsetParent === null) continue;
-            batch.push({ el: c, rect: c.getBoundingClientRect() });
+            const rect = c.getBoundingClientRect();
+            if (lastSpotX >= rect.left && lastSpotX <= rect.right && lastSpotY >= rect.top && lastSpotY <= rect.bottom) {
+                batch.push({ el: c, rect });
+            }
         }
 
         // 3D-Tilt Zielkarte prüfen (ebenfalls in der Read-Phase)

@@ -13,6 +13,10 @@
     const ROW_ID = 'default';
     const LOCAL_CACHE_KEY = 'blink_course_access_cache_v1';
 
+    const ALL_GAME_IDS = ['arena', 'cluster-arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
+    const DUEL_GAME_IDS = ['arena', 'cluster-arena', 'verhoer'];
+    const PUZZLE_GAME_IDS = ['daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
+
     const DEFAULT_CONFIG = {
         enabled: false,       // false = gesamte Website frei; true = Freigaben aktiv
         hideLocked: false,    // false = Schloss-Badge + ausgegraut; true = komplett ausblenden
@@ -25,23 +29,27 @@
         },
         games: {
             arena: true,
+            'cluster-arena': false,
             verhoer: false,
             daily: false,
-            sudoku: false
+            sudoku: false,
+            endgame: false,
+            cascade: false,
+            deduction: false
         },
         lessons: [1]
     };
 
     // Didaktisch sinnvolle Presets für Sitzung 1 bis 8 (danach frei anpassbar)
     const SESSION_PRESETS = {
-        1: { pages: { models: true,  lab: false, ai: false, game: true  }, games: { arena: true,  verhoer: false, daily: false, sudoku: false }, lessons: [1] },
-        2: { pages: { models: true,  lab: false, ai: false, game: true  }, games: { arena: true,  verhoer: false, daily: true,  sudoku: false }, lessons: [1, 2] },
-        3: { pages: { models: true,  lab: false, ai: false, game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: false }, lessons: [1, 2, 3] },
-        4: { pages: { models: true,  lab: true,  ai: false, game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: false }, lessons: [1, 2, 3, 4] },
-        5: { pages: { models: true,  lab: true,  ai: false, game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: true  }, lessons: [1, 2, 3, 4, 5] },
-        6: { pages: { models: true,  lab: true,  ai: true,  game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: true  }, lessons: [1, 2, 3, 4, 5, 6] },
-        7: { pages: { models: true,  lab: true,  ai: true,  game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: true  }, lessons: [1, 2, 3, 4, 5, 6, 7] },
-        8: { pages: { models: true,  lab: true,  ai: true,  game: true  }, games: { arena: true,  verhoer: true,  daily: true,  sudoku: true  }, lessons: [1, 2, 3, 4, 5, 6, 7, 8] }
+        1: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: false, sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1] },
+        2: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2] },
+        3: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2, 3] },
+        4: { pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4] },
+        5: { pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4, 5] },
+        6: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: false }, lessons: [1, 2, 3, 4, 5, 6] },
+        7: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7] },
+        8: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7, 8] }
     };
 
     const caState = {
@@ -73,9 +81,13 @@
             },
             games: {
                 arena: c.games?.arena !== undefined ? Boolean(c.games.arena) : true,
+                'cluster-arena': c.games?.['cluster-arena'] !== undefined ? Boolean(c.games['cluster-arena']) : Boolean(c.games?.arena),
                 verhoer: c.games?.verhoer !== undefined ? Boolean(c.games.verhoer) : false,
                 daily: c.games?.daily !== undefined ? Boolean(c.games.daily) : false,
-                sudoku: c.games?.sudoku !== undefined ? Boolean(c.games.sudoku) : false
+                sudoku: c.games?.sudoku !== undefined ? Boolean(c.games.sudoku) : false,
+                endgame: c.games?.endgame !== undefined ? Boolean(c.games.endgame) : false,
+                cascade: c.games?.cascade !== undefined ? Boolean(c.games.cascade) : false,
+                deduction: c.games?.deduction !== undefined ? Boolean(c.games.deduction) : false
             },
             lessons
         };
@@ -129,10 +141,7 @@
         if (!isRestrictedNow()) return true;
         if (isInActiveKursMatch()) return true;
         if (!caState.config.pages.game) return false;
-        if (modeId === 'arena') return Boolean(caState.config.games.arena);
-        if (modeId === 'verhoer') return Boolean(caState.config.games.verhoer);
-        if (modeId === 'daily') return Boolean(caState.config.games.daily);
-        if (modeId === 'sudoku') return Boolean(caState.config.games.sudoku);
+        if (ALL_GAME_IDS.includes(modeId)) return Boolean(caState.config.games[modeId]);
         return true;
     }
 
@@ -147,8 +156,7 @@
     }
 
     function getFirstAllowedGameMode() {
-        const order = ['arena', 'verhoer', 'daily', 'sudoku'];
-        for (const m of order) {
+        for (const m of ALL_GAME_IDS) {
             if (caState.config.games[m]) return m;
         }
         return 'arena';
@@ -328,12 +336,28 @@
     // ------------------------------------------------------------------------
     function setLockVisual(el, locked, hideWhenLocked) {
         if (!el) return;
-        el.classList.toggle('ca-locked', Boolean(locked && !hideWhenLocked));
+        const showLock = Boolean(locked && !hideWhenLocked);
+        el.classList.toggle('ca-locked', showLock);
         el.classList.toggle('ca-hidden', Boolean(locked && hideWhenLocked));
         if (locked) {
             el.setAttribute('aria-disabled', 'true');
         } else {
             el.removeAttribute('aria-disabled');
+        }
+        // Echtes Inline-SVG-Schloss für obere Nav-Buttons, Sitzungs-Tabs & Spiele-Tabs (100 % sichtbar in Safari/Chrome)
+        if (el.classList.contains('nav-item-clean') || /^lesson-tab-\d+$/.test(el.id || '') || /^game-tab-/.test(el.id || '')) {
+            let ic = el.querySelector(':scope > .ca-nav-lock');
+            if (showLock) {
+                if (!ic) {
+                    ic = document.createElement('span');
+                    ic.className = 'ca-nav-lock';
+                    ic.setAttribute('aria-hidden', 'true');
+                    ic.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+                    el.appendChild(ic);
+                }
+            } else if (ic) {
+                ic.remove();
+            }
         }
     }
 
@@ -385,8 +409,8 @@
             setLockVisual(tab, restricted && !isLessonAllowed(i), hide);
         }
 
-        // 3. Spiele-Tabs (#game-tab-arena, #game-tab-verhoer, #game-tab-daily, #game-tab-sudoku)
-        ['arena', 'verhoer', 'daily', 'sudoku'].forEach(modeId => {
+        // 3. Alle 8 Spiele-Tabs aktualisieren
+        ALL_GAME_IDS.forEach(modeId => {
             const allowed = isGameModeAllowed(modeId);
             const tabBtn = document.getElementById(`game-tab-${modeId}`);
             setLockVisual(tabBtn, restricted && !allowed, hide);
@@ -402,7 +426,8 @@
 
         // 5. Nav-Indicator neu positionieren, falls Tabs ein-/ausgeblendet wurden
         if (typeof window.updateNavIndicator === 'function') {
-            setTimeout(() => { try { window.updateNavIndicator(); } catch (e) {} }, 40);
+            requestAnimationFrame(() => { try { window.updateNavIndicator(); } catch (e) {} });
+            setTimeout(() => { try { window.updateNavIndicator(); } catch (e) {} }, 80);
         }
 
         // 6. Falls Nutzer gerade auf einer nun gesperrten Seite ist → sanft umleiten
@@ -496,7 +521,16 @@
             const origSwitch = window.switchGameTab;
             window.switchGameTab = function guardedSwitchGameTab(tabId) {
                 if (!isGameModeAllowed(tabId)) {
-                    const labels = { arena: 'Blink & Cluster-Arena', verhoer: 'Das Verhör', daily: 'Daily Challenge', sudoku: 'Blink-Sudoku' };
+                    const labels = {
+                        arena: 'Blink',
+                        'cluster-arena': 'Cluster-Arena',
+                        verhoer: 'Das Verhör',
+                        daily: 'Daily Challenge',
+                        sudoku: 'Blink-Sudoku',
+                        endgame: 'Endspiel',
+                        cascade: 'Kaskade',
+                        deduction: 'Deduktion'
+                    };
                     notifyBlocked(labels[tabId] || 'Dieser Spielmodus');
                     return;
                 }
@@ -525,12 +559,26 @@
         if (lobbyRoot) lobbyRoot.classList.add('hidden');
         if (accessRoot) accessRoot.classList.remove('hidden');
 
+        // Sub-Header-Tabs neutralisieren, damit dort nicht fälschlich Sitzung 1 aktiv bleibt
+        const lobbyTab = document.getElementById('lesson-tab-lobby');
+        if (lobbyTab) { lobbyTab.classList.remove('pill-btn-active'); lobbyTab.classList.add('pill-btn-idle'); }
+        for (let i = 1; i <= 8; i++) {
+            const b = document.getElementById(`lesson-tab-${i}`);
+            if (b) { b.classList.remove('pill-btn-active'); b.classList.add('pill-btn-idle'); }
+        }
+        const lessonPill = document.querySelector('#lesson-mode-tabs .sliding-pill-bg');
+        if (lessonPill) lessonPill.style.opacity = '0';
+
         if (typeof window.navigateTo === 'function') {
             window.navigateTo('lesson');
         }
         renderAdminPanel();
         if (window.BlinkWorkspaceRails && typeof window.BlinkWorkspaceRails.syncAllRails === 'function') {
             window.BlinkWorkspaceRails.syncAllRails();
+        }
+        if (typeof window.updateNavIndicator === 'function') {
+            requestAnimationFrame(() => window.updateNavIndicator());
+            setTimeout(() => window.updateNavIndicator(), 80);
         }
     }
 
@@ -581,6 +629,18 @@
         applyAllRestrictions();
     }
 
+    function toggleGameGroup(groupKey) {
+        const list = groupKey === 'duel' ? DUEL_GAME_IDS : PUZZLE_GAME_IDS;
+        const allOn = Boolean(caState.config.pages.game) && list.every(k => Boolean(caState.config.games[k]));
+        const nextVal = !allOn;
+        list.forEach(k => { caState.config.games[k] = nextVal; });
+        caState.config.enabled = true;
+        if (nextVal) caState.config.pages.game = true;
+        if (typeof playSound === 'function') playSound('tick');
+        renderAdminPanel();
+        applyAllRestrictions();
+    }
+
     function toggleLesson(num) {
         const n = Number(num);
         if (n < 1 || n > 8) return;
@@ -624,166 +684,169 @@
             ? `Zuletzt veröffentlicht: ${new Date(caState.lastSavedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr${caState.lastSavedBy ? ` (${escHtml(caState.lastSavedBy)})` : ''}`
             : 'Noch nicht in der Cloud veröffentlicht';
 
-        const pageRows = [
-            { key: 'models', label: '3D-Modelle', sub: 'Basis-Modell, Hyper-Cluster & Würfel' },
-            { key: 'game',   label: 'Spielen', sub: 'Spielbereich (einzelne Modi unten steuerbar)' },
-            { key: 'lab',    label: 'Stochastik-Labor', sub: 'Simulationen & Wahrscheinlichkeiten' },
-            { key: 'ai',     label: 'KI-Training', sub: 'Eigene KIs trainieren & Arena-Liga' }
+        const duelRows = [
+            { key: 'arena',         label: 'Blink',         tip: '60er-Standarddeck · 2 Stapel' },
+            { key: 'cluster-arena', label: 'Cluster-Arena', tip: '25er-Hypercluster · 3 Stapel' },
+            { key: 'verhoer',       label: 'Das Verhör',    tip: '125-Karten-Taktikduell' }
         ];
 
-        const gameRows = [
-            { key: 'arena',   label: 'Blink & Cluster-Arena', sub: 'Standard (2 Stapel) & Cluster (3 Stapel)' },
-            { key: 'verhoer', label: 'Das Verhör', sub: '125-Karten-Taktik' },
-            { key: 'daily',   label: 'Daily Challenge', sub: 'Tagesrätsel' },
-            { key: 'sudoku',  label: 'Blink-Sudoku', sub: '5×5-Logikrätsel' }
+        const puzzleRows = [
+            { key: 'daily',     label: 'Daily',     tip: 'Daily Challenge (Tagesrätsel)' },
+            { key: 'sudoku',    label: 'Sudoku',    tip: 'Blink-Sudoku (5×5-Logikgitter)' },
+            { key: 'endgame',   label: 'Endspiel',  tip: 'Optimale Restzüge finden' },
+            { key: 'cascade',   label: 'Kaskade',   tip: 'Kettenreaktion planen' },
+            { key: 'deduction', label: 'Deduktion', tip: 'Geheime Karte ermitteln' }
         ];
+
+        const activeGamesCount = c.pages.game
+            ? ALL_GAME_IDS.filter(k => Boolean(c.games[k])).length
+            : 0;
+
+        const checkSvg = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        const lockSvg = '<svg class="w-3 h-3 shrink-0 opacity-45" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
+
+        const renderSubItem = (on, label, tip, onclickExpr) => `
+            <button type="button" onclick="${onclickExpr}" title="${tip}"
+                class="ca-tree-item ${on ? 'is-on' : ''}">
+                <span class="truncate">${label}</span>
+                ${on ? checkSvg : lockSvg}
+            </button>
+        `;
+
+        const renderTopArea = (key, title, desc) => {
+            const on = Boolean(c.pages[key]);
+            return `
+                <button type="button" onclick="window.BlinkCourseAccess.togglePage('${key}')"
+                    class="ca-area-row">
+                    <span class="min-w-0 flex items-baseline gap-2 truncate">
+                        <span class="text-[13px] font-semibold kl-heading">${title}</span>
+                        <span class="text-[11.5px] kl-muted truncate hidden sm:inline">${desc}</span>
+                    </span>
+                    <span class="ca-switch ${on ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                </button>
+            `;
+        };
 
         root.innerHTML = `
-            <div class="aceternity-bento-card p-6 sm:p-7 space-y-6">
-                <div class="kl-card-head flex flex-wrap items-center justify-between gap-4 pb-5">
+            <div class="aceternity-bento-card p-5 sm:p-6 space-y-5">
+                <!-- 1. Kopfzeile: Titel, Master-Status & 2 klare Aktionen -->
+                <div class="kl-card-head flex flex-wrap items-center justify-between gap-3 pb-4">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="apple-set-title-badge" aria-hidden="true">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <rect x="3" y="11" width="18" height="11" rx="2"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V7a5 5 0 0110 0v4"/>
-                            </svg>
+                        <h2 class="text-base sm:text-lg font-semibold heading-font kl-heading truncate">Kurs-Freigaben</h2>
+                        <span class="${c.enabled ? 'g3-live-badge' : 'g3-stat-pill'} shrink-0">
+                            ${c.enabled ? `Aktiv · Sitzung ${c.activeSession}` : 'Alles offen'}
                         </span>
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-lg sm:text-xl font-extrabold heading-font kl-heading truncate">
-                                    Kurs-Freigaben
-                                </h2>
-                                <span class="${c.enabled ? 'g3-live-badge' : 'g3-stat-pill'} shrink-0">
-                                    ${c.enabled ? `Aktiv · Sitzung ${c.activeSession}` : 'Alle Bereiche offen'}
-                                </span>
-                            </div>
-                            <p class="text-[11.5px] kl-muted mt-0.5">Lege zentral fest, was Teilnehmende für die aktuelle Sitzung sehen dürfen.</p>
-                        </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2">
                         <button type="button" onclick="window.BlinkCourseAccess.toggleStudentPreview()"
-                            class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition">
-                            ${caState.previewAsStudent ? 'Schüler-Vorschau beenden' : 'Schüler-Ansicht testen'}
+                            class="g3-action-btn px-3.5 py-2 rounded-full text-xs font-medium transition">
+                            ${caState.previewAsStudent ? 'Vorschau beenden' : 'Schüler-Ansicht'}
                         </button>
                         <button type="button" onclick="window.BlinkCourseAccess.saveToCloud()" ${caState.saving ? 'disabled' : ''}
-                            class="modal-pill-cta px-5 py-2 rounded-full font-bold text-xs inline-flex items-center gap-1.5 transition disabled:opacity-50">
+                            class="modal-pill-cta px-4 py-2 rounded-full font-semibold text-xs inline-flex items-center gap-1.5 transition disabled:opacity-50">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            <span>${caState.saving ? 'Speichere…' : 'Live veröffentlichen'}</span>
+                            <span>${caState.saving ? 'Speichere…' : 'Veröffentlichen'}</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Modus & Darstellung -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="g3-setting-block">
-                        <div class="g3-setting-label">Freigabe-Modus</div>
-                        <div class="g3-seg-rail">
-                            <button type="button" onclick="window.BlinkCourseAccess.setEnabled(false)"
-                                class="g3-seg-btn ${!c.enabled ? 'is-active' : ''}">
-                                Alles offen
-                            </button>
-                            <button type="button" onclick="window.BlinkCourseAccess.setEnabled(true)"
-                                class="g3-seg-btn ${c.enabled ? 'is-active' : ''}">
-                                Nach Sitzung steuern
-                            </button>
-                        </div>
-                    </div>
+                <!-- 2. Globale Steuerung (1 ruhige Leiste: Aktiv · Darstellung · Vorlage) -->
+                <div class="ca-toolbar">
+                    <button type="button" onclick="window.BlinkCourseAccess.setEnabled(${!c.enabled})" class="ca-toolbar-toggle">
+                        <span class="text-xs font-medium kl-heading">Freigaben aktiv</span>
+                        <span class="ca-switch ${c.enabled ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                    </button>
 
-                    <div class="g3-setting-block">
-                        <div class="g3-setting-label">Gesperrte Bereiche für Schüler</div>
-                        <div class="g3-seg-rail">
-                            <button type="button" onclick="window.BlinkCourseAccess.setHideLocked(false)"
-                                class="g3-seg-btn ${!c.hideLocked ? 'is-active' : ''}">
-                                Mit Schloss anzeigen
-                            </button>
-                            <button type="button" onclick="window.BlinkCourseAccess.setHideLocked(true)"
-                                class="g3-seg-btn ${c.hideLocked ? 'is-active' : ''}">
-                                Komplett ausblenden
-                            </button>
+                    <div class="ca-toolbar-sep" aria-hidden="true"></div>
+
+                    <button type="button" onclick="window.BlinkCourseAccess.setHideLocked(${!c.hideLocked})" class="ca-toolbar-toggle">
+                        <span class="text-xs font-medium kl-heading">Gesperrtes ausblenden</span>
+                        <span class="ca-switch ${c.hideLocked ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                    </button>
+
+                    <div class="ca-toolbar-sep hidden lg:block" aria-hidden="true"></div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs kl-muted">Vorlage:</span>
+                        <div class="ca-preset-strip">
+                            ${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `
+                                <button type="button" onclick="window.BlinkCourseAccess.applyPreset(${n})"
+                                    title="Standard-Freigaben für Kurssitzung ${n} übernehmen"
+                                    class="ca-preset-btn ${c.enabled && c.activeSession === n ? 'is-on' : ''}">${n}</button>
+                            `).join('')}
                         </div>
                     </div>
                 </div>
 
-                <!-- Schnellwahl-Presets Sitzung 1..8 -->
-                <div class="g3-setting-block">
-                    <div class="g3-setting-label">Schnellwahl nach Kurssitzung (Preset laden)</div>
-                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                        ${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `
-                            <button type="button" onclick="window.BlinkCourseAccess.applyPreset(${n})"
-                                class="g3-mode-btn kl-mode-tile g3-accent-cyan justify-center !px-2 !py-2 ${c.enabled && c.activeSession === n ? 'is-active' : ''}">
-                                <span class="mono text-xs font-extrabold">S${n}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
+                <!-- 3. Klare Seiten-Hierarchie (exakt wie in der oberen Navigation) -->
+                <div class="space-y-2 ${!c.enabled ? 'ca-tree-open-all' : ''}">
+                    <!-- Bereich 1–3: Einzelne Hauptseiten -->
+                    ${renderTopArea('models', 'Modelle', '2D- & 3D-Visualisierung')}
+                    ${renderTopArea('lab', 'Labor', 'Stochastik-Simulationen & Clusterdichte')}
+                    ${renderTopArea('ai', 'KI-Training', 'Eigene KIs & Arena-Karriere')}
 
-                <!-- Einzel-Freigaben: Bereiche & Spielmodi -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="g3-setting-block">
-                        <div class="g3-setting-label">Hauptbereiche (Start &amp; Kurs-Lobby bleiben immer offen)</div>
-                        <div class="apple-inset-group">
-                            ${pageRows.map(row => {
-                                const on = Boolean(c.pages[row.key]);
-                                return `
-                                    <button type="button" onclick="window.BlinkCourseAccess.togglePage('${row.key}')"
-                                        class="w-full flex items-center justify-between gap-3 text-left transition">
-                                        <span class="min-w-0">
-                                            <span class="block text-[13px] font-bold kl-heading">${row.label}</span>
-                                            <span class="block text-[11px] kl-muted">${row.sub}</span>
-                                        </span>
-                                        <span class="ca-switch ${on ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                    <!-- Bereich 4: Kurs → Unterpunkte: Sitzungen 1–8 -->
+                    <div class="ca-area-group">
+                        <div class="ca-area-row ca-area-static">
+                            <span class="min-w-0 flex items-baseline gap-2 truncate">
+                                <span class="text-[13px] font-semibold kl-heading">Kurs</span>
+                                <span class="text-[11.5px] kl-muted">Kurs-Lobby immer offen · ${c.lessons.length} von 8 Sitzungen frei</span>
+                            </span>
+                            <span class="text-[11px] font-medium kl-muted shrink-0">Immer sichtbar</span>
+                        </div>
+                        <div class="ca-tree-branch">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                ${[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+                                    const on = c.lessons.includes(n);
+                                    return renderSubItem(on, `Sitzung ${n}`, `Kurssitzung ${n} ${on ? 'sperren' : 'freigeben'}`, `window.BlinkCourseAccess.toggleLesson(${n})`);
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bereich 5: Spielen → Unterpunkte: Duelle (3) & Rätsel (5) -->
+                    <div class="ca-area-group">
+                        <button type="button" onclick="window.BlinkCourseAccess.togglePage('game')" class="ca-area-row">
+                            <span class="min-w-0 flex items-baseline gap-2 truncate">
+                                <span class="text-[13px] font-semibold kl-heading">Spielen</span>
+                                <span class="text-[11.5px] kl-muted">${activeGamesCount} von ${ALL_GAME_IDS.length} Modi freigegeben</span>
+                            </span>
+                            <span class="ca-switch ${c.pages.game ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                        </button>
+
+                        <div class="ca-tree-branch space-y-3 ${!c.pages.game ? 'is-dimmed' : ''}">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-medium kl-muted">Duelle</span>
+                                    <button type="button" onclick="window.BlinkCourseAccess.toggleGameGroup('duel')" class="ca-link-action">
+                                        ${DUEL_GAME_IDS.every(k => Boolean(c.games[k]) && Boolean(c.pages.game)) ? 'Alle sperren' : 'Alle aktivieren'}
                                     </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                    ${duelRows.map(r => renderSubItem(Boolean(c.games[r.key]) && Boolean(c.pages.game), r.label, r.tip, `window.BlinkCourseAccess.toggleGame('${r.key}')`)).join('')}
+                                </div>
+                            </div>
 
-                    <div class="g3-setting-block">
-                        <div class="g3-setting-label">Spielmodi (unter „Spielen“)</div>
-                        <div class="apple-inset-group">
-                            ${gameRows.map(row => {
-                                const on = Boolean(c.games[row.key]) && Boolean(c.pages.game);
-                                return `
-                                    <button type="button" onclick="window.BlinkCourseAccess.toggleGame('${row.key}')"
-                                        class="w-full flex items-center justify-between gap-3 text-left transition">
-                                        <span class="min-w-0">
-                                            <span class="block text-[13px] font-bold kl-heading">${row.label}</span>
-                                            <span class="block text-[11px] kl-muted">${row.sub}</span>
-                                        </span>
-                                        <span class="ca-switch ${on ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-medium kl-muted">Rätsel</span>
+                                    <button type="button" onclick="window.BlinkCourseAccess.toggleGameGroup('puzzle')" class="ca-link-action">
+                                        ${PUZZLE_GAME_IDS.every(k => Boolean(c.games[k]) && Boolean(c.pages.game)) ? 'Alle sperren' : 'Alle aktivieren'}
                                     </button>
-                                `;
-                            }).join('')}
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                    ${puzzleRows.map(r => renderSubItem(Boolean(c.games[r.key]) && Boolean(c.pages.game), r.label, r.tip, `window.BlinkCourseAccess.toggleGame('${r.key}')`)).join('')}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Kurssitzungen 1–8 -->
-                <div class="g3-setting-block">
-                    <div class="g3-setting-label">Freigegebene Kurssitzungen (1–8)</div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        ${[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
-                            const on = c.lessons.includes(n);
-                            return `
-                                <button type="button" onclick="window.BlinkCourseAccess.toggleLesson(${n})"
-                                    class="g3-mode-btn kl-mode-tile g3-accent-amber ${on ? 'is-active' : ''}">
-                                    <span class="g3-mode-icon mono text-[10.5px] font-extrabold">U${n}</span>
-                                    <span class="min-w-0 flex-1 text-xs font-bold kl-heading">Sitzung ${n}</span>
-                                    <span class="kl-mode-check" aria-hidden="true">
-                                        ${on
-                                            ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
-                                            : '<svg class="w-3.5 h-3.5 opacity-55" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>'}
-                                    </span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.07] text-[11px] kl-muted mono">
+                <!-- Fußzeile -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/[0.05] text-[11px] kl-muted">
                     <span>${savedLabel}</span>
-                    <span>${caState.cloudTableMissing ? 'Hinweis: Tabelle blink_course_access noch in Supabase anlegen' : 'Live-Sync über Supabase aktiv'}</span>
+                    <span>${caState.cloudTableMissing ? 'Hinweis: Tabelle blink_course_access fehlt' : 'Live-Sync über Supabase aktiv'}</span>
                 </div>
             </div>
         `;
@@ -827,6 +890,7 @@
         setHideLocked,
         togglePage,
         toggleGame,
+        toggleGameGroup,
         toggleLesson,
         toggleStudentPreview,
         saveToCloud: pushToCloud,

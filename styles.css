@@ -104,12 +104,13 @@
 [data-theme="onyx-oled"] .fu-select:hover { border-color: #52525b; background-color: #1c1c1f; }
 [data-theme="onyx-oled"] .fu-select option { background-color: #141416; color: #ededed; }
 @keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* --- CUSTOM MINIMALIST DROPDOWN (ERSETZT NATIVES OS-POPUP) --- */
 .fu-cselect { position: relative; display: inline-block; }
+.fu-cselect.open { z-index: 90; }
 .fu-cselect.fu-cselect-full { display: block; width: 100%; }
 .fu-cselect-trigger {
   width: 100%;
@@ -117,9 +118,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background-color: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 0.9rem;
   padding-right: 0.9rem;
@@ -154,8 +153,17 @@
   gap: 2px;
 }
 .fu-cselect.fu-cselect-full .fu-cselect-menu { width: 100%; max-width: none; }
-.fu-cselect.open .fu-cselect-menu {
-  display: flex; animation: dropdownFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.fu-cselect.open .fu-cselect-menu,
+.fu-cselect-menu.is-portal-open {
+  display: flex;
+}
+.fu-cselect-menu.is-portal-open {
+  position: fixed !important;
+  z-index: 99999 !important;
+  min-width: 0;
+  max-height: min(320px, calc(100vh - 20px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .fu-cselect-option {
   width: 100%;
@@ -759,15 +767,15 @@ button:not(:disabled), .fu-cselect-trigger {
 }
 .fu-cselect-option {
   text-align: left;
-  transition: transform 160ms var(--spring-apple), background-color 160ms ease, border-color 180ms ease, color 160ms ease, box-shadow 200ms ease, opacity 160ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 #home-lessons-grid > button {
   transition: transform 160ms var(--spring-apple), background-color 160ms ease, border-color 180ms ease, color 160ms ease, box-shadow 200ms ease, opacity 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-button:not(:disabled):active:not(.game-card):not(.card-63-88):not([id^="daily-card-"]):not([id^="vh-card-"]):not(#cas-current-card),
-.fu-cselect-trigger:active, .fu-cselect-option:active {
+button:not(:disabled):active:not(.game-card):not(.card-63-88):not([id^="daily-card-"]):not([id^="vh-card-"]):not(#cas-current-card):not(.fu-cselect-option),
+.fu-cselect-trigger:active {
   transform: scale(0.968) !important; transition-duration: 55ms;
 }
 .aceternity-bento-card[onclick] {
@@ -1001,9 +1009,10 @@ body[data-page="lesson"] { --ambient-c1: rgba(56, 189, 248, 0.12); --ambient-c2:
 }
 .fu-cselect-menu {
   min-width: 100%;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 52px -14px rgba(0, 0, 0, 0.72) !important;
+  background: rgba(10, 15, 28, 0.98);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px -12px rgba(0, 0, 0, 0.65) !important;
 }
 .sonner-toast {
   transform-origin: bottom center;
@@ -1012,8 +1021,8 @@ body[data-page="lesson"] { --ambient-c1: rgba(56, 189, 248, 0.12); --ambient-c2:
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 52px -14px rgba(0, 0, 0, 0.72) !important;
 }
 [data-theme="academic-light"] .fu-cselect-menu, [data-theme="academic-light"] .sonner-toast {
-  background: rgba(250, 251, 249, 0.88) !important;
-  border-color: rgba(24, 24, 27, 0.10) !important;
+  background: #fafbf9 !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
   box-shadow: inset 0 1px 0 #ffffff, 0 20px 44px -14px rgba(15, 23, 42, 0.16) !important;
 }
 #main-nav-bar { gap: 2px !important; }
@@ -1031,10 +1040,7 @@ body[data-page="lesson"] { --ambient-c1: rgba(56, 189, 248, 0.12); --ambient-c2:
   border-radius: 9999px !important;
   z-index: 1;
 }
-#page-home, #page-lesson > div.overflow-y-auto {
-  mask-image: linear-gradient(to bottom, transparent 0px, #000000 10px, #000000 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, #000000 10px, #000000 100%);
-}
+/* Scroll-Container ohne mask-image (verhindert GPU-Compositor-Flackern beim Hovern über Buttons/Dropdowns) */
 [data-theme="onyx-oled"] .aceternity-bento-card, [data-theme="onyx-oled"] .fu-card {
   background: linear-gradient(180deg, #17171a 0%, #121215 100%) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
@@ -3244,10 +3250,10 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   color: #2c1e38 !important;
 }
 [data-theme="academic-light"] .aceternity-bento-card, [data-theme="academic-light"] .fu-card {
-  background: linear-gradient(180deg, rgba(255, 254, 252, 0.82) 0%, rgba(252, 250, 253, 0.76) 100%) !important;
-  backdrop-filter: blur(22px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  background: linear-gradient(180deg, rgba(255, 254, 252, 0.96) 0%, rgba(252, 250, 253, 0.94) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
   box-shadow: inset 0 1px 0 #ffffff, 0 14px 36px -16px rgba(43, 29, 56, 0.14), 0 2px 10px -4px rgba(52, 120, 200, 0.08) !important;
 }
 [data-theme="academic-light"] .aceternity-bento-card::after {
@@ -9641,17 +9647,169 @@ p {
 .ca-locked:hover {
   opacity: 0.58 !important;
 }
-.nav-item-clean.ca-locked::after {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-left: 5px;
-  vertical-align: -1px;
-  background-color: currentColor;
-  opacity: 0.8;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+.hdr-nav-dock #main-nav-bar .nav-item-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  white-space: nowrap !important;
+}
+.ca-nav-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.82;
+}
+#lesson-mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Freigaben-Panel: Einheitliche Hierarchie (Toolbar · Hauptbereich-Zeilen · Baum-Unterpunkte) */
+.ca-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.035));
+}
+.ca-toolbar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.ca-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--ql-hairline, rgba(255, 255, 255, 0.08));
+}
+.ca-preset-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ca-preset-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+.ca-preset-btn:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary);
+}
+.ca-preset-btn.is-on {
+  background: var(--surface-active, rgba(255, 255, 255, 0.14));
+  color: var(--text-primary);
+}
+
+.ca-area-group {
+  border-radius: 14px;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.032));
+  overflow: hidden;
+}
+.ca-area-row {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.032));
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.ca-area-group > .ca-area-row {
+  background: transparent;
+  border-radius: 0;
+}
+.ca-area-row:not(.ca-area-static):hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.065));
+}
+.ca-area-static {
+  cursor: default;
+}
+
+.ca-tree-branch {
+  margin: 0 14px 12px 16px;
+  padding: 6px 0 2px 14px;
+  border-left: 1.5px solid var(--ql-hairline, rgba(255, 255, 255, 0.08));
+  transition: opacity 160ms ease;
+}
+.ca-tree-branch.is-dimmed {
+  opacity: 0.45;
+}
+.ca-tree-open-all {
+  opacity: 0.72;
+}
+
+.ca-tree-item {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.035));
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+.ca-tree-item:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary);
+}
+.ca-tree-item:active {
+  transform: scale(0.975);
+}
+.ca-tree-item.is-on {
+  background: color-mix(in srgb, var(--accent-primary, #22d3ee) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary, #22d3ee) 32%, transparent);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.ca-tree-item.is-on svg {
+  color: var(--accent-primary, #22d3ee);
+}
+.ca-link-action {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.ca-link-action:hover {
+  color: var(--text-primary);
+}
+[data-theme="academic-light"] .ca-tree-item.is-on,
+[data-theme="arrakis-dune"] .ca-tree-item.is-on {
+  background: rgba(2, 132, 199, 0.11);
+  border-color: rgba(2, 132, 199, 0.30);
+  color: var(--text-primary);
+}
+[data-theme="academic-light"] .ca-tree-item.is-on svg,
+[data-theme="arrakis-dune"] .ca-tree-item.is-on svg {
+  color: #0284c7;
 }
 .ca-lock-ic {
   display: inline-flex;
@@ -9762,4 +9920,297 @@ p {
 [data-theme="academic-light"] #ai-tab-career-body .text-cyan-300,
 [data-theme="arrakis-dune"] #ai-tab-career-body .text-cyan-300 {
   color: #0369a1 !important;
+}
+
+/* ============================================================================
+   KURSSITZUNG 01 — INTERAKTIVE AUFGABEN & NOTIZBUCH (QUIET LUXURY)
+   ============================================================================ */
+.l1-section,
+.l1-chapter {
+  padding-top: 28px;
+  border-top: 1px solid var(--ql-hairline, rgba(255, 255, 255, 0.06));
+}
+.l1-section:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+[data-theme="academic-light"] .l1-flow .bg-black\/15,
+[data-theme="arrakis-dune"] .l1-flow .bg-black\/15 {
+  background: rgba(15, 23, 42, 0.045) !important;
+}
+.l1-step-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-primary, #22d3ee);
+}
+.l1-inner {
+  border-radius: 16px;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.035));
+}
+.l1-allow-overflow,
+#lesson-session-card {
+  overflow: visible !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.l1-inner-accent {
+  background: color-mix(in srgb, var(--accent-primary, #22d3ee) 10%, var(--ql-surface-2, rgba(255, 255, 255, 0.035)));
+}
+.l1-kpi {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.035));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.l1-kpi-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.l1-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.04));
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.l1-dot.is-cur {
+  background: var(--surface-active, rgba(255, 255, 255, 0.14));
+  color: var(--text-primary);
+}
+.l1-dot.is-ok {
+  background: rgba(16, 185, 129, 0.20);
+  color: #34d399;
+}
+.l1-dot.is-bad {
+  background: rgba(244, 63, 94, 0.20);
+  color: #fb7185;
+}
+.l1-choice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+.l1-choice-btn:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.09));
+}
+.l1-choice-btn:active {
+  transform: scale(0.98);
+}
+.l1-choice-btn.is-correct {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #34d399;
+  font-weight: 600;
+}
+.l1-choice-btn.is-wrong {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(251, 113, 133, 0.42);
+  color: #fb7185;
+}
+.l1-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--ql-surface-2, rgba(255, 255, 255, 0.035));
+}
+.l1-note-box textarea {
+  width: 100%;
+  resize: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--ql-hairline, rgba(255, 255, 255, 0.07));
+  outline: none;
+}
+.l1-note-box textarea:focus {
+  border-color: var(--border-focus, #22d3ee);
+}
+[data-theme="academic-light"] .l1-note-box textarea,
+[data-theme="arrakis-dune"] .l1-note-box textarea {
+  background: rgba(255, 255, 255, 0.85);
+}
+[data-theme="academic-light"] .l1-choice-btn.is-correct,
+[data-theme="arrakis-dune"] .l1-choice-btn.is-correct {
+  color: #047857;
+}
+[data-theme="academic-light"] .l1-choice-btn.is-wrong,
+[data-theme="arrakis-dune"] .l1-choice-btn.is-wrong {
+  color: #be123c;
+}
+
+/* Saubere 0–5 Codier-Matrix (Sitzung 01 · Aufgabe 4) */
+.l1-ct-wrap {
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.16);
+  overflow-x: auto;
+}
+.l1-ct-grid {
+  display: grid;
+  grid-template-columns: 84px repeat(6, minmax(54px, 1fr));
+  align-items: center;
+  border-top: 1px solid var(--ql-hairline, rgba(255, 255, 255, 0.06));
+}
+.l1-ct-grid.l1-ct-head {
+  border-top: none;
+  background: rgba(255, 255, 255, 0.025);
+}
+.l1-ct-rowlabel {
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.l1-ct-rowlabel > span {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  color: var(--accent-primary, #22d3ee);
+  margin-right: 3px;
+}
+.l1-ct-num {
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.l1-ct-cell {
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.l1-ct-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.l1-ct-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.l1-ct-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  opacity: 0.9;
+}
+.l1-ct-lbl {
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+[data-theme="academic-light"] .l1-ct-wrap,
+[data-theme="arrakis-dune"] .l1-ct-wrap {
+  background: rgba(15, 23, 42, 0.035);
+}
+[data-theme="academic-light"] .l1-ct-grid.l1-ct-head,
+[data-theme="arrakis-dune"] .l1-ct-grid.l1-ct-head {
+  background: rgba(15, 23, 42, 0.035);
+}
+
+/* ============================================================================
+   PERFORMANCE-OPTIMIERUNG (SPEZIELL FÜR iPAD / SAFARI & TOUCH-GERÄTE)
+   Reduziert GPU-Compositing-Last, eliminiert Tap-Verzögerung & Scroll-Ruckler
+   ============================================================================ */
+button,
+a,
+input,
+select,
+[onclick] {
+  touch-action: manipulation;
+}
+
+/* Hinweis: Kein contain: layout auf Karten mit Dropdowns, da dies Stacking-Contexts erzeugt und Popups abschneidet */
+
+/* Smooth native momentum scrolling auf iOS/iPadOS */
+.overflow-y-auto,
+.ws-scroll-host {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* iPad / Touch-Geräte: teure Multi-Layer-Blurs, Scroll-Masken & Full-Page-Filter entschärfen */
+@media (hover: none), (pointer: coarse) {
+  /* Scroll-Masken auf Scroll-Containern bremsen Safari extrem aus */
+  #page-home,
+  #page-lesson > div.overflow-y-auto,
+  #game-info-modal .overflow-y-auto,
+  #settings-modal .overflow-y-auto,
+  #match-analysis-modal .overflow-y-auto,
+  #elo-overview-modal .overflow-y-auto,
+  #leaderboard-list,
+  #ded-clues-list,
+  .ginfo-content {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  /* Reduziere teure backdrop-filter-Kaskaden auf dem iPad (Hauptursache für Lag & Dropdown-Flackern) */
+  .fu-select,
+  .fu-cselect-trigger,
+  .fu-cselect-menu,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Dezenter, leichter Blur nur für das obere Nav-Dock */
+  .hdr-nav-dock {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  /* Unnötige Hover-Spotlight-Layer & große Blur-Orbs auf Touch ausblenden */
+  .aceternity-bento-card::before,
+  .blur-2xl,
+  .blur-3xl {
+    display: none !important;
+  }
+
+  /* Modal-Öffnen ohne teure Vollbild-Filter-Neuberechnung auf <main> */
+  body.ios-sheet-open main:not(.hidden) {
+    filter: none !important;
+    transform: scale(0.988) !important;
+  }
+
+  /* Keine dauerhaften Schatten-Neuberechnungen beim Scrollen */
+  .aceternity-bento-card,
+  .g3-rail-card,
+  .g3-right-card {
+    box-shadow: none !important;
+  }
 }
