@@ -606,6 +606,8 @@
                         <p class="text-xs kl-muted mt-1">Leitfrage: Sind eure Regeln so eindeutig, dass man ohne Vorkenntnisse sofort losspielen kann?</p>
                     </div>
 
+                    ${S.renderGuestNameBar()}
+
                     <div class="l1-inner p-5 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold kl-heading">4 Bausteine eurer Spielanleitung</span>

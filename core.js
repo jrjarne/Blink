@@ -1392,7 +1392,7 @@
             for (let i = 1; i <= 8; i++) {
                 const num = String(i).padStart(2, '0');
                 gridHtml += `
-                    <button onclick="openLessonPage(${i})" class="home-lesson-chip group text-left rounded-2xl px-4 py-3.5 transition-all duration-200 flex items-center justify-between gap-3">
+                    <button id="home-lesson-card-${i}" onclick="openLessonPage(${i})" class="home-lesson-chip group text-left rounded-2xl px-4 py-3.5 transition-all duration-200 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <span class="home-lesson-num mono text-xs font-bold transition-colors">${num}</span>
                             <span class="home-lesson-label text-xs sm:text-sm font-semibold transition-colors">Sitzung ${i}</span>
@@ -1402,6 +1402,9 @@
                 `;
             }
             homeGrid.innerHTML = gridHtml;
+            if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.applyAll === 'function') {
+                window.BlinkCourseAccess.applyAll();
+            }
 
             setMappingModalMode('basic', true);
             enhanceCustomSelects();

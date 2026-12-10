@@ -679,6 +679,7 @@
                         <div class="l1-step-tag">Austausch · Live-Abgabe</div>
                         <h3 class="text-base font-semibold kl-heading mt-0.5">Euer Vorwissen &amp; Aha-Momente zu Vektoren</h3>
                     </div>
+                    ${S.renderGuestNameBar()}
                     <div class="l1-note-box">
                         <div class="flex items-center justify-between gap-2">
                             <label class="text-xs font-medium kl-heading">Was kanntest du schon zu Vektoren/Ebenen — und was war bei den 155 Ebenen neu?</label>

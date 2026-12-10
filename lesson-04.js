@@ -645,6 +645,7 @@
                         <div class="l1-step-tag">Problematisierung · Live-Abgabe</div>
                         <h3 class="text-base font-semibold kl-heading mt-0.5">Eure Regelideen für die Cluster-Relation</h3>
                     </div>
+                    ${S.renderGuestNameBar()}
                     <div class="l1-note-box">
                         <div class="flex items-center justify-between gap-2">
                             <label class="text-xs font-medium kl-heading">Wie verändern wir die Ablegeregel, damit Cluster im Spiel sinnvoll nutzbar werden?</label>

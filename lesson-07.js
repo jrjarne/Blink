@@ -619,6 +619,8 @@
                         <p class="text-xs kl-muted mt-1">Reicht euren Entwurf direkt hier ein — nächste Woche in Sitzung 8 sind eure Spielvarianten auf der Website spielbar!</p>
                     </div>
 
+                    ${S.renderGuestNameBar()}
+
                     <div class="l1-inner p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold kl-heading">Spielvarianten-Steckbrief</span>

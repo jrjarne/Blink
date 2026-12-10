@@ -9661,6 +9661,9 @@ p {
   flex-shrink: 0;
   opacity: 0.82;
 }
+.home-lesson-chip.ca-locked .home-lesson-arrow {
+  display: none !important;
+}
 #lesson-mode-tabs button {
   display: inline-flex;
   align-items: center;

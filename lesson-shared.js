@@ -8,6 +8,7 @@
 
     const ADMIN_ACCOUNTS = new Set(['jarne', 'saranoelle']);
     const SUBMISSIONS_TABLE = 'blink_lesson_submissions';
+    const GUEST_NAME_KEY = 'blink_lesson_guest_name_v1';
 
     window.BlinkLessons = window.BlinkLessons || {};
 
@@ -415,15 +416,57 @@
             : null;
     }
 
+    function isLoggedIn() {
+        return Boolean(
+            window.BlinkCloudAuth &&
+            typeof window.BlinkCloudAuth.isLoggedIn === 'function' &&
+            window.BlinkCloudAuth.isLoggedIn()
+        );
+    }
+
+    function getGuestName() {
+        try {
+            return String(localStorage.getItem(GUEST_NAME_KEY) || '').trim().slice(0, 40);
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function setGuestName(val) {
+        const clean = String(val || '').trim().slice(0, 40);
+        try { localStorage.setItem(GUEST_NAME_KEY, clean); } catch (e) {}
+    }
+
     function getAuthorLabel() {
         const u = (window.BlinkCloudAuth && typeof window.BlinkCloudAuth.getUsername === 'function')
             ? String(window.BlinkCloudAuth.getUsername() || '').trim()
             : '';
         if (u) return u;
+        const guest = getGuestName();
+        if (guest) return guest;
         if (typeof playerProfileState !== 'undefined' && playerProfileState && playerProfileState.name) {
-            return String(playerProfileState.name).trim();
+            const pName = String(playerProfileState.name).trim();
+            if (pName) return pName;
         }
         return 'Gast';
+    }
+
+    // Wird NUR angezeigt, wenn kein Konto eingeloggt ist
+    function renderGuestNameBar() {
+        if (isLoggedIn()) return '';
+        const cur = getGuestName();
+        return `
+            <div class="l1-inner px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs kl-muted">
+                    <span class="font-medium kl-heading">Dein Name für Abgaben</span>
+                    <span class="hidden sm:inline"> · wird im Kurs-Board neben deinen Antworten angezeigt</span>
+                </div>
+                <input type="text" maxlength="40" value="${esc(cur)}"
+                    oninput="window.BlinkLessonShared.setGuestName(this.value)"
+                    placeholder="Vorname oder Kürzel…"
+                    class="w-48 px-3 py-1.5 rounded-xl bg-black/20 border border-white/[0.08] text-xs kl-heading outline-none focus:border-cyan-400">
+            </div>
+        `;
     }
 
     function isAdminView() {
@@ -751,6 +794,11 @@
         openBasicModel,
         openAdvancedModel,
         openLab,
+        isLoggedIn,
+        getGuestName,
+        setGuestName,
+        getAuthorLabel,
+        renderGuestNameBar,
         isAdminView,
         copySetupSQL,
         createSubmissionController,

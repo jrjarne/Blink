@@ -691,6 +691,7 @@
                         <div class="l1-step-tag">Sicherung · Live-Abgabe</div>
                         <h3 class="text-base font-semibold kl-heading mt-0.5">Eure Match-Graph-Analyse</h3>
                     </div>
+                    ${S.renderGuestNameBar()}
                     <div class="l1-note-box">
                         <div class="flex items-center justify-between gap-2">
                             <label class="text-xs font-medium kl-heading">Wann entstehen Cliquen, wann Deadlocks — und ab wann wird ein Graph unübersichtlich?</label>

@@ -644,6 +644,8 @@
                         <h3 class="text-base font-semibold kl-heading mt-0.5">Eure 3D-Erkenntnisse & Fragen</h3>
                     </div>
 
+                    ${S.renderGuestNameBar()}
+
                     <div class="l1-note-box">
                         <div class="flex items-center justify-between gap-2">
                             <label class="text-xs font-medium kl-heading">Beobachtung aus dem 3D-Koordinatenraum</label>

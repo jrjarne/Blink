@@ -487,6 +487,8 @@
                         </button>
                     </div>
 
+                    ${S.renderGuestNameBar()}
+
                     <div class="l1-inner p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold kl-heading">Playtest-Protokoll</span>

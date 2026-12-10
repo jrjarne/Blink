@@ -450,6 +450,9 @@
     }
 
     function getAuthorLabel() {
+        if (window.BlinkLessonShared && typeof window.BlinkLessonShared.getAuthorLabel === 'function') {
+            return window.BlinkLessonShared.getAuthorLabel();
+        }
         const u = (window.BlinkCloudAuth && typeof window.BlinkCloudAuth.getUsername === 'function')
             ? String(window.BlinkCloudAuth.getUsername() || '').trim()
             : '';
@@ -1098,6 +1101,7 @@
                     </div>
 
                     <div class="space-y-4">
+                        ${window.BlinkLessonShared && typeof window.BlinkLessonShared.renderGuestNameBar === 'function' ? window.BlinkLessonShared.renderGuestNameBar() : ''}
                         <div class="l1-note-box space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-medium kl-heading">Beobachtungen aus Runde 2 (Tempo, Stocken &amp; Muster im Deck)</span>

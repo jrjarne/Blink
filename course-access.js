@@ -344,8 +344,8 @@
         } else {
             el.removeAttribute('aria-disabled');
         }
-        // Echtes Inline-SVG-Schloss für obere Nav-Buttons, Sitzungs-Tabs & Spiele-Tabs (100 % sichtbar in Safari/Chrome)
-        if (el.classList.contains('nav-item-clean') || /^lesson-tab-\d+$/.test(el.id || '') || /^game-tab-/.test(el.id || '')) {
+        // Echtes Inline-SVG-Schloss für obere Nav-Buttons, Sitzungs-Tabs, Startseiten-Karten & Spiele-Tabs (100 % sichtbar in Safari/Chrome)
+        if (el.classList.contains('nav-item-clean') || /^lesson-tab-\d+$/.test(el.id || '') || /^home-lesson-card-\d+$/.test(el.id || '') || /^game-tab-/.test(el.id || '')) {
             let ic = el.querySelector(':scope > .ca-nav-lock');
             if (showLock) {
                 if (!ic) {
@@ -403,10 +403,11 @@
             setLockVisual(document.getElementById(id), restricted && !allowed, hide);
         });
 
-        // 2. Kurs-Sitzungen in der oberen Leiste (#lesson-tab-1..8)
+        // 2. Kurs-Sitzungen in der oberen Leiste (#lesson-tab-1..8) & auf der Startseite (#home-lesson-card-1..8)
         for (let i = 1; i <= 8; i++) {
-            const tab = document.getElementById(`lesson-tab-${i}`);
-            setLockVisual(tab, restricted && !isLessonAllowed(i), hide);
+            const lockedLesson = restricted && !isLessonAllowed(i);
+            setLockVisual(document.getElementById(`lesson-tab-${i}`), lockedLesson, hide);
+            setLockVisual(document.getElementById(`home-lesson-card-${i}`), lockedLesson, hide);
         }
 
         // 3. Alle 8 Spiele-Tabs aktualisieren
