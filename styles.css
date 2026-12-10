@@ -9637,6 +9637,16 @@ p {
 /* ========================================================================== */
 /* KURS-FREIGABEN (ADMIN-PANEL, SCHLOSS-ZUSTAND & SCHÜLER-VORSCHAU)           */
 /* ========================================================================== */
+.hdr-nav-dock #main-nav-bar .nav-item-clean:not(.ca-hidden) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  white-space: nowrap !important;
+}
+.hdr-nav-dock #main-nav-bar .nav-item-clean.ca-hidden,
+#lesson-mode-tabs button.ca-hidden,
+.home-lesson-chip.ca-hidden,
 .ca-hidden {
   display: none !important;
 }
@@ -9646,13 +9656,6 @@ p {
 }
 .ca-locked:hover {
   opacity: 0.58 !important;
-}
-.hdr-nav-dock #main-nav-bar .nav-item-clean {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 5px;
-  white-space: nowrap !important;
 }
 .ca-nav-lock {
   display: inline-flex;
