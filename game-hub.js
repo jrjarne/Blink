@@ -3269,6 +3269,10 @@
         const railEl = document.getElementById(isBasic ? 'ws-rail-basic-model' : 'ws-rail-advanced-model');
         if (!railEl) return;
 
+        const graphKey = isBasic ? 'basic' : 'adv';
+        const isGraph = isBasic ? modelViewState.basicView === 'graph' : modelViewState.advView === 'graph';
+        const graphIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><line x1="7.1" y1="16.9" x2="16.9" y2="7.1"></line><line x1="7.5" y1="19" x2="16.5" y2="19"></line></svg>';
+
         let subGroupHtml = '';
         if (isBasic) {
             const fullBtn = document.getElementById('btn-basic-fullspace');
@@ -3277,40 +3281,48 @@
                 <div class="g3-rail-group">
                     <div class="g3-rail-heading">Kartenraum</div>
                     <button type="button" onclick="window.BlinkWorkspaceRails.setBasicFullSpace(true)"
-                        class="g3-mode-btn g3-accent-sky ${isFull ? 'is-active' : ''}">
+                        class="g3-mode-btn g3-accent-sky ${!isGraph && isFull ? 'is-active' : ''}">
                         <span class="g3-mode-icon">${ICONS.space}</span>
                         <span class="g3-mode-name">Vollraum (180)</span>
                     </button>
                     <button type="button" onclick="window.BlinkWorkspaceRails.setBasicFullSpace(false)"
-                        class="g3-mode-btn g3-accent-cyan ${!isFull ? 'is-active' : ''}">
+                        class="g3-mode-btn g3-accent-cyan ${!isGraph && !isFull ? 'is-active' : ''}">
                         <span class="g3-mode-icon">${ICONS.deck}</span>
                         <span class="g3-mode-name">60er-Deck</span>
+                    </button>
+                    <button type="button" onclick="window.BlinkWorkspaceRails.setBasicView('graph')"
+                        class="g3-mode-btn g3-accent-emerald ${isGraph ? 'is-active' : ''}">
+                        <span class="g3-mode-icon">${graphIcon}</span>
+                        <span class="g3-mode-name">Graphen-Tool</span>
                     </button>
                 </div>
             `;
         } else {
             const { buttons } = getSourceTabButtons('adv-struct-tabs', 'adv-struct-all');
-            if (buttons.length > 0) {
-                subGroupHtml = `
-                    <div class="g3-rail-group">
-                        <div class="g3-rail-heading">Struktur · 𝔽₅³</div>
-                        ${buttons.map((btn, idx) => {
-                            const rawText = (btn.textContent || '').trim();
-                            const label = SHORT_LABELS[btn.id] || rawText;
-                            const active = isOrigBtnActive(btn);
-                            const keyArg = btn.id ? `'${btn.id}'` : String(idx);
-                            return `
-                                <button type="button" title="${escHtml(rawText)}"
-                                    onclick="window.BlinkWorkspaceRails.clickAdvStruct(${keyArg})"
-                                    class="g3-mode-btn g3-accent-purple ${active ? 'is-active' : ''}">
-                                    <span class="g3-mode-icon">${ICONS.struct}</span>
-                                    <span class="g3-mode-name">${escHtml(label)}</span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            }
+            subGroupHtml = `
+                <div class="g3-rail-group">
+                    <div class="g3-rail-heading">Struktur · 𝔽₅³</div>
+                    ${buttons.map((btn, idx) => {
+                        const rawText = (btn.textContent || '').trim();
+                        const label = SHORT_LABELS[btn.id] || rawText;
+                        const active = !isGraph && isOrigBtnActive(btn);
+                        const keyArg = btn.id ? `'${btn.id}'` : String(idx);
+                        return `
+                            <button type="button" title="${escHtml(rawText)}"
+                                onclick="window.BlinkWorkspaceRails.clickAdvStruct(${keyArg})"
+                                class="g3-mode-btn g3-accent-purple ${active ? 'is-active' : ''}">
+                                <span class="g3-mode-icon">${ICONS.struct}</span>
+                                <span class="g3-mode-name">${escHtml(label)}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                    <button type="button" onclick="window.BlinkWorkspaceRails.setAdvView('graph')"
+                        class="g3-mode-btn g3-accent-emerald ${isGraph ? 'is-active' : ''}">
+                        <span class="g3-mode-icon">${graphIcon}</span>
+                        <span class="g3-mode-name">Graphen-Tool</span>
+                    </button>
+                </div>
+            `;
         }
 
         railEl.innerHTML = `
@@ -3411,21 +3423,8 @@
             </div>
         `;
 
-        const viewItems = [
-            { id: '3d',    label: '3D-Raum' },
-            { id: 'graph', label: 'Graphen-Tool' }
-        ];
-        views.innerHTML = `
-            <div class="g3-setting-block ws-ins-block">
-                <div class="g3-setting-label !m-0">Ansicht</div>
-                <div class="g3-seg-rail ws-cam-rail">
-                    ${viewItems.map(it => `
-                        <button type="button" onclick="window.BlinkWorkspaceRails.setBasicView('${it.id}')"
-                            class="g3-seg-btn ws-cam-pill ${v === it.id ? 'is-active' : ''}">${it.label}</button>
-                    `).join('')}
-                </div>
-            </div>
-        `;
+        views.innerHTML = '';
+        views.classList.add('hidden');
 
         const { buttons: layerBtns } = getSourceTabButtons('basic-layer-tabs', 'basic-x-all');
         if (layers) {
@@ -3473,22 +3472,8 @@
             </div>
         `;
 
-        views.classList.remove('hidden');
-        const viewItems = [
-            { id: '3d',    label: '3D-Raum' },
-            { id: 'graph', label: 'Graphen-Tool' }
-        ];
-        views.innerHTML = `
-            <div class="g3-setting-block ws-ins-block">
-                <div class="g3-setting-label !m-0">Ansicht</div>
-                <div class="g3-seg-rail ws-cam-rail">
-                    ${viewItems.map(it => `
-                        <button type="button" onclick="window.BlinkWorkspaceRails.setAdvView('${it.id}')"
-                            class="g3-seg-btn ws-cam-pill ${v === it.id ? 'is-active' : ''}">${it.label}</button>
-                    `).join('')}
-                </div>
-            </div>
-        `;
+        views.innerHTML = '';
+        views.classList.add('hidden');
 
         const { buttons: layerBtns } = getSourceTabButtons('adv-layer-tabs', 'adv-x-all');
         if (layers) {
@@ -3533,6 +3518,7 @@
         }
 
         renderBasicRightInspector();
+        renderModelRail('basic-model');
         if (nextView === 'graph' && window.BlinkGraphTool && graphHost && graphIns) {
             window.BlinkGraphTool.mount('basic', graphHost, graphIns);
         } else {
@@ -3555,6 +3541,7 @@
         if (graphHost) graphHost.classList.toggle('hidden', nextView !== 'graph');
 
         renderAdvRightInspector();
+        renderModelRail('advanced-model');
         if (nextView === 'graph' && window.BlinkGraphTool && graphHost && graphIns) {
             window.BlinkGraphTool.mount('adv', graphHost, graphIns);
         } else {
@@ -3563,6 +3550,7 @@
     }
 
     function setBasicFullSpace(wantFull) {
+        if (modelViewState.basicView !== '3d') applyBasicModelView('3d', true);
         const fullBtn = document.getElementById('btn-basic-fullspace');
         const currentlyFull = isOrigBtnActive(fullBtn);
         if (currentlyFull !== Boolean(wantFull)) {
@@ -3573,6 +3561,7 @@
     }
 
     function clickAdvStruct(idOrIdx) {
+        if (modelViewState.advView !== '3d') applyAdvModelView('3d', true);
         const { buttons } = getSourceTabButtons('adv-struct-tabs', 'adv-struct-all');
         const target = typeof idOrIdx === 'string' ? document.getElementById(idOrIdx) : buttons[idOrIdx];
         if (target) target.click();

@@ -317,8 +317,10 @@
                 const edges = (k * (k - 1)) / 2;
                 return {
                     sig: `silver-cluster-${k}`,
-                    title: `Vollständiges ${k}er-Cluster`,
-                    prompt: `Baue ein vollständiges ${k}er-Cluster: ${k} Knoten, bei denen jeder mit jedem verbunden ist (${edges} Kanten).`,
+                    title: k === 3 ? '3er-Cluster (SKT)' : 'Vollständiges 4er-Cluster',
+                    prompt: k === 3
+                        ? 'Baue ein 3er-Cluster (SKT): 3 Knoten, bei denen jeder mit jedem verbunden ist (3 Kanten).'
+                        : 'Baue ein vollständiges 4er-Cluster: 4 Knoten, bei denen jeder mit jedem verbunden ist (6 Kanten).',
                     test: (_, i) => i.n === k && i.m === edges && i.isRegular && i.minDeg === k - 1
                 };
             }
@@ -348,8 +350,8 @@
             const n = pick([5, 6]);
             return {
                 sig: `silver-tri-leaf-${n}`,
-                title: `Cluster mit Anhang`,
-                prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten und ${n} Kanten, der ein 3er-Cluster enthält.`,
+                title: `SKT (3er-Cluster) mit Anhang`,
+                prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten und ${n} Kanten, der ein 3er-Cluster (SKT) enthält.`,
                 test: (inst, i) => i.n === n && i.m === n && i.isConnected && hasTriangle(inst)
             };
         }
@@ -406,8 +408,8 @@
                 const [n, m] = pick([[5, 6], [6, 7], [6, 8], [7, 9], [7, 10]]);
                 return {
                     sig: `dia-trifree-${n}-${m}`,
-                    title: `Ohne 3er-Cluster (${n}K / ${m}E)`,
-                    prompt: `Baue einen zusammenhängenden Graphen mit genau ${n} Knoten und ${m} Kanten, der kein einziges 3er-Cluster enthält.`,
+                    title: `Ohne SKT / 3er-Cluster`,
+                    prompt: `Baue einen zusammenhängenden Graphen mit genau ${n} Knoten und ${m} Kanten, der kein einziges 3er-Cluster (SKT) enthält.`,
                     test: (inst, i) => i.n === n && i.m === m && i.isConnected && !hasTriangle(inst)
                 };
             }
@@ -425,8 +427,8 @@
                 const m = pick([n, n + 1]);
                 return {
                     sig: `dia-ham-${n}-${m}`,
-                    title: `Hamilton-Weg + Cluster`,
-                    prompt: `Baue einen Graphen mit ${n} Knoten und genau ${m} Kanten, der einen Hamilton-Weg und mindestens ein 3er-Cluster besitzt.`,
+                    title: `Hamilton-Weg + SKT`,
+                    prompt: `Baue einen Graphen mit ${n} Knoten und genau ${m} Kanten, der einen Hamilton-Weg und mindestens ein 3er-Cluster (SKT) besitzt.`,
                     test: (inst, i) => i.n === n && i.m === m && hasHamiltonPath(inst) && hasTriangle(inst)
                 };
             }
@@ -435,8 +437,8 @@
             const m = n + 2;
             return {
                 sig: `dia-hub-${n}-${maxD}`,
-                title: `Knoten-Grad ${maxD} & Cluster`,
-                prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten, ${m} Kanten, Maximalgrad genau ${maxD} und mindestens einem 3er-Cluster.`,
+                title: `Max.-Grad ${maxD} & SKT`,
+                prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten, ${m} Kanten, Maximalgrad genau ${maxD} und mindestens einem 3er-Cluster (SKT).`,
                 test: (inst, i) => i.n === n && i.m === m && i.isConnected && i.maxDeg === maxD && hasTriangle(inst)
             };
         }
@@ -483,8 +485,8 @@
             const m = (3 * n) / 2;
             return {
                 sig: `chal-tfreg3-${n}`,
-                title: `Dreiecksfrei & 3-Regulär (${n}K)`,
-                prompt: `Baue einen zusammenhängenden, 3-regulären Graphen mit ${n} Knoten (${m} Kanten), der kein einziges 3er-Cluster enthält.`,
+                title: `Ohne SKT & 3-Regulär (${n}K)`,
+                prompt: `Baue einen zusammenhängenden, 3-regulären Graphen mit ${n} Knoten (${m} Kanten), der kein einziges 3er-Cluster (SKT) enthält.`,
                 test: (inst, i) => i.n === n && i.m === m && i.isConnected && i.isRegular && i.minDeg === 3 && !hasTriangle(inst)
             };
         }
@@ -492,8 +494,8 @@
         const m = n + 2;
         return {
             sig: `chal-hamtf-${n}-${m}`,
-            title: `Hamilton-Weg ohne 3er-Cluster`,
-            prompt: `Baue einen Graphen mit ${n} Knoten und ${m} Kanten (Mindestgrad ≥ 2), der einen Hamilton-Weg besitzt, aber kein 3er-Cluster enthält.`,
+            title: `Hamilton-Weg ohne SKT`,
+            prompt: `Baue einen Graphen mit ${n} Knoten und ${m} Kanten (Mindestgrad ≥ 2), der einen Hamilton-Weg besitzt, aber kein 3er-Cluster (SKT) enthält.`,
             test: (inst, i) => i.n === n && i.m === m && i.minDeg >= 2 && hasHamiltonPath(inst) && !hasTriangle(inst)
         };
     }
@@ -896,15 +898,24 @@
             const r = isCard ? 25 : 21;
 
             let cardDotColor = '';
+            let cardSvgInner = '';
             if (isCard && typeof PALETTE_Y !== 'undefined' && PALETTE_Y[nd.card[1]]) {
                 cardDotColor = PALETTE_Y[nd.card[1]].hex || '#22d3ee';
+                const strokeCol = PALETTE_Y[nd.card[1]].cardStroke || '#020617';
+                const cnt = (typeof PALETTE_X !== 'undefined' && PALETTE_X[nd.card[0]]) ? PALETTE_X[nd.card[0]].count : (nd.card[0] + 1);
+                const sym = (typeof getSymbolInnerSVG === 'function')
+                    ? `<svg x="-15" y="-9" width="16" height="16" viewBox="0 0 24 24">${getSymbolInnerSVG(nd.card[2], cardDotColor, strokeCol, 1.25)}</svg>`
+                    : '';
+                cardSvgInner = sym
+                    ? `${sym}<text x="8" y="4" text-anchor="middle" class="gt-node-label">${cnt}×</text>`
+                    : `<text y="4" text-anchor="middle" class="gt-node-label is-card">${esc(nd.label)}</text>`;
             }
 
             return `
                 <g class="gt-node ${isSel ? 'is-selected' : ''} ${isPathNode || isPathStart || isPathEnd ? 'is-path' : ''}" transform="translate(${nd.x}, ${nd.y})">
                     <circle r="${r + 5}" class="gt-node-halo"></circle>
                     <circle r="${r}" class="gt-node-circle" ${cardDotColor ? `style="stroke:${cardDotColor};"` : ''}></circle>
-                    <text y="${isCard ? 3.5 : 4}" text-anchor="middle" class="gt-node-label ${isCard ? 'is-card' : ''}">${esc(nd.label)}</text>
+                    ${isCard && cardSvgInner ? cardSvgInner : `<text y="4" text-anchor="middle" class="gt-node-label">${esc(nd.label)}</text>`}
                     ${inst.showDegrees ? `
                         <g transform="translate(${r - 3}, ${-r + 3})">
                             <circle r="8.5" class="gt-deg-badge"></circle>
@@ -1012,12 +1023,112 @@
             ? (inst.pathResult.unreachable ? 'Kein Weg vorhanden' : `Kürzester Weg: ${inst.pathResult.dist} Kanten`)
             : (inst.pathStartId ? 'Zielknoten anklicken…' : 'Start- & Zielknoten wählen');
 
+        const selNode = inst.nodes.find(nd => nd.id === inst.selectedNodeId) || null;
+        const maxYZ = key === 'adv' ? 5 : 6;
+        const curCard = (selNode && Array.isArray(selNode.card)) ? selNode.card : [1, 1, 0];
+        const cardCount = inst.nodes.filter(nd => Array.isArray(nd.card)).length;
+
+        let previewPillHtml = '';
+        if (selNode && selNode.card) {
+            const pHex = (typeof PALETTE_Y !== 'undefined' && PALETTE_Y[curCard[1]]) ? PALETTE_Y[curCard[1]].hex : '#22d3ee';
+            const pStroke = (typeof PALETTE_Y !== 'undefined' && PALETTE_Y[curCard[1]]) ? PALETTE_Y[curCard[1]].cardStroke : '#020617';
+            const pCnt = (typeof PALETTE_X !== 'undefined' && PALETTE_X[curCard[0]]) ? PALETTE_X[curCard[0]].count : (curCard[0] === 0 ? 5 : curCard[0]);
+            const pSym = typeof getSymbolInnerSVG === 'function'
+                ? `<svg width="14" height="14" viewBox="0 0 24 24">${getSymbolInnerSVG(curCard[2], pHex, pStroke, 1.2)}</svg>`
+                : '';
+            previewPillHtml = `
+                <span class="gt-card-preview-pill" style="border-color: color-mix(in srgb, ${pHex} 50%, transparent);">
+                    ${pSym}
+                    <span class="mono font-extrabold text-[11px]">${pCnt}×</span>
+                    <span class="mono text-[10px] opacity-70">(${curCard[0]},${curCard[1]},${curCard[2]})</span>
+                </span>
+            `;
+        } else if (selNode) {
+            previewPillHtml = `<span class="gt-card-preview-pill mono text-[11px] font-bold">Knoten ${esc(selNode.label)}</span>`;
+        }
+
+        const cardAssignHtml = selNode ? `
+            <div class="apple-inset-group gt-card-box">
+                <div class="gt-card-head-row">
+                    ${previewPillHtml}
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="window.BlinkGraphTool.assignRandomCard('${key}')"
+                            title="Zufällige Blink-Karte zuweisen"
+                            class="gt-mini-btn">Zufall</button>
+                        ${selNode.card ? `<button type="button" onclick="window.BlinkGraphTool.clearNodeCard('${key}')"
+                            title="Wieder als neutraler Knoten"
+                            class="gt-mini-btn">×</button>` : ''}
+                    </div>
+                </div>
+
+                <div class="gt-card-prop-row">
+                    <span class="gt-prop-lbl">Anzahl</span>
+                    <div class="g3-seg-rail flex-1 !p-[2px]">
+                        ${[1, 2, 3, 4, 0].map(xVal => {
+                            const cnt = (typeof PALETTE_X !== 'undefined' && PALETTE_X[xVal]) ? PALETTE_X[xVal].count : (xVal === 0 ? 5 : xVal);
+                            const act = selNode.card && curCard[0] === xVal;
+                            return `<button type="button" onclick="window.BlinkGraphTool.setNodeCardPart('${key}', 0, ${xVal})"
+                                class="g3-seg-btn !py-1 !px-0 text-[11px] mono ${act ? 'is-active' : ''}">${cnt}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="gt-card-prop-row">
+                    <span class="gt-prop-lbl">Farbe</span>
+                    <div class="gt-swatch-grid" style="--gt-cols:${maxYZ}">
+                        ${Array.from({ length: maxYZ }, (_, yVal) => {
+                            const hex = (typeof PALETTE_Y !== 'undefined' && PALETTE_Y[yVal]) ? PALETTE_Y[yVal].hex : '#22d3ee';
+                            const name = (typeof PALETTE_Y !== 'undefined' && PALETTE_Y[yVal]) ? PALETTE_Y[yVal].name : '';
+                            const act = selNode.card && curCard[1] === yVal;
+                            return `<button type="button" onclick="window.BlinkGraphTool.setNodeCardPart('${key}', 1, ${yVal})"
+                                title="${esc(name)}"
+                                class="gt-swatch-btn ${act ? 'is-active' : ''}"
+                                style="--sw-col:${hex}"><span style="background:${hex}"></span></button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="gt-card-prop-row">
+                    <span class="gt-prop-lbl">Symbol</span>
+                    <div class="gt-sym-grid" style="--gt-cols:${maxYZ}">
+                        ${Array.from({ length: maxYZ }, (_, zVal) => {
+                            const act = selNode.card && curCard[2] === zVal;
+                            const hex = (typeof PALETTE_Y !== 'undefined' && PALETTE_Y[curCard[1]]) ? PALETTE_Y[curCard[1]].hex : '#e2e8f0';
+                            const name = (typeof PALETTE_Z !== 'undefined' && PALETTE_Z[zVal]) ? PALETTE_Z[zVal].name : '';
+                            const svgSym = typeof getSymbolInnerSVG === 'function'
+                                ? `<svg width="15" height="15" viewBox="0 0 24 24">${getSymbolInnerSVG(zVal, hex, '#020617', 1.15)}</svg>`
+                                : String(zVal);
+                            return `<button type="button" onclick="window.BlinkGraphTool.setNodeCardPart('${key}', 2, ${zVal})"
+                                title="${esc(name)}"
+                                class="gt-sym-btn ${act ? 'is-active' : ''}">${svgSym}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            </div>
+            ${cardCount >= 2 ? `
+                <button type="button" onclick="window.BlinkGraphTool.connectMatchingCards('${key}')"
+                    class="g3-action-btn w-full !py-1.5 text-[11px] mt-1.5">
+                    Match-Kanten verbinden (${cardCount} Karten)
+                </button>
+            ` : ''}
+        ` : `
+            <div class="gt-card-empty">
+                Knoten im Graphen anklicken, um ihm eine Blink-Karte zuzuweisen.
+            </div>
+        `;
+
         inst.inspectorEl.innerHTML = `
             <div class="space-y-3.5">
-                <!-- Schwierigkeit (Elo-Slider wie in allen Modi) -->
+                <!-- Schwierigkeit (Elo-Slider mit voller Breite) -->
                 <div class="g3-setting-block ws-ins-block">
                     <div class="g3-setting-label !m-0">Aufgaben-Stufe</div>
                     ${renderEloSlider(key, inst.challengeRank)}
+                </div>
+
+                <!-- Knoten als Blink-Karte -->
+                <div class="g3-setting-block ws-ins-block">
+                    <div class="g3-setting-label !m-0">Knoten als Blink-Karte</div>
+                    ${cardAssignHtml}
                 </div>
 
                 <!-- Kompakte Analyse (nur Kursbegriffe) -->
@@ -1036,11 +1147,27 @@
                             <span class="gt-stat-v mono">${info.n ? info.components : '—'}${info.isConnected && info.n > 1 ? ' ✓' : ''}</span>
                         </div>
                         <div class="gt-stat-cell">
-                            <span class="gt-stat-k">Bipartit</span>
+                            <span class="gt-stat-k">
+                                <span>Bipartit</span>
+                                <span class="gt-info-wrap" tabindex="0" aria-label="Info zu Bipartit">
+                                    <span class="gt-info-btn">i</span>
+                                    <span class="gt-info-pop is-left" role="tooltip">
+                                        Die Knoten lassen sich in 2 Gruppen aufteilen, sodass Kanten nur zwischen den Gruppen verlaufen (kein ungerader Zyklus).
+                                    </span>
+                                </span>
+                            </span>
                             <span class="gt-stat-v ${info.isBipartite ? 'is-ok' : ''}">${info.n ? (info.isBipartite ? 'Ja' : 'Nein') : '—'}</span>
                         </div>
                         <div class="gt-stat-cell">
-                            <span class="gt-stat-k">Zyklus</span>
+                            <span class="gt-stat-k">
+                                <span>Zyklus</span>
+                                <span class="gt-info-wrap" tabindex="0" aria-label="Info zu Zyklus">
+                                    <span class="gt-info-btn">i</span>
+                                    <span class="gt-info-pop is-right" role="tooltip">
+                                        Ein geschlossener Weg über mindestens 3 Kanten, der am Startknoten endet.
+                                    </span>
+                                </span>
+                            </span>
                             <span class="gt-stat-v">${info.n ? (info.hasCycle ? 'Ja' : 'Nein') : '—'}</span>
                         </div>
                     </div>
@@ -1118,10 +1245,9 @@
         `;
     }
 
-    function render(key) {
-        const inst = getInst(key);
+    function ensureShell(key, inst) {
         if (!inst.hostEl) return;
-        const info = analyzeGraph(inst);
+        if (inst.hostEl.querySelector(`#gt-svg-${key}`)) return;
 
         const tools = [
             { id: 'move',  label: 'Knoten',  tip: 'Klick ins Leere = Knoten · Ziehen = Bewegen · Doppelklick = Umbenennen',
@@ -1136,43 +1262,70 @@
 
         inst.hostEl.innerHTML = `
             <div class="gt-stage">
-                ${renderChallengeBanner(key, inst, info)}
+                <div id="gt-challenge-${key}"></div>
                 <div class="gt-canvas-wrap">
-                    <div class="gt-toolbar">
+                    <div class="gt-toolbar" id="gt-toolbar-${key}">
                         <div class="gt-tool-group">
                             ${tools.map(t => `
-                                <button type="button" onclick="window.BlinkGraphTool.setTool('${key}', '${t.id}')"
+                                <button type="button" data-gt-tool="${t.id}" onclick="window.BlinkGraphTool.setTool('${key}', '${t.id}')"
                                     title="${t.tip}"
-                                    class="gt-tool-btn ${inst.tool === t.id ? 'is-active' : ''}">
+                                    class="gt-tool-btn">
                                     ${t.icon}
                                     <span>${t.label}</span>
                                 </button>
                             `).join('')}
                         </div>
                         <div class="gt-tool-group">
-                            <button type="button" onclick="window.BlinkGraphTool.undo('${key}')" ${inst.history.length === 0 ? 'disabled' : ''}
+                            <button type="button" id="gt-undo-${key}" onclick="window.BlinkGraphTool.undo('${key}')"
                                 title="Rückgängig" class="gt-tool-btn !px-2.5 disabled:opacity-35">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
                             </button>
                         </div>
                     </div>
 
-                    <svg id="gt-svg-${key}" class="gt-svg tool-${inst.tool}" viewBox="0 0 840 540" preserveAspectRatio="xMidYMid meet">
-                        ${renderSvgContent(inst, info)}
-                    </svg>
+                    <svg id="gt-svg-${key}" class="gt-svg" viewBox="0 0 840 540" preserveAspectRatio="xMidYMid meet"></svg>
                 </div>
 
-                <div class="gt-hint-bar mono">
-                    ${inst.tool === 'move' ? 'Klick ins Leere: Knoten setzen · Ziehen: Verschieben · Doppelklick: Umbenennen' :
-                      inst.tool === 'edge' ? 'Von Knoten A zu Knoten B ziehen oder nacheinander anklicken' :
-                      inst.tool === 'path' ? 'Start- und Zielknoten anklicken, um den kürzesten Weg zu markieren' :
-                      'Knoten oder Kante anklicken zum Entfernen'}
-                </div>
+                <div id="gt-hint-${key}" class="gt-hint-bar mono"></div>
             </div>
         `;
 
         inst.svgEl = document.getElementById(`gt-svg-${key}`);
         if (inst.svgEl) bindSvgEvents(key, inst.svgEl);
+    }
+
+    function render(key) {
+        const inst = getInst(key);
+        if (!inst.hostEl) return;
+        ensureShell(key, inst);
+        const info = analyzeGraph(inst);
+
+        const chEl = document.getElementById(`gt-challenge-${key}`);
+        if (chEl) chEl.innerHTML = renderChallengeBanner(key, inst, info);
+
+        const tbEl = document.getElementById(`gt-toolbar-${key}`);
+        if (tbEl) {
+            tbEl.querySelectorAll('[data-gt-tool]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-gt-tool') === inst.tool);
+            });
+        }
+        const undoBtn = document.getElementById(`gt-undo-${key}`);
+        if (undoBtn) undoBtn.disabled = inst.history.length === 0;
+
+        if (inst.svgEl) {
+            inst.svgEl.setAttribute('class', `gt-svg tool-${inst.tool}`);
+            inst.svgEl.innerHTML = renderSvgContent(inst, info);
+        }
+
+        const hintEl = document.getElementById(`gt-hint-${key}`);
+        if (hintEl) {
+            hintEl.textContent =
+                inst.tool === 'move' ? 'Klick ins Leere: Knoten setzen · Ziehen: Verschieben · Doppelklick: Umbenennen' :
+                inst.tool === 'edge' ? 'Von Knoten A zu Knoten B ziehen oder nacheinander anklicken' :
+                inst.tool === 'path' ? 'Start- und Zielknoten anklicken, um den kürzesten Weg zu markieren' :
+                'Knoten oder Kante anklicken zum Entfernen';
+        }
+
         renderInspector(key, info);
     }
 
@@ -1218,6 +1371,9 @@
         loadPreset(key, 'empty', true);
         if (typeof playSound === 'function') playSound('tick');
         render(key);
+        if (window.BlinkWorkspaceRails && typeof window.BlinkWorkspaceRails.syncAllRails === 'function') {
+            window.BlinkWorkspaceRails.syncAllRails();
+        }
     }
 
     function nextTask(key) {
@@ -1234,14 +1390,87 @@
         render(key);
     }
 
+    function setNodeCardPart(key, axisIdx, val) {
+        const inst = getInst(key);
+        const nd = inst.nodes.find(n => n.id === inst.selectedNodeId);
+        if (!nd) return;
+        pushHistory(inst);
+        const cur = Array.isArray(nd.card) ? [...nd.card] : [1, 1, 0];
+        cur[axisIdx] = val;
+        nd.card = cur;
+        nd.label = `(${cur[0]},${cur[1]},${cur[2]})`;
+        if (typeof playSound === 'function') playSound('tick');
+        render(key);
+    }
+
+    function assignRandomCard(key) {
+        const inst = getInst(key);
+        const nd = inst.nodes.find(n => n.id === inst.selectedNodeId);
+        if (!nd) return;
+        pushHistory(inst);
+        const isAdv = key === 'adv';
+        let card;
+        if (!isAdv && typeof CARDS_60 !== 'undefined' && Array.isArray(CARDS_60) && CARDS_60.length > 0) {
+            card = [...CARDS_60[Math.floor(Math.random() * CARDS_60.length)]];
+        } else {
+            const maxYZ = isAdv ? 5 : 6;
+            card = [Math.floor(Math.random() * 5), Math.floor(Math.random() * maxYZ), Math.floor(Math.random() * maxYZ)];
+        }
+        nd.card = card;
+        nd.label = `(${card[0]},${card[1]},${card[2]})`;
+        if (typeof playSound === 'function') playSound('tick');
+        render(key);
+    }
+
+    function clearNodeCard(key) {
+        const inst = getInst(key);
+        const nd = inst.nodes.find(n => n.id === inst.selectedNodeId);
+        if (!nd) return;
+        pushHistory(inst);
+        nd.card = null;
+        const idx = inst.nodes.indexOf(nd);
+        nd.label = `v${idx >= 0 ? idx + 1 : 1}`;
+        if (typeof playSound === 'function') playSound('tick');
+        render(key);
+    }
+
+    function connectMatchingCards(key) {
+        const inst = getInst(key);
+        const cardNodes = inst.nodes.filter(nd => Array.isArray(nd.card) && nd.card.length === 3);
+        if (cardNodes.length < 2) return;
+        pushHistory(inst);
+        let added = 0;
+        for (let i = 0; i < cardNodes.length; i++) {
+            for (let j = i + 1; j < cardNodes.length; j++) {
+                const a = cardNodes[i].card, b = cardNodes[j].card;
+                const shared = (a[0] === b[0] ? 1 : 0) + (a[1] === b[1] ? 1 : 0) + (a[2] === b[2] ? 1 : 0);
+                if (shared >= 1) {
+                    const f = cardNodes[i].id, t = cardNodes[j].id;
+                    const exists = inst.edges.some(e => (e.from === f && e.to === t) || (e.from === t && e.to === f));
+                    if (!exists) {
+                        inst.edges.push({ id: `e${inst.nextEdgeNum++}`, from: f, to: t });
+                        added++;
+                    }
+                }
+            }
+        }
+        if (typeof playSound === 'function') playSound('tick');
+        render(key);
+    }
+
     window.BlinkGraphTool = {
         mount,
         render,
+        renderSliderHTML: (key) => renderEloSlider(key, getInst(key).challengeRank),
         setTool,
         toggleOpt,
         setRank,
         nextTask,
         resetTask,
+        setNodeCardPart,
+        assignRandomCard,
+        clearNodeCard,
+        connectMatchingCards,
         loadPreset,
         circleLayout: applyCircleLayout,
         forceLayout: applyForceLayout,

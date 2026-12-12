@@ -10066,17 +10066,15 @@ p {
 }
 
 .gt-toolbar {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  max-width: calc(100% - 24px);
+  padding: 10px 12px 2px;
+  flex-shrink: 0;
 }
 .gt-tool-group {
   display: inline-flex;
@@ -10086,9 +10084,6 @@ p {
   border-radius: 9999px;
   background: var(--surface-inset);
   border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.55);
 }
 .gt-tool-btn {
   display: inline-flex;
@@ -10107,7 +10102,11 @@ p {
 }
 .gt-tool-btn:hover:not(:disabled) {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
+}
+[data-theme="academic-light"] .gt-tool-btn:hover:not(:disabled),
+[data-theme="arrakis-dune"] .gt-tool-btn:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.06);
 }
 .gt-tool-btn.is-active {
   background: var(--surface-active);
@@ -10290,11 +10289,78 @@ p {
   gap: 2px;
 }
 .gt-stat-k {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
   font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
+}
+.gt-info-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  outline: none;
+}
+.gt-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  cursor: help;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.gt-info-wrap:hover .gt-info-btn,
+.gt-info-wrap:focus-visible .gt-info-btn {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-active, rgba(255, 255, 255, 0.28));
+}
+.gt-info-pop {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  z-index: 40;
+  width: 210px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-active, rgba(255, 255, 255, 0.18));
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.gt-info-pop.is-left { left: 0; }
+.gt-info-pop.is-right { right: 0; }
+.gt-info-wrap:hover .gt-info-pop,
+.gt-info-wrap:focus-visible .gt-info-pop {
+  opacity: 1;
+  transform: translateY(0);
+}
+[data-theme="academic-light"] .gt-info-btn,
+[data-theme="arrakis-dune"] .gt-info-btn {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.16);
 }
 .gt-stat-v {
   font-size: 11.5px;
@@ -10376,6 +10442,123 @@ p {
 [data-theme="academic-light"] .gt-stat-v.is-ok,
 [data-theme="arrakis-dune"] .gt-stat-v.is-ok {
   color: #059669;
+}
+
+/* Einheitliche Blink-Karten-Auswahl im Graphen-Inspektor */
+.gt-card-box > * {
+  padding: 8px 11px !important;
+}
+.gt-card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gt-card-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary);
+}
+.gt-mini-btn {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.10));
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.gt-mini-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--border-active, rgba(255, 255, 255, 0.22));
+}
+.gt-card-prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gt-prop-lbl {
+  width: 44px;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.gt-swatch-grid,
+.gt-sym-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--gt-cols, 6), minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+}
+.gt-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.gt-swatch-btn > span {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.gt-swatch-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.gt-swatch-btn.is-active {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--sw-col, var(--border-active));
+}
+.gt-sym-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.gt-sym-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.gt-sym-btn.is-active {
+  background: var(--surface-active);
+  border-color: var(--border-active);
+}
+.gt-card-empty {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-subtle, rgba(255, 255, 255, 0.12));
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+[data-theme="academic-light"] .gt-card-preview-pill,
+[data-theme="arrakis-dune"] .gt-card-preview-pill,
+[data-theme="academic-light"] .gt-mini-btn,
+[data-theme="arrakis-dune"] .gt-mini-btn,
+[data-theme="academic-light"] .gt-sym-btn,
+[data-theme="arrakis-dune"] .gt-sym-btn {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.12);
 }
 
 /* ============================================================================
