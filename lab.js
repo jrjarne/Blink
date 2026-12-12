@@ -6313,7 +6313,7 @@ window.onload = function () {
         const el = document.getElementById('settings-last-updated');
         if (!el) return;
 
-        const FALLBACK_UPDATED_ISO = '2026-12-07T10:46:00+01:00';
+        const FALLBACK_UPDATED_ISO = '2026-12-12T11:15:00+01:00';
         const formatAndRender = (ms) => {
             if (!ms || isNaN(ms)) return;
             const d = new Date(ms);

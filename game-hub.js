@@ -2004,15 +2004,15 @@
         const activeIdx = Math.max(0, ELO_DIFF_TIERS.findIndex(t => t.id === activeId));
         const activeTier = ELO_DIFF_TIERS[activeIdx] || ELO_DIFF_TIERS[0];
         const pct = (activeIdx / (ELO_DIFF_TIERS.length - 1)) * 100;
-        const tierIdsJs = JSON.stringify(ELO_DIFF_TIERS.map(t => t.id)).replace(/"/g, "'");
+        const tiersJs = JSON.stringify(ELO_DIFF_TIERS.map(t => ({ id: t.id, label: t.label, elo: t.elo, dot: t.dot }))).replace(/"/g, "'");
         return `
-            <div class="g3-elo-slider-wrap">
+            <div class="g3-elo-slider-wrap" style="--elo-cols:${ELO_DIFF_TIERS.length}">
                 <div class="flex items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white">
                         <span class="g3-elo-dot" style="background:${activeTier.dot};box-shadow:0 0 8px ${activeTier.dot}"></span>
-                        <span>${escHtml(activeTier.label)}</span>
+                        <span class="g3-elo-name">${escHtml(activeTier.label)}</span>
                     </span>
-                    <span class="text-[11px] font-bold mono" style="color:${activeTier.dot}">${activeTier.elo} Elo</span>
+                    <span class="g3-elo-val text-[11px] font-bold mono" style="color:${activeTier.dot}">${activeTier.elo} Elo</span>
                 </div>
                 <div class="g3-elo-range-box">
                     <div class="g3-elo-track" aria-hidden="true">
@@ -2022,7 +2022,8 @@
                         aria-label="Elo-Stufe wählen"
                         style="--elo-col:${activeTier.dot};--range-fill:${pct}%"
                         class="g3-elo-range"
-                        oninput="(function(i){var ids=${tierIdsJs};${onClickFn('__ID__').replace("'__ID__'", 'ids[i]')};})(parseInt(this.value,10))">
+                        oninput="(function(el){var ts=${tiersJs};var i=parseInt(el.value,10);var t=ts[i]||ts[0];var p=(i/(ts.length-1))*100;el.style.setProperty('--elo-col',t.dot);el.style.setProperty('--range-fill',p+'%');var w=el.closest('.g3-elo-slider-wrap');if(!w)return;var f=w.querySelector('.g3-elo-track-fill');if(f){f.style.width=p+'%';f.style.background=t.dot;f.style.boxShadow='0 0 10px '+t.dot+'66';}var d=w.querySelector('.g3-elo-dot');if(d){d.style.background=t.dot;d.style.boxShadow='0 0 8px '+t.dot;}var n=w.querySelector('.g3-elo-name');if(n)n.textContent=t.label;var v=w.querySelector('.g3-elo-val');if(v){v.textContent=t.elo+' Elo';v.style.color=t.dot;}w.querySelectorAll('.g3-elo-tick').forEach(function(b,bi){b.classList.toggle('is-active',bi===i);});if(typeof playSound==='function')playSound('tick');})(this)"
+                        onchange="(function(i){var ts=${tiersJs};${onClickFn('__ID__').replace("'__ID__'", 'ts[i].id')};})(parseInt(this.value,10))">
                 </div>
                 <div class="g3-elo-ticks mono">
                     ${ELO_DIFF_TIERS.map((t, idx) => `
@@ -3038,7 +3039,7 @@
                     <div id="ws-basic-ins-views"></div>
                     <div id="ws-basic-ins-layers"></div>
                     <div id="ws-basic-ins-cam"></div>
-                    <div id="ws-basic-ins-anim" class="hidden space-y-1"></div>
+                    <div id="ws-basic-ins-graph" class="hidden"></div>
                     <div id="ws-basic-ins-opts-wrap" class="ws-ins-section">
                         <div class="g3-setting-label !m-0">3D-Optionen</div>
                         <div id="ws-basic-ins-opts-dock" class="ws-docked-opts"></div>
@@ -3056,6 +3057,11 @@
             existingChildren[0].classList.add('g3-hidden-ctrl');
         }
         existingChildren.forEach(ch => centerPane.appendChild(ch));
+
+        const basicGraphHost = document.createElement('div');
+        basicGraphHost.id = 'ws-basic-graph-host';
+        basicGraphHost.className = 'gt-host hidden';
+        centerPane.appendChild(basicGraphHost);
 
         shell.appendChild(leftRail);
         shell.appendChild(centerPane);
@@ -3160,6 +3166,7 @@
                     <div id="ws-adv-ins-layers"></div>
                     <div id="ws-adv-ins-cam"></div>
                     <div id="ws-adv-ins-cube-dock"></div>
+                    <div id="ws-adv-ins-graph" class="hidden"></div>
                     <div id="ws-adv-ins-opts-wrap" class="ws-ins-section">
                         <div class="g3-setting-label !m-0">3D-Optionen</div>
                         <div id="ws-adv-ins-opts-dock" class="ws-docked-opts"></div>
@@ -3177,6 +3184,11 @@
             existingChildren[0].classList.add('g3-hidden-ctrl');
         }
         existingChildren.forEach(ch => centerPane.appendChild(ch));
+
+        const advGraphHost = document.createElement('div');
+        advGraphHost.id = 'ws-adv-graph-host';
+        advGraphHost.className = 'gt-host hidden';
+        centerPane.appendChild(advGraphHost);
 
         shell.appendChild(leftRail);
         shell.appendChild(centerPane);
@@ -3379,47 +3391,48 @@
         const views = document.getElementById('ws-basic-ins-views');
         const layers = document.getElementById('ws-basic-ins-layers');
         const cam = document.getElementById('ws-basic-ins-cam');
-        const animDock = document.getElementById('ws-basic-ins-anim');
+        const graphIns = document.getElementById('ws-basic-ins-graph');
         const optsWrap = document.getElementById('ws-basic-ins-opts-wrap');
+        const cardWrap = document.getElementById('ws-basic-ins-card-wrap');
         if (!head || !views) return;
 
-        const curCount = document.getElementById('visible-counter')?.textContent || '60 / 60';
-        const v = modelViewState.basicView;
+        const curCount = document.getElementById('visible-counter')?.textContent || '180 / 180';
+        const v = modelViewState.basicView === 'graph' ? 'graph' : '3d';
         const show3D = v === '3d';
-        const show2D = v === 'ring' || v === 'bipartite' || v === 'matrix';
+        const showGraph = v === 'graph';
 
         head.innerHTML = `
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">Grundmodell</h2>
-                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">5×6×6 Raum · 60 Spielkarten</p>
+                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">${showGraph ? 'Graphen-Tool' : 'Grundmodell'}</h2>
+                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${showGraph ? 'Graphen zeichnen & live analysieren' : '5×6×6 Raum · Vollraum & 60er-Deck'}</p>
                 </div>
-                <span id="ws-basic-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>
+                ${show3D ? `<span id="ws-basic-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>` : '<span class="g3-stat-pill shrink-0">Interaktiv</span>'}
             </div>
         `;
 
         const viewItems = [
-            { id: '3d',        label: '3D-Raum',      full: true },
-            { id: 'ring',      label: 'Ring-Zyklus',  full: false },
-            { id: 'bipartite', label: 'Bipartit',     full: false },
-            { id: 'matrix',    label: '6×6 Matrix',   full: false },
-            { id: 'matrices',  label: '60er-Galerie', full: false }
+            { id: '3d',    label: '3D-Raum' },
+            { id: 'graph', label: 'Graphen-Tool' }
         ];
         views.innerHTML = `
             <div class="g3-setting-block ws-ins-block">
                 <div class="g3-setting-label !m-0">Ansicht</div>
-                <div class="ws-view-grid">
+                <div class="g3-seg-rail ws-cam-rail">
                     ${viewItems.map(it => `
                         <button type="button" onclick="window.BlinkWorkspaceRails.setBasicView('${it.id}')"
-                            class="g3-seg-btn ws-grid-pill ${it.full ? 'ws-grid-pill-full' : ''} ${v === it.id ? 'is-active' : ''}">${it.label}</button>
+                            class="g3-seg-btn ws-cam-pill ${v === it.id ? 'is-active' : ''}">${it.label}</button>
                     `).join('')}
                 </div>
             </div>
         `;
 
         const { buttons: layerBtns } = getSourceTabButtons('basic-layer-tabs', 'basic-x-all');
-        if (layers && layerBtns.length > 0) {
-            layers.innerHTML = renderLayerPickerHTML('basic', layerBtns);
+        if (layers) {
+            layers.classList.toggle('hidden', !show3D);
+            if (show3D && layerBtns.length > 0) {
+                layers.innerHTML = renderLayerPickerHTML('basic', layerBtns);
+            }
         }
 
         if (cam) {
@@ -3429,8 +3442,9 @@
             }
         }
 
-        if (animDock) animDock.classList.toggle('hidden', !show2D);
+        if (graphIns) graphIns.classList.toggle('hidden', !showGraph);
         if (optsWrap) optsWrap.classList.toggle('hidden', !show3D);
+        if (cardWrap) cardWrap.classList.toggle('hidden', !show3D);
     }
 
     function renderAdvRightInspector() {
@@ -3438,49 +3452,50 @@
         const views = document.getElementById('ws-adv-ins-views');
         const layers = document.getElementById('ws-adv-ins-layers');
         const cam = document.getElementById('ws-adv-ins-cam');
+        const cubeDock = document.getElementById('ws-adv-ins-cube-dock');
+        const graphIns = document.getElementById('ws-adv-ins-graph');
         const optsWrap = document.getElementById('ws-adv-ins-opts-wrap');
+        const cardWrap = document.getElementById('ws-adv-ins-card-wrap');
         if (!head || !views) return;
 
-        const curCount = document.getElementById('adv-visible-counter')?.textContent || '25 / 125';
-        const hasTheory = Boolean(document.getElementById('adv-view-theory'));
-        if (!hasTheory && modelViewState.advView !== '3d') modelViewState.advView = '3d';
-        const v = modelViewState.advView;
+        const curCount = document.getElementById('adv-visible-counter')?.textContent || '125 / 125';
+        const v = modelViewState.advView === 'graph' ? 'graph' : '3d';
         const show3D = v === '3d';
+        const showGraph = v === 'graph';
 
         head.innerHTML = `
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">Erweitert · 𝔽₅³</h2>
-                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">5×5×5 Vektorraum · 125 Karten</p>
+                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">${showGraph ? 'Graphen-Tool' : 'Erweitert · 𝔽₅³'}</h2>
+                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${showGraph ? 'Graphen zeichnen & live analysieren' : '5×5×5 Vektorraum · 125 Karten'}</p>
                 </div>
-                <span id="ws-adv-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>
+                ${show3D ? `<span id="ws-adv-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>` : '<span class="g3-stat-pill shrink-0">Interaktiv</span>'}
             </div>
         `;
 
-        views.classList.toggle('hidden', !hasTheory);
-        if (hasTheory) {
-            const viewItems = [
-                { id: '3d',     label: '3D-Raum' },
-                { id: 'theory', label: 'Theorie' }
-            ];
-            views.innerHTML = `
-                <div class="g3-setting-block ws-ins-block">
-                    <div class="g3-setting-label !m-0">Ansicht</div>
-                    <div class="g3-seg-rail ws-cam-rail">
-                        ${viewItems.map(it => `
-                            <button type="button" onclick="window.BlinkWorkspaceRails.setAdvView('${it.id}')"
-                                class="g3-seg-btn ws-cam-pill ${v === it.id ? 'is-active' : ''}">${it.label}</button>
-                        `).join('')}
-                    </div>
+        views.classList.remove('hidden');
+        const viewItems = [
+            { id: '3d',    label: '3D-Raum' },
+            { id: 'graph', label: 'Graphen-Tool' }
+        ];
+        views.innerHTML = `
+            <div class="g3-setting-block ws-ins-block">
+                <div class="g3-setting-label !m-0">Ansicht</div>
+                <div class="g3-seg-rail ws-cam-rail">
+                    ${viewItems.map(it => `
+                        <button type="button" onclick="window.BlinkWorkspaceRails.setAdvView('${it.id}')"
+                            class="g3-seg-btn ws-cam-pill ${v === it.id ? 'is-active' : ''}">${it.label}</button>
+                    `).join('')}
                 </div>
-            `;
-        } else {
-            views.innerHTML = '';
-        }
+            </div>
+        `;
 
         const { buttons: layerBtns } = getSourceTabButtons('adv-layer-tabs', 'adv-x-all');
-        if (layers && layerBtns.length > 0) {
-            layers.innerHTML = renderLayerPickerHTML('adv', layerBtns);
+        if (layers) {
+            layers.classList.toggle('hidden', !show3D);
+            if (show3D && layerBtns.length > 0) {
+                layers.innerHTML = renderLayerPickerHTML('adv', layerBtns);
+            }
         }
 
         if (cam) {
@@ -3490,65 +3505,61 @@
             }
         }
 
+        if (cubeDock) cubeDock.classList.toggle('hidden', !show3D);
+        if (graphIns) graphIns.classList.toggle('hidden', !showGraph);
         if (optsWrap) optsWrap.classList.toggle('hidden', !show3D);
+        if (cardWrap) cardWrap.classList.toggle('hidden', !show3D);
     }
 
     function applyBasicModelView(viewId, silent = false) {
-        const valid = ['3d', 'ring', 'bipartite', 'matrix', 'matrices'];
-        const nextView = valid.includes(viewId) ? viewId : '3d';
+        const nextView = viewId === 'graph' ? 'graph' : '3d';
         if (!silent && modelViewState.basicView !== nextView && typeof playSound === 'function') playSound('tick');
         modelViewState.basicView = nextView;
 
         const pane = document.getElementById('ws-basic-pane');
+        const graphHost = document.getElementById('ws-basic-graph-host');
+        const graphIns = document.getElementById('ws-basic-ins-graph');
         if (pane) {
-            pane.classList.remove('ws-mview-3d', 'ws-mview-2d', 'ws-mview-matrices');
-            if (nextView === '3d') pane.classList.add('ws-mview-3d');
-            else if (nextView === 'matrices') pane.classList.add('ws-mview-matrices');
-            else pane.classList.add('ws-mview-2d');
+            pane.classList.remove('ws-mview-3d', 'ws-mview-2d', 'ws-mview-matrices', 'ws-mview-graph');
+            pane.classList.add(nextView === 'graph' ? 'ws-mview-graph' : 'ws-mview-3d');
         }
+        if (graphHost) graphHost.classList.toggle('hidden', nextView !== 'graph');
 
-        if (nextView === 'matrices') {
-            const matBtn = document.getElementById('layout-btn-matrices');
-            if (matBtn) matBtn.click();
-            else if (typeof setLayoutMode === 'function') setLayoutMode('matrices');
-        } else {
-            const matWs = document.getElementById('basic-matrices-workspace');
-            if (matWs && !matWs.classList.contains('hidden')) {
-                const splitBtn = document.getElementById('layout-btn-split');
-                if (splitBtn) splitBtn.click();
-                else if (typeof setLayoutMode === 'function') setLayoutMode('split');
-            }
-            if (nextView === 'ring' || nextView === 'bipartite' || nextView === 'matrix') {
-                const subBtn = document.getElementById(`sub2d-btn-${nextView}`);
-                if (subBtn) subBtn.click();
-                else if (typeof set2DSubView === 'function') set2DSubView(nextView);
-            }
+        const matWs = document.getElementById('basic-matrices-workspace');
+        if (matWs && !matWs.classList.contains('hidden')) {
+            const splitBtn = document.getElementById('layout-btn-split');
+            if (splitBtn) splitBtn.click();
+            else if (typeof setLayoutMode === 'function') setLayoutMode('split');
         }
 
         renderBasicRightInspector();
-        triggerModelCanvasResize();
+        if (nextView === 'graph' && window.BlinkGraphTool && graphHost && graphIns) {
+            window.BlinkGraphTool.mount('basic', graphHost, graphIns);
+        } else {
+            triggerModelCanvasResize();
+        }
     }
 
     function applyAdvModelView(viewId, silent = false) {
-        const hasTheory = Boolean(document.getElementById('adv-view-theory'));
-        const nextView = (viewId === 'theory' && hasTheory) ? 'theory' : '3d';
+        const nextView = viewId === 'graph' ? 'graph' : '3d';
         if (!silent && modelViewState.advView !== nextView && typeof playSound === 'function') playSound('tick');
         modelViewState.advView = nextView;
 
         const pane = document.getElementById('ws-adv-pane');
+        const graphHost = document.getElementById('ws-adv-graph-host');
+        const graphIns = document.getElementById('ws-adv-ins-graph');
         if (pane) {
-            pane.classList.remove('ws-mview-3d', 'ws-mview-2d');
-            pane.classList.add(nextView === '3d' ? 'ws-mview-3d' : 'ws-mview-2d');
+            pane.classList.remove('ws-mview-3d', 'ws-mview-2d', 'ws-mview-graph');
+            pane.classList.add(nextView === 'graph' ? 'ws-mview-graph' : 'ws-mview-3d');
         }
-
-        if (nextView === 'theory') {
-            const tabBtn = document.getElementById('adv-tab-theory');
-            if (tabBtn) tabBtn.click();
-            else if (typeof setAdv2DTab === 'function') setAdv2DTab('theory');
-        }
+        if (graphHost) graphHost.classList.toggle('hidden', nextView !== 'graph');
 
         renderAdvRightInspector();
-        triggerModelCanvasResize();
+        if (nextView === 'graph' && window.BlinkGraphTool && graphHost && graphIns) {
+            window.BlinkGraphTool.mount('adv', graphHost, graphIns);
+        } else {
+            triggerModelCanvasResize();
+        }
     }
 
     function setBasicFullSpace(wantFull) {
