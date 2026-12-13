@@ -652,11 +652,12 @@ function syncPlayerNameUI() {
 window.addEventListener('DOMContentLoaded', () => syncPlayerNameUI());
 
 function getEloRankInfo(elo) {
-    if (elo >= 1950) return { tier: 'grandmaster', name: 'Grandmaster', cls: 'bg-red-500/20 text-red-200 border-red-400/60' };
-    if (elo >= 1750) return { tier: 'master', name: 'Master', cls: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/50' };
-    if (elo >= 1550) return { tier: 'diamond', name: 'Diamond', cls: 'bg-sky-500/20 text-sky-200 border-sky-400/50' };
+    if (elo >= 2300) return { tier: 'challenger', name: 'Challenger', cls: 'bg-teal-400/20 text-teal-200 border-teal-300/60' };
+    if (elo >= 1950) return { tier: 'grandmaster', name: 'Grandmaster', cls: 'bg-pink-500/20 text-pink-200 border-pink-400/60' };
+    if (elo >= 1750) return { tier: 'master', name: 'Master', cls: 'bg-purple-500/20 text-purple-200 border-purple-400/55' };
+    if (elo >= 1550) return { tier: 'diamond', name: 'Diamond', cls: 'bg-blue-500/20 text-blue-200 border-blue-400/55' };
     if (elo >= 1350) return { tier: 'emerald', name: 'Emerald', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' };
-    if (elo >= 1150) return { tier: 'platinum', name: 'Platinum', cls: 'bg-teal-500/20 text-teal-200 border-teal-400/45' };
+    if (elo >= 1150) return { tier: 'platinum', name: 'Platinum', cls: 'bg-sky-500/20 text-sky-200 border-sky-400/45' };
     if (elo >= 1000) return { tier: 'gold', name: 'Gold', cls: 'bg-amber-400/20 text-amber-200 border-amber-400/50' };
     if (elo >= 850) return { tier: 'silver', name: 'Silver', cls: 'bg-slate-400/20 text-slate-200 border-slate-300/45' };
     if (elo >= 700) return { tier: 'bronze', name: 'Bronze', cls: 'bg-orange-600/20 text-orange-300 border-orange-500/45' };
@@ -665,27 +666,30 @@ function getEloRankInfo(elo) {
 
 function getEloRankSVG(tier, size = 15) {
     const icons = {
-        iron: `<path d="M12 2.5L19 6v6.5c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6l7-3.5z" fill="#44403c" stroke="#a8a29e" stroke-width="1.5"/>
+        iron: `<path d="M12 2.5L19 6v6.5c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6l7-3.5z" fill="#44403c" stroke="#8c8582" stroke-width="1.5"/>
                        <path d="M12 5.5v12.5M8.5 9l3.5 2 3.5-2" stroke="#d6d3d1" stroke-width="1.2" fill="none" opacity="0.7"/>`,
-        bronze: `<path d="M12 2.2L19.5 6v6.5c0 4.3-3.1 7.7-7.5 9.3-4.4-1.6-7.5-5-7.5-9.3V6L12 2.2z" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.5"/>
+        bronze: `<path d="M12 2.2L19.5 6v6.5c0 4.3-3.1 7.7-7.5 9.3-4.4-1.6-7.5-5-7.5-9.3V6L12 2.2z" fill="#7c2d12" stroke="#cd7f32" stroke-width="1.5"/>
                          <polygon points="12,6 15.5,12 12,17.5 8.5,12" fill="#d97706" stroke="#fde68a" stroke-width="1"/>`,
-        silver: `<path d="M4 7.5l3 2.5-2 3.5L12 21.5l7-8-2-3.5 3-2.5-5.5 1L12 3 9.5 8.5 4 7.5z" fill="#475569" stroke="#e2e8f0" stroke-width="1.3" stroke-linejoin="round"/>
+        silver: `<path d="M4 7.5l3 2.5-2 3.5L12 21.5l7-8-2-3.5 3-2.5-5.5 1L12 3 9.5 8.5 4 7.5z" fill="#475569" stroke="#9cb8cc" stroke-width="1.3" stroke-linejoin="round"/>
                          <polygon points="12,7.5 15,12 12,16.5 9,12" fill="#cbd5e1"/>`,
-        gold: `<path d="M3.5 7l4 2.5L12 2.5l4.5 7 4-2.5-2 7.5L12 21.5l-6.5-7L3.5 7z" fill="#a16207" stroke="#fde047" stroke-width="1.4" stroke-linejoin="round"/>
+        gold: `<path d="M3.5 7l4 2.5L12 2.5l4.5 7 4-2.5-2 7.5L12 21.5l-6.5-7L3.5 7z" fill="#a16207" stroke="#eab308" stroke-width="1.4" stroke-linejoin="round"/>
                        <polygon points="12,7 15.5,12 12,17 8.5,12" fill="#facc15" stroke="#fef9c3" stroke-width="1"/>`,
-        platinum: `<path d="M2.5 7.5L7 10l5-7.5L17 10l4.5-2.5-3 7.5L12 21.5 5.5 15l-3-7.5z" fill="#0f766e" stroke="#5eead4" stroke-width="1.4" stroke-linejoin="round"/>
-                           <polygon points="12,6.5 16,12 12,17.5 8,12" fill="#2dd4bf" stroke="#ccfbf1" stroke-width="1"/>`,
+        platinum: `<path d="M2.5 7.5L7 10l5-7.5L17 10l4.5-2.5-3 7.5L12 21.5 5.5 15l-3-7.5z" fill="#0369a1" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+                           <polygon points="12,6.5 16,12 12,17.5 8,12" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>`,
         emerald: `<path d="M3 8l4.5 1.5L12 2.5l4.5 7L21 8l-2.5 7.5L12 21.5 5.5 15.5 3 8z" fill="#065f46" stroke="#34d399" stroke-width="1.4" stroke-linejoin="round"/>
                           <polygon points="12,5.5 16.2,10.5 14.5,16.5 9.5,16.5 7.8,10.5" fill="#10b981" stroke="#a7f3d0" stroke-width="1.1"/>`,
-        diamond: `<path d="M2 8.5L6.5 9.5 12 2.2l5.5 7.3 4.5-1-3.2 7L12 21.8 5.2 15.5 2 8.5z" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.4" stroke-linejoin="round"/>
-                          <polygon points="12,5.5 16.5,11.5 12,18 7.5,11.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/>
+        diamond: `<path d="M2 8.5L6.5 9.5 12 2.2l5.5 7.3 4.5-1-3.2 7L12 21.8 5.2 15.5 2 8.5z" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4" stroke-linejoin="round"/>
+                          <polygon points="12,5.5 16.5,11.5 12,18 7.5,11.5" fill="#4f8df9" stroke="#dbeafe" stroke-width="1.2"/>
                           <path d="M7.5 11.5h9M12 5.5v12.5" stroke="#ffffff" stroke-width="0.8" opacity="0.65"/>`,
-        master: `<path d="M2 7l4.5 3L9 4.5l3 3.5 3-3.5L17.5 10 22 7l-3 8.5L12 22l-7-6.5L2 7z" fill="#6b21a8" stroke="#e879f9" stroke-width="1.4" stroke-linejoin="round"/>
-                         <polygon points="12,7.5 16,12.5 12,18 8,12.5" fill="#c084fc" stroke="#fae8ff" stroke-width="1.1"/>
+        master: `<path d="M2 7l4.5 3L9 4.5l3 3.5 3-3.5L17.5 10 22 7l-3 8.5L12 22l-7-6.5L2 7z" fill="#6b21a8" stroke="#c084fc" stroke-width="1.4" stroke-linejoin="round"/>
+                         <polygon points="12,7.5 16,12.5 12,18 8,12.5" fill="#a855f7" stroke="#f3e8ff" stroke-width="1.1"/>
                          <circle cx="12" cy="12.5" r="2.2" fill="#ffffff"/>`,
-        grandmaster: `<path d="M1.5 6.5l5 3.2L9 3.5l3 3.5 3-3.5 2.5 6.2 5-3.2-3 9.2L12 22.2 4.5 15.7 1.5 6.5z" fill="#991b1b" stroke="#fbbf24" stroke-width="1.4" stroke-linejoin="round"/>
-                              <polygon points="12,6.5 16.5,12 12,18.2 7.5,12" fill="#ef4444" stroke="#fef08a" stroke-width="1.2"/>
-                              <polygon points="12,9.2 14.2,12 12,14.8 9.8,12" fill="#fef08a"/>`
+        grandmaster: `<path d="M1.5 6.5l5 3.2L9 3.5l3 3.5 3-3.5 2.5 6.2 5-3.2-3 9.2L12 22.2 4.5 15.7 1.5 6.5z" fill="#831843" stroke="#f472b6" stroke-width="1.4" stroke-linejoin="round"/>
+                              <polygon points="12,6.5 16.5,12 12,18.2 7.5,12" fill="#d63384" stroke="#fbcfe8" stroke-width="1.2"/>
+                              <polygon points="12,9.2 14.2,12 12,14.8 9.8,12" fill="#fdf2f8"/>`,
+        challenger: `<path d="M1.2 6l5 3.4L9 2.8l3 4 3-4 2.8 6.6 5-3.4-3.2 9.8L12 22.5 4.4 15.8 1.2 6z" fill="#0f766e" stroke="#fde047" stroke-width="1.4" stroke-linejoin="round"/>
+                             <polygon points="12,6 16.8,12 12,18.4 7.2,12" fill="#2dd4bf" stroke="#fef9c3" stroke-width="1.2"/>
+                             <polygon points="12,8.8 14.4,12 12,15.2 9.6,12" fill="#ffffff"/>`
     };
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="overflow:visible">${icons[tier] || icons.iron}</svg>`;
 }
@@ -714,7 +718,8 @@ const ELO_RANK_TIERS = [
     { tier: 'emerald', name: 'Emerald', range: '1350 – 1549 Elo', min: 1350, max: 1549 },
     { tier: 'diamond', name: 'Diamond', range: '1550 – 1749 Elo', min: 1550, max: 1749 },
     { tier: 'master', name: 'Master', range: '1750 – 1949 Elo', min: 1750, max: 1949 },
-    { tier: 'grandmaster', name: 'Grandmaster', range: '≥ 1950 Elo', min: 1950, max: Infinity }
+    { tier: 'grandmaster', name: 'Grandmaster', range: '1950 – 2299 Elo', min: 1950, max: 2299 },
+    { tier: 'challenger', name: 'Challenger', range: '≥ 2300 Elo', min: 2300, max: Infinity }
 ];
 
 function toggleEloOverviewModal() {
@@ -759,7 +764,7 @@ function renderEloOverviewModal() {
         const isPlayer = t.tier === pTier;
         const isAI = activeAI && t.tier === aiTier;
         const isReached = idx < pIdx;
-        const barH = 38 + idx * 14; // sichtbar aufsteigend von 38px (Iron) bis 150px (Grandmaster)
+        const barH = 34 + idx * 12; // sichtbar aufsteigend von 34px (Iron) bis 142px (Challenger)
         const shortRange = t.range.replace(' Elo', '');
         return `
             <div class="elo-step-col ${isPlayer ? 'is-player' : ''} ${isReached ? 'is-reached' : ''}">
@@ -987,8 +992,9 @@ function triggerRankUpChoreography({ oldTier, oldName, newTier, newName, beforeE
     ov.classList.add('is-open');
 
     const tierAccentMap = {
-        iron: '#94a3b8', bronze: '#fb923c', silver: '#e2e8f0', gold: '#facc15',
-        platinum: '#22d3ee', emerald: '#34d399', diamond: '#60a5fa', master: '#c084fc', grandmaster: '#fb7185'
+        iron: '#8c8582', bronze: '#cd7f32', silver: '#9cb8cc', gold: '#eab308',
+        platinum: '#38bdf8', emerald: '#10b981', diamond: '#4f8df9', master: '#a855f7',
+        grandmaster: '#d63384', challenger: '#2dd4bf'
     };
     const accent = tierAccentMap[newTier] || '#22d3ee';
     ov.style.setProperty('--rankup-accent', accent);

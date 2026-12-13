@@ -8136,46 +8136,55 @@ body[data-page="ai"] {
   color: #be123c;
 }
 
-/* 5-Stufen-Elo-Slider (alle Modi mit Schwierigkeitsgrad) */
+/* 6-Stufen-Elo-Slider (alle Modi mit Schwierigkeitsgrad) */
 .g3-elo-slider-wrap {
-  padding: 9px 11px 8px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 11px 13px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .g3-elo-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.g3-elo-val {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 .g3-elo-range-box {
   position: relative;
   display: flex;
   align-items: center;
-  width: calc(((var(--elo-cols, 6) - 1) / var(--elo-cols, 6)) * 100% + 16px);
-  margin: 0 auto;
-  height: 20px;
+  width: 100%;
+  margin: 0;
+  height: 22px;
 }
 .g3-elo-track {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 0;
+  right: 0;
   top: 50%;
-  height: 5px;
+  height: 6px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
   pointer-events: none;
 }
 .g3-elo-track-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 0.16s ease, background-color 0.16s ease;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
 }
 [data-theme] input[type="range"].g3-elo-range,
 input[type="range"].g3-elo-range {
@@ -8210,34 +8219,40 @@ input[type="range"].g3-elo-range::-moz-range-track {
 input[type="range"].g3-elo-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px !important;
-  height: 16px !important;
-  margin-top: 0 !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -1px !important;
   border-radius: 999px;
   background: #ffffff !important;
-  border: 2.5px solid var(--elo-col, #38bdf8) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+  border: 3px solid var(--elo-col, #2dd4bf) !important;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 0 0 3px color-mix(in srgb, var(--elo-col, #2dd4bf) 22%, transparent) !important;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
 }
 [data-theme] input[type="range"].g3-elo-range:hover::-webkit-slider-thumb,
 input[type="range"].g3-elo-range:hover::-webkit-slider-thumb {
-  transform: scale(1.14);
+  transform: scale(1.16);
 }
 [data-theme] input[type="range"].g3-elo-range::-moz-range-thumb,
 input[type="range"].g3-elo-range::-moz-range-thumb {
-  width: 16px !important;
-  height: 16px !important;
+  width: 18px !important;
+  height: 18px !important;
   border-radius: 999px;
   background: #ffffff !important;
-  border: 2.5px solid var(--elo-col, #38bdf8) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+  border: 3px solid var(--elo-col, #2dd4bf) !important;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 0 0 3px color-mix(in srgb, var(--elo-col, #2dd4bf) 22%, transparent) !important;
   cursor: pointer;
 }
 .g3-elo-ticks {
-  display: grid;
-  grid-template-columns: repeat(var(--elo-cols, 6), minmax(0, 1fr));
-  gap: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
 }
 
 /* Blink-Arena Lobby: Obere Gegner-Leiste & untere Spieler-Leiste vor Spielstart ausblenden */
@@ -8252,10 +8267,17 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
   font-size: 9.5px;
   font-weight: 600;
   color: var(--text-secondary);
-  opacity: 0.65;
+  opacity: 0.62;
   cursor: pointer;
   text-align: center;
-  transition: opacity 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+  transition: opacity 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+.g3-elo-tick:first-child {
+  text-align: left;
+}
+.g3-elo-tick:last-child {
+  text-align: right;
 }
 .g3-elo-tick:hover {
   opacity: 1;
@@ -8263,7 +8285,7 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
 }
 .g3-elo-tick.is-active {
   opacity: 1;
-  color: var(--text-primary);
+  color: var(--elo-col, var(--text-primary));
   font-weight: 800;
 }
 [data-theme="academic-light"] .g3-elo-slider-wrap,
@@ -10889,5 +10911,941 @@ select,
   .g3-rail-card,
   .g3-right-card {
     box-shadow: none !important;
+  }
+}
+
+
+/* ============================================================================
+   STARTSEITE · APPLE DESIGN SYSTEM (1 AKZENTFARBE PRO THEME · KEIN SCROLLEN)
+   ============================================================================ */
+:root,
+[data-theme="onyx-oled"] {
+  --apple-ink: #f5f5f7;
+  --apple-sub: #a1a1a6;
+  --apple-surface: rgba(28, 28, 32, 0.76);
+  --apple-surface-hover: rgba(38, 38, 44, 0.90);
+  --apple-border: rgba(255, 255, 255, 0.085);
+  --apple-border-hover: rgba(255, 255, 255, 0.16);
+  --apple-chip-bg: rgba(255, 255, 255, 0.04);
+  --apple-chip-hover: rgba(255, 255, 255, 0.085);
+  /* Dark Theme (Onyx OLED): Pastelllila */
+  --apple-accent: #d6c4ff;
+  --apple-accent-soft: rgba(214, 196, 255, 0.13);
+  --apple-accent-halo: rgba(214, 196, 255, 0.22);
+  --apple-link: var(--apple-accent);
+  --apple-btn-bg: #f5f5f7;
+  --apple-btn-fg: #1d1d1f;
+  --apple-shadow: 0 16px 38px -20px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --apple-shadow-hover: 0 24px 50px -20px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+[data-theme="foerde-midnight"] {
+  /* Förde Midnight: Pastell-Eisblau / Periwinkle */
+  --apple-accent: #b8d4ff;
+  --apple-accent-soft: rgba(184, 212, 255, 0.13);
+  --apple-accent-halo: rgba(184, 212, 255, 0.22);
+  --apple-link: var(--apple-accent);
+}
+[data-theme="academic-light"] {
+  --apple-ink: #1d1d1f;
+  --apple-sub: #6e6e73;
+  --apple-surface: #ffffff;
+  --apple-surface-hover: #ffffff;
+  --apple-border: rgba(0, 0, 0, 0.06);
+  --apple-border-hover: rgba(0, 0, 0, 0.12);
+  --apple-chip-bg: #f6f5f9;
+  --apple-chip-hover: #eeebf5;
+  /* Academic Light: Sanftes Violett-Lavendel */
+  --apple-accent: #7c67b8;
+  --apple-accent-soft: rgba(124, 103, 184, 0.10);
+  --apple-accent-halo: rgba(124, 103, 184, 0.16);
+  --apple-link: var(--apple-accent);
+  --apple-btn-bg: #1d1d1f;
+  --apple-btn-fg: #ffffff;
+  --apple-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --apple-shadow-hover: 0 18px 40px -16px rgba(0, 0, 0, 0.13), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+[data-theme="arrakis-dune"] {
+  --apple-ink: #241911;
+  --apple-sub: #6e5a49;
+  --apple-surface: rgba(255, 251, 245, 0.88);
+  --apple-surface-hover: #fffdf9;
+  --apple-border: rgba(120, 82, 48, 0.12);
+  --apple-border-hover: rgba(120, 82, 48, 0.24);
+  --apple-chip-bg: rgba(120, 82, 48, 0.055);
+  --apple-chip-hover: rgba(120, 82, 48, 0.10);
+  /* Arrakis Dune: Warmes Terrakotta-Kupfer */
+  --apple-accent: #c26a3d;
+  --apple-accent-soft: rgba(194, 106, 61, 0.12);
+  --apple-accent-halo: rgba(194, 106, 61, 0.18);
+  --apple-link: var(--apple-accent);
+  --apple-btn-bg: #241911;
+  --apple-btn-fg: #faf3e8;
+  --apple-shadow: 0 12px 30px -18px rgba(72, 46, 22, 0.15);
+  --apple-shadow-hover: 0 20px 42px -18px rgba(72, 46, 22, 0.22);
+}
+[data-theme="gargantua-interstellar"] {
+  --apple-ink: #f5f2eb;
+  --apple-sub: #a69d8e;
+  --apple-surface: rgba(24, 21, 18, 0.82);
+  --apple-surface-hover: rgba(34, 29, 25, 0.92);
+  --apple-border: rgba(255, 245, 230, 0.09);
+  --apple-border-hover: rgba(243, 201, 139, 0.24);
+  /* Gargantua Interstellar: Warmes Pastell-Bernstein */
+  --apple-accent: #f3c98b;
+  --apple-accent-soft: rgba(243, 201, 139, 0.13);
+  --apple-accent-halo: rgba(243, 201, 139, 0.22);
+  --apple-link: var(--apple-accent);
+  --apple-btn-bg: #f5f2eb;
+  --apple-btn-fg: #12100e;
+}
+[data-theme="kachow-cars"] {
+  --apple-ink: #f5f5f7;
+  --apple-sub: #a1a1aa;
+  --apple-surface: rgba(24, 24, 28, 0.84);
+  --apple-surface-hover: rgba(34, 34, 40, 0.94);
+  /* Kachow Cars: Sanftes Pastell-Korallenrot */
+  --apple-accent: #f28b96;
+  --apple-accent-soft: rgba(242, 139, 150, 0.13);
+  --apple-accent-halo: rgba(242, 139, 150, 0.22);
+  --apple-link: var(--apple-accent);
+  --apple-btn-bg: #f5f5f7;
+  --apple-btn-fg: #111114;
+}
+
+#page-home.apple-home-page {
+  height: 100%;
+  overflow: hidden !important;
+  background: transparent !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 4vh, 44px) clamp(22px, 4.5vw, 56px) clamp(26px, 4.5vh, 48px) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+}
+#page-home.apple-home-page.hidden {
+  display: none !important;
+}
+#page-home.apple-home-page::before {
+  display: none !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 72% 30%, var(--apple-accent-soft), transparent 72%),
+    radial-gradient(ellipse 56% 42% at 20% 8%, var(--apple-accent-soft), transparent 74%);
+}
+.hdr-bar {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+.apple-home-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-height: 760px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(20px, 4vh, 48px);
+}
+
+/* Offener Apple-Keynote-Hero (großzügig zentriert ohne Scrollen) */
+.apple-home-hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(8px, 2vh, 24px) 4px 0;
+}
+.apple-home-title {
+  font-size: clamp(2.25rem, 4.5vw, 3.55rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  color: var(--apple-ink);
+}
+.apple-home-subtitle {
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.56;
+  color: var(--apple-sub);
+  max-width: 465px;
+  font-weight: 400;
+}
+.apple-home-cta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 6px;
+}
+.apple-home-btn-primary {
+  padding: 11px 24px;
+  border-radius: 9999px;
+  background: var(--apple-btn-bg);
+  color: var(--apple-btn-fg);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.apple-home-btn-primary:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+.apple-home-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--apple-link);
+  padding: 6px 2px;
+}
+.apple-home-link-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Hero-3D-Bühne im Pastell-Apple-Stil (bewusst größer & präsenter) */
+#page-home.apple-home-page #hero-3d-wrapper {
+  height: clamp(260px, 39vh, 360px) !important;
+  overflow: visible;
+}
+#page-home.apple-home-page #hero-3d-wrapper::before {
+  width: 360px;
+  height: 270px;
+  background: radial-gradient(ellipse at 50% 50%, var(--apple-accent-halo) 0%, transparent 72%) !important;
+  filter: blur(28px);
+}
+@media (min-width: 1024px) {
+  #page-home.apple-home-page #hero-3d-wrapper .hero-card-group {
+    scale: 1.18;
+  }
+}
+.apple-hero-badge {
+  background: var(--apple-surface);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-sub);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+}
+
+/* 3 Typografische Big-Links (tief & ruhig unten verankert) */
+.apple-biglinks-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  border-top: 1px solid var(--apple-border);
+  padding: clamp(20px, 3vh, 30px) 4px 4px;
+  flex-shrink: 0;
+}
+.apple-biglink-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+  background: transparent !important;
+  border: none !important;
+}
+.apple-biglink-bar {
+  width: 28px;
+  height: 3px;
+  border-radius: 9999px;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.apple-biglink-item:hover .apple-biglink-bar {
+  width: 68px;
+}
+.apple-biglink-head {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.apple-biglink-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--apple-ink);
+}
+.apple-biglink-arrow {
+  font-size: 1rem;
+  font-weight: 500;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.apple-biglink-item:hover .apple-biglink-arrow {
+  transform: translate(3px, -3px);
+}
+.apple-biglink-desc {
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--apple-sub);
+  max-width: 260px;
+}
+
+/* Einheitliche Theme-Akzentfarbe für alle 3 Big-Links */
+.apple-biglink-bar {
+  background: var(--apple-accent);
+}
+.apple-biglink-arrow {
+  color: var(--apple-accent);
+}
+
+/* Kursreihe im äquivalenten boxenfreien Typo-Stil */
+.apple-home-lessons-open {
+  border-top: 1px solid var(--apple-border);
+  padding: clamp(14px, 2vh, 20px) 4px 4px;
+  flex-shrink: 0;
+}
+.apple-lessons-heading {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--apple-sub);
+}
+.apple-lessons-sub {
+  font-size: 11px;
+  color: var(--apple-sub);
+  opacity: 0.75;
+}
+#page-home.apple-home-page .home-lesson-chip {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--apple-border) !important;
+  border-radius: 0 !important;
+  padding: clamp(9px, 1.3vh, 12px) 2px !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+#page-home.apple-home-page .home-lesson-chip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--apple-lavender);
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+}
+#page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover::after {
+  width: 48%;
+}
+#page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover .home-lesson-num,
+#page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover .home-lesson-arrow {
+  color: var(--apple-lavender) !important;
+  opacity: 1;
+}
+
+/* Nur auf sehr kleinen Smartphones wieder scrollbar machen, damit nichts abgeschnitten wird */
+@media (max-width: 767px), (max-height: 600px) {
+  #page-home.apple-home-page {
+    overflow-y: auto !important;
+    align-items: flex-start;
+    padding: 16px 16px 32px !important;
+  }
+  .apple-home-container {
+    height: auto;
+    max-height: none;
+  }
+  .apple-biglinks-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  #page-home.apple-home-page #hero-3d-wrapper {
+    height: 205px !important;
+  }
+}
+
+/* ============================================================================ */
+/* INTERAKTIVER LIVE-SPOTLIGHT WEBSITE-GUIDE (HAPTISCH & IN-PLACE)              */
+/* ============================================================================ */
+
+.guide-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.guide-root.is-active {
+  opacity: 1;
+}
+
+.guide-backdrop-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+}
+
+.guide-backdrop-fill {
+  fill: rgba(4, 6, 14, 0.68);
+}
+
+html[data-theme="academic-light"] .guide-backdrop-fill,
+html[data-theme="arrakis-dune"] .guide-backdrop-fill {
+  fill: rgba(15, 23, 42, 0.42);
+}
+
+.guide-spot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  border: 2px solid var(--apple-accent, #d6c4ff);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--apple-accent, #d6c4ff) 20%, transparent),
+    0 0 24px color-mix(in srgb, var(--apple-accent, #d6c4ff) 28%, transparent);
+  transition:
+    top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.28s ease,
+    opacity 0.22s ease;
+}
+
+.guide-spot.is-celebrate {
+  border-color: #34d399;
+  box-shadow:
+    0 0 0 5px rgba(52, 211, 153, 0.26),
+    0 0 28px rgba(52, 211, 153, 0.36);
+}
+
+.guide-card {
+  position: fixed;
+  z-index: 9995;
+  width: min(336px, calc(100vw - 24px));
+  pointer-events: auto;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 26%, var(--apple-border, rgba(255, 255, 255, 0.14)));
+  background: rgba(12, 14, 22, 0.92);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  color: #f8fafc;
+  box-shadow:
+    0 20px 52px -12px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transition:
+    top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="academic-light"] .guide-card,
+html[data-theme="arrakis-dune"] .guide-card {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  box-shadow:
+    0 22px 54px -14px rgba(15, 23, 42, 0.26),
+    0 0 0 1px rgba(15, 23, 42, 0.06) inset;
+}
+
+.guide-progress-track {
+  height: 3px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="academic-light"] .guide-progress-track,
+html[data-theme="arrakis-dune"] .guide-progress-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.guide-progress-fill {
+  height: 100%;
+  width: 11%;
+  background: var(--apple-accent, #d6c4ff);
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 8px;
+}
+
+.guide-meta-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-step-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: var(--apple-accent-soft, rgba(214, 196, 255, 0.16));
+  color: var(--apple-accent, #d6c4ff);
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 32%, transparent);
+}
+
+.guide-area-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.guide-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+html[data-theme="academic-light"] .guide-close-btn,
+html[data-theme="arrakis-dune"] .guide-close-btn {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.guide-close-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.06);
+}
+
+.guide-card-body {
+  padding: 2px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.guide-card-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.78;
+  margin: 0;
+}
+
+.guide-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme="academic-light"] .guide-card-foot,
+html[data-theme="arrakis-dune"] .guide-card-foot {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.guide-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.guide-dot-btn {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.22;
+  cursor: pointer;
+  transition: width 0.25s ease, opacity 0.22s ease, background-color 0.22s ease;
+}
+
+.guide-dot-btn:hover {
+  opacity: 0.55;
+}
+
+.guide-dot-btn.is-current {
+  width: 18px;
+  opacity: 1;
+  background: var(--apple-accent, #d6c4ff);
+}
+
+.guide-dot-btn.is-tried {
+  opacity: 0.72;
+  background: #34d399;
+}
+
+.guide-nav-btn {
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.18s ease, background-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.guide-nav-btn:active {
+  transform: scale(0.96);
+}
+
+.guide-nav-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+}
+
+html[data-theme="academic-light"] .guide-nav-secondary,
+html[data-theme="arrakis-dune"] .guide-nav-secondary {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.guide-nav-secondary:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.guide-nav-primary {
+  border: none;
+  background: var(--apple-accent, #d6c4ff);
+  color: #0b0d14;
+}
+
+html[data-theme="academic-light"] .guide-nav-primary,
+html[data-theme="arrakis-dune"] .guide-nav-primary {
+  color: #ffffff;
+}
+
+.guide-nav-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ============================================================================ */
+/* REITER SPIELEN: EINHEITLICHE GRÖSSE, STIL & TRANSPARENZ FÜR ALLE VORSCHAUEN  */
+/* ============================================================================ */
+
+#game-lobby-overlay,
+#vh-lobby-overlay,
+.g3-puzzle-lobby-overlay {
+  padding: 20px 24px !important;
+  background: rgba(6, 10, 20, 0.84) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#game-lobby-overlay > div,
+#vh-lobby-overlay > div,
+.g3-puzzle-lobby-overlay > div {
+  margin: auto 0 !important;
+}
+
+#game-lobby-overlay .arena-demo-stage + div,
+#vh-lobby-overlay .arena-demo-stage + div,
+.g3-puzzle-lobby-overlay .arena-demo-stage + div {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+html[data-theme="onyx-oled"] #game-lobby-overlay,
+html[data-theme="onyx-oled"] #vh-lobby-overlay,
+html[data-theme="onyx-oled"] .g3-puzzle-lobby-overlay {
+  background: rgba(8, 8, 12, 0.84) !important;
+}
+
+html[data-theme="academic-light"] #game-lobby-overlay,
+html[data-theme="academic-light"] #vh-lobby-overlay,
+html[data-theme="academic-light"] .g3-puzzle-lobby-overlay,
+html[data-theme="arrakis-dune"] #game-lobby-overlay,
+html[data-theme="arrakis-dune"] #vh-lobby-overlay,
+html[data-theme="arrakis-dune"] .g3-puzzle-lobby-overlay {
+  background: rgba(252, 249, 244, 0.86) !important;
+}
+
+.arena-demo-stage,
+.arena-demo-stage.is-cluster,
+.arena-demo-stage.is-amber,
+.arena-demo-stage.is-emerald,
+.arena-demo-stage.is-purple,
+.arena-demo-stage.is-sky,
+.arena-demo-stage.is-rose {
+  width: 100%;
+  min-height: 336px;
+  height: 336px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, color-mix(in srgb, var(--apple-accent, #d6c4ff) 11%, transparent), transparent 72%),
+    rgba(10, 14, 24, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -18px rgba(0, 0, 0, 0.68) !important;
+}
+
+html[data-theme="onyx-oled"] .arena-demo-stage,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-cluster,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-amber,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-emerald,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-purple,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-sky,
+html[data-theme="onyx-oled"] .arena-demo-stage.is-rose {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, color-mix(in srgb, var(--apple-accent, #d6c4ff) 10%, transparent), transparent 72%),
+    rgba(14, 14, 18, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html[data-theme="academic-light"] .arena-demo-stage,
+html[data-theme="academic-light"] .arena-demo-stage.is-cluster,
+html[data-theme="academic-light"] .arena-demo-stage.is-amber,
+html[data-theme="academic-light"] .arena-demo-stage.is-emerald,
+html[data-theme="academic-light"] .arena-demo-stage.is-purple,
+html[data-theme="academic-light"] .arena-demo-stage.is-sky,
+html[data-theme="academic-light"] .arena-demo-stage.is-rose,
+html[data-theme="arrakis-dune"] .arena-demo-stage,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-cluster,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-amber,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-emerald,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-purple,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-sky,
+html[data-theme="arrakis-dune"] .arena-demo-stage.is-rose {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, color-mix(in srgb, var(--apple-accent, #7c67b8) 8%, transparent), transparent 72%),
+    rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(24, 24, 27, 0.10) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 28px -16px rgba(15, 23, 42, 0.14) !important;
+}
+
+@media (max-width: 639px) {
+  .arena-demo-stage,
+  .arena-demo-stage.is-cluster,
+  .arena-demo-stage.is-amber,
+  .arena-demo-stage.is-emerald,
+  .arena-demo-stage.is-purple,
+  .arena-demo-stage.is-sky,
+  .arena-demo-stage.is-rose {
+    min-height: 296px;
+    height: auto;
+    padding: 12px;
+  }
+}
+
+/* ============================================================================ */
+/* 2. THEME-AKZENTFARBE (--apple-accent) WEBSITE-WEIT AUF UNTERSEITEN           */
+/* ============================================================================ */
+
+#main-nav-bar .nav-item-clean.text-cyan-400,
+#main-nav-bar .nav-item-clean.font-bold {
+  color: var(--apple-accent, #d6c4ff) !important;
+}
+
+#nav-indicator {
+  background: color-mix(in srgb, var(--apple-accent, #d6c4ff) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 32%, transparent) !important;
+  box-shadow: 0 4px 16px -6px color-mix(in srgb, var(--apple-accent, #d6c4ff) 36%, transparent) !important;
+}
+
+.sliding-pill-cyan {
+  background: color-mix(in srgb, var(--apple-accent, #d6c4ff) 22%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 42%, transparent) !important;
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--apple-accent, #d6c4ff) 40%, transparent) !important;
+}
+
+#ws-rail-basic-model .g3-mode-btn.is-active,
+#ws-rail-advanced-model .g3-mode-btn.is-active,
+#ws-rail-lab .g3-mode-btn.is-active,
+#ws-rail-lesson .g3-mode-btn.is-active {
+  background: color-mix(in srgb, var(--apple-accent, #d6c4ff) 15%, transparent) !important;
+  border-color: color-mix(in srgb, var(--apple-accent, #d6c4ff) 42%, transparent) !important;
+  box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--apple-accent, #d6c4ff) 45%, transparent) !important;
+}
+
+#ws-rail-basic-model .g3-mode-btn.is-active .g3-mode-icon,
+#ws-rail-advanced-model .g3-mode-btn.is-active .g3-mode-icon,
+#ws-rail-lab .g3-mode-btn.is-active .g3-mode-icon,
+#ws-rail-lesson .g3-mode-btn.is-active .g3-mode-icon {
+  color: var(--apple-accent, #d6c4ff) !important;
+}
+
+.modal-pill-cta {
+  background: var(--apple-accent, #d6c4ff) !important;
+  color: #0b0d14 !important;
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 65%, #ffffff) !important;
+  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--apple-accent, #d6c4ff) 60%, transparent) !important;
+}
+
+.modal-pill-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+html[data-theme="academic-light"] .modal-pill-cta,
+html[data-theme="arrakis-dune"] .modal-pill-cta {
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* Elo-Stufenleiter an Theme-Akzent koppeln */
+.elo-step-col.is-reached .elo-step-bar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--apple-accent, #d6c4ff) 16%, transparent) 0%, color-mix(in srgb, var(--apple-accent, #d6c4ff) 3%, transparent) 100%) !important;
+  border-color: color-mix(in srgb, var(--apple-accent, #d6c4ff) 26%, transparent) !important;
+}
+
+.elo-step-col.is-player .elo-step-bar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--apple-accent, #d6c4ff) 30%, transparent) 0%, color-mix(in srgb, var(--apple-accent, #d6c4ff) 7%, transparent) 100%) !important;
+  border-color: var(--apple-accent, #d6c4ff) !important;
+}
+
+.elo-step-col.is-player .elo-step-name {
+  color: var(--apple-accent, #d6c4ff) !important;
+}
+
+/* ============================================================================ */
+/* 3. RUHIGERES APPLE-GLASS-DESIGN FÜR KI-TRAINING, LABOR & EINSTELLUNGEN       */
+/* ============================================================================ */
+
+#page-lab .aceternity-bento-card:not(.ws-lab-flat-card),
+#page-ai .aceternity-bento-card {
+  border-radius: 22px !important;
+  border-color: rgba(255, 255, 255, 0.085) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 38px -22px rgba(0, 0, 0, 0.62) !important;
+}
+
+html[data-theme="academic-light"] #page-lab .aceternity-bento-card:not(.ws-lab-flat-card),
+html[data-theme="academic-light"] #page-ai .aceternity-bento-card,
+html[data-theme="arrakis-dune"] #page-lab .aceternity-bento-card:not(.ws-lab-flat-card),
+html[data-theme="arrakis-dune"] #page-ai .aceternity-bento-card {
+  border-color: rgba(15, 23, 42, 0.09) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -20px rgba(15, 23, 42, 0.14) !important;
+}
+
+#page-ai input:focus,
+#page-lab input:focus,
+#settings-modal input:focus {
+  border-color: var(--apple-accent, #d6c4ff) !important;
+}
+
+#settings-modal > div,
+#elo-overview-modal > div,
+#game-info-modal > div {
+  border-radius: 24px !important;
+  border-color: color-mix(in srgb, var(--apple-accent, #d6c4ff) 22%, rgba(255, 255, 255, 0.12)) !important;
+  box-shadow:
+    0 28px 70px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="academic-light"] #settings-modal > div,
+html[data-theme="academic-light"] #elo-overview-modal > div,
+html[data-theme="academic-light"] #game-info-modal > div,
+html[data-theme="arrakis-dune"] #settings-modal > div,
+html[data-theme="arrakis-dune"] #elo-overview-modal > div,
+html[data-theme="arrakis-dune"] #game-info-modal > div {
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow:
+    0 24px 60px -18px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* ============================================================================ */
+/* 4. WEICHERE ÜBERGÄNGE IN DEN SPIELMODI & MODALS                              */
+/* ============================================================================ */
+
+@keyframes blinkSoftReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes blinkModalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#game-lobby-overlay:not(.hidden) > div,
+#vh-lobby-overlay:not(.hidden) > div,
+.g3-puzzle-lobby-overlay:not(.hidden) > div {
+  animation: blinkSoftReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#settings-modal:not(.hidden) > div,
+#elo-overview-modal:not(.hidden) > div,
+#game-info-modal:not(.hidden) > div,
+#match-analysis-modal:not(.hidden) > div {
+  animation: blinkModalIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #game-lobby-overlay:not(.hidden) > div,
+  #vh-lobby-overlay:not(.hidden) > div,
+  .g3-puzzle-lobby-overlay:not(.hidden) > div,
+  #settings-modal:not(.hidden) > div,
+  #elo-overview-modal:not(.hidden) > div,
+  #game-info-modal:not(.hidden) > div,
+  #match-analysis-modal:not(.hidden) > div {
+    animation: none !important;
   }
 }

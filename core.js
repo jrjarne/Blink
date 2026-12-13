@@ -1388,22 +1388,24 @@
 
         function initNavigationAndModal() {
             const homeGrid = document.getElementById('home-lessons-grid');
-            let gridHtml = '';
-            for (let i = 1; i <= 8; i++) {
-                const num = String(i).padStart(2, '0');
-                gridHtml += `
-                    <button id="home-lesson-card-${i}" onclick="openLessonPage(${i})" class="home-lesson-chip group text-left rounded-2xl px-4 py-3.5 transition-all duration-200 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="home-lesson-num mono text-xs font-bold transition-colors">${num}</span>
-                            <span class="home-lesson-label text-xs sm:text-sm font-semibold transition-colors">Sitzung ${i}</span>
-                        </div>
-                        <svg class="home-lesson-arrow w-3.5 h-3.5 group-hover:translate-x-0.5 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                `;
-            }
-            homeGrid.innerHTML = gridHtml;
-            if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.applyAll === 'function') {
-                window.BlinkCourseAccess.applyAll();
+            if (homeGrid) {
+                let gridHtml = '';
+                for (let i = 1; i <= 8; i++) {
+                    const num = String(i).padStart(2, '0');
+                    gridHtml += `
+                        <button id="home-lesson-card-${i}" onclick="openLessonPage(${i})" class="home-lesson-chip group text-left rounded-2xl px-4 py-3.5 transition-all duration-200 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="home-lesson-num mono text-xs font-bold transition-colors">${num}</span>
+                                <span class="home-lesson-label text-xs sm:text-sm font-semibold transition-colors">Sitzung ${i}</span>
+                            </div>
+                            <svg class="home-lesson-arrow w-3.5 h-3.5 group-hover:translate-x-0.5 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    `;
+                }
+                homeGrid.innerHTML = gridHtml;
+                if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.applyAll === 'function') {
+                    window.BlinkCourseAccess.applyAll();
+                }
             }
 
             setMappingModalMode('basic', true);
@@ -3250,6 +3252,470 @@
             } else {
                 setup();
             }
+        })();
+
+        // ============================================================================
+        // INTERAKTIVER LIVE-SPOTLIGHT WEBSITE-GUIDE (HAPTISCH & IN-PLACE)
+        // ============================================================================
+        (function initBlinkSiteGuide() {
+            const ALL_STEPS = [
+                {
+                    id: 'nav-dock',
+                    page: 'home',
+                    area: 'Navigation',
+                    title: 'Schwebendes Navigations-Dock',
+                    desc: 'Wechsle oben jederzeit direkt zwischen Modellen, Stochastik-Labor, KI-Training, Kurssitzungen und Spieltisch.',
+                    target: '#main-nav-bar',
+                    padding: 8,
+                    radius: 24,
+                    events: ['pointerover', 'click'],
+                    enter: () => { if (typeof navigateTo === 'function') navigateTo('home'); }
+                },
+                {
+                    id: 'model-3d',
+                    page: 'basic-model',
+                    area: '3D-Modelle',
+                    title: 'Der 3D-Koordinatenraum',
+                    desc: 'Jede Blink-Karte ist ein Punkt im Raum. Ziehe direkt im 3D-Feld zum Drehen, zoome hinein oder klicke einzelne Karten an.',
+                    target: '#panel-3d',
+                    fallback: '#canvas-container',
+                    padding: 4,
+                    radius: 16,
+                    events: ['pointerdown', 'wheel'],
+                    enter: () => {
+                        if (typeof navigateTo === 'function') navigateTo('basic-model');
+                    }
+                },
+                {
+                    id: 'model-layers',
+                    page: 'basic-model',
+                    area: '3D-Modelle',
+                    title: 'Modelle, Schichten & Ansichten',
+                    desc: 'Über die linke Leiste wechselst du zwischen Grundlegendem und Erweitertem Modell (ℤ₅³), filterst Schichten und steuerst die Perspektive.',
+                    target: '#ws-rail-basic-model .g3-rail-card',
+                    fallback: '#ws-rail-basic-model',
+                    fallback2: '#basic-layer-tabs',
+                    padding: 8,
+                    radius: 20,
+                    events: ['click'],
+                    enter: () => {
+                        if (typeof navigateTo === 'function') navigateTo('basic-model');
+                    }
+                },
+                {
+                    id: 'lab-tabs',
+                    page: 'lab',
+                    area: 'Stochastik-Labor',
+                    title: 'Monte-Carlo & Clusterdichte',
+                    desc: 'Wähle links zwischen Monte-Carlo-Engine und Clusterdichte-Vergleich und starte eigene Simulationen direkt in Echtzeit.',
+                    target: '#ws-rail-lab .g3-rail-card',
+                    fallback: '#ws-rail-lab',
+                    fallback2: '#lab-mode-tabs',
+                    padding: 8,
+                    radius: 20,
+                    events: ['click'],
+                    enter: () => { if (typeof navigateTo === 'function') navigateTo('lab'); }
+                },
+                {
+                    id: 'ai-lab',
+                    page: 'ai',
+                    area: 'KI-Training',
+                    title: 'Deine eigene Blink-KI',
+                    desc: 'Erschaffe hier deine eigene KI, verteile Fokuspunkte auf strategische Eigenschaften und trainiere sie live im Scrim gegen dich.',
+                    target: '#ai-empty-state',
+                    fallback: '#ai-profile-panel',
+                    fallback2: '#ai-creator-panel',
+                    padding: 8,
+                    radius: 20,
+                    events: ['click'],
+                    enter: () => { if (typeof navigateTo === 'function') navigateTo('ai'); }
+                },
+                {
+                    id: 'course-tabs',
+                    page: 'lessons',
+                    area: 'Schülerkurs',
+                    title: '8 Sitzungen & Kurs-Lobby',
+                    desc: 'In der linken Leiste springst du zwischen allen 8 interaktiven Kurssitzungen und der gemeinsamen Live-Kurs-Lobby.',
+                    target: '#ws-rail-lesson .g3-rail-card',
+                    fallback: '#ws-rail-lesson',
+                    fallback2: '#lesson-mode-tabs',
+                    padding: 8,
+                    radius: 20,
+                    events: ['click'],
+                    enter: () => {
+                        if (typeof openLessonPage === 'function') openLessonPage((typeof state !== 'undefined' && state.currentLesson) || 1);
+                        else if (typeof navigateTo === 'function') navigateTo('lessons');
+                    }
+                },
+                {
+                    id: 'game-modes',
+                    page: 'game',
+                    area: 'Spielen',
+                    title: 'Duelle & Rätsel-Modi',
+                    desc: 'Wähle in der linken Leiste deinen Modus: Blink-Duell, Das Verhör, Daily Challenge, Blink-Sudoku, Endgame-Puzzles oder Cluster-Cascade.',
+                    target: '#g3-left-modes .g3-rail-card',
+                    fallback: '#g3-left-modes',
+                    fallback2: '#game-mode-tabs',
+                    padding: 8,
+                    radius: 20,
+                    events: ['click'],
+                    enter: () => { if (typeof navigateTo === 'function') navigateTo('game'); }
+                },
+                {
+                    id: 'settings-gear',
+                    page: null,
+                    area: 'Einstellungen',
+                    title: 'Themes, Audio, Cloud & Codierung',
+                    desc: 'Klicke auf das Zahnrad oben rechts für die 6 Farb-Themes, Sound & Musik, dein Cloud-Konto und die Codierungstabelle.',
+                    target: '#settings-gear-btn',
+                    padding: 8,
+                    radius: 24,
+                    events: ['click'],
+                    enter: () => { /* bleibt auf der aktuellen Seite für flüssigen Abschluss */ }
+                }
+            ];
+
+            let activeSteps = [];
+            let currentIdx = 0;
+            let isOpen = false;
+            let triedIds = new Set();
+            let detachTargetListeners = null;
+            let repositionRaf = null;
+            let settleTimer = null;
+
+            const els = () => ({
+                root: document.getElementById('blink-guide-root'),
+                maskHole: document.getElementById('guide-mask-hole'),
+                spot: document.getElementById('blink-guide-spot'),
+                card: document.getElementById('blink-guide-card'),
+                progress: document.getElementById('guide-progress-fill'),
+                counter: document.getElementById('guide-step-counter'),
+                area: document.getElementById('guide-area-badge'),
+                title: document.getElementById('guide-card-title'),
+                desc: document.getElementById('guide-card-desc'),
+                dots: document.getElementById('guide-dots'),
+                prevBtn: document.getElementById('guide-prev-btn'),
+                nextBtn: document.getElementById('guide-next-btn'),
+                closeBtn: document.getElementById('guide-close-btn')
+            });
+
+            function isPageAllowedForGuide(pageId) {
+                if (!pageId) return true;
+                try {
+                    if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.isPageAllowed === 'function') {
+                        return window.BlinkCourseAccess.isPageAllowed(pageId) !== false;
+                    }
+                } catch (_) { /* ignore */ }
+                return true;
+            }
+
+            function resolveTarget(step) {
+                const selectors = [step.target, step.fallback, step.fallback2].filter(Boolean);
+                for (const sel of selectors) {
+                    const node = document.querySelector(sel);
+                    if (!node) continue;
+                    const rect = node.getBoundingClientRect();
+                    if (rect.width > 4 && rect.height > 4) return node;
+                }
+                return null;
+            }
+
+            function clearTargetListeners() {
+                if (typeof detachTargetListeners === 'function') {
+                    detachTargetListeners();
+                    detachTargetListeners = null;
+                }
+            }
+
+            function renderSpotCelebrate(step) {
+                const { spot } = els();
+                if (spot) spot.classList.toggle('is-celebrate', triedIds.has(step.id));
+            }
+
+            function renderDots() {
+                const { dots } = els();
+                if (!dots) return;
+                dots.innerHTML = '';
+                activeSteps.forEach((step, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'guide-dot-btn';
+                    if (idx === currentIdx) btn.classList.add('is-current');
+                    else if (triedIds.has(step.id)) btn.classList.add('is-tried');
+                    btn.title = `${idx + 1}. ${step.title}`;
+                    btn.setAttribute('aria-label', `Schritt ${idx + 1}: ${step.title}`);
+                    btn.addEventListener('click', () => goToStep(idx));
+                    dots.appendChild(btn);
+                });
+            }
+
+            function positionOverlay() {
+                if (!isOpen) return;
+                const step = activeSteps[currentIdx];
+                if (!step) return;
+                const { spot, card, maskHole } = els();
+                if (!spot || !card) return;
+
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const targetEl = resolveTarget(step);
+                const pad = step.padding != null ? step.padding : 8;
+
+                let spotRect;
+                if (targetEl) {
+                    const r = targetEl.getBoundingClientRect();
+                    const left = Math.max(8, r.left - pad);
+                    const top = Math.max(8, r.top - pad);
+                    const right = Math.min(vw - 8, r.right + pad);
+                    const bottom = Math.min(vh - 8, r.bottom + pad);
+                    const width = Math.max(24, right - left);
+                    const height = Math.max(24, bottom - top);
+                    const safeRadius = Math.min(step.radius || 18, Math.floor(Math.min(width, height) / 2), 26);
+
+                    spotRect = { left, top, width, height, right, bottom };
+                    spot.style.opacity = '1';
+                    spot.style.left = `${Math.round(left)}px`;
+                    spot.style.top = `${Math.round(top)}px`;
+                    spot.style.width = `${Math.round(width)}px`;
+                    spot.style.height = `${Math.round(height)}px`;
+                    spot.style.borderRadius = `${safeRadius}px`;
+
+                    if (maskHole) {
+                        maskHole.setAttribute('x', String(Math.round(left)));
+                        maskHole.setAttribute('y', String(Math.round(top)));
+                        maskHole.setAttribute('width', String(Math.round(width)));
+                        maskHole.setAttribute('height', String(Math.round(height)));
+                        maskHole.setAttribute('rx', String(safeRadius));
+                        maskHole.setAttribute('ry', String(safeRadius));
+                    }
+                } else {
+                    spot.style.opacity = '0';
+                    if (maskHole) {
+                        maskHole.setAttribute('width', '0');
+                        maskHole.setAttribute('height', '0');
+                    }
+                    spotRect = { left: vw / 2, top: vh / 2, width: 0, height: 0, right: vw / 2, bottom: vh / 2 };
+                }
+
+                // Intelligente Platzierung der Karte neben/unter/über dem Spotlight
+                const cardW = card.offsetWidth || Math.min(368, vw - 24);
+                const cardH = card.offsetHeight || 240;
+                const gap = 16;
+                const margin = 14;
+                const isHugeTarget = spotRect.width > vw * 0.62 && spotRect.height > vh * 0.52;
+                const isTallLeftRail = spotRect.height > spotRect.width * 1.15 && spotRect.left < vw * 0.35;
+
+                let cardLeft;
+                let cardTop;
+
+                if (isHugeTarget) {
+                    // Großer 3D-Canvas: Karte dezent unten rechts parken, damit die Fläche frei bleibt
+                    cardLeft = vw - cardW - 20;
+                    cardTop = vh - cardH - 20;
+                } else if (isTallLeftRail && spotRect.right + gap + cardW <= vw - margin) {
+                    // Linke Modus-Leiste: Karte direkt rechts daneben platzieren
+                    cardLeft = spotRect.right + gap;
+                    cardTop = Math.max(margin, spotRect.top + 10);
+                } else if (spotRect.bottom + gap + cardH <= vh - margin) {
+                    // Darunter
+                    cardTop = spotRect.bottom + gap;
+                    cardLeft = spotRect.left + (spotRect.width - cardW) / 2;
+                } else if (spotRect.top - gap - cardH >= margin) {
+                    // Darüber
+                    cardTop = spotRect.top - gap - cardH;
+                    cardLeft = spotRect.left + (spotRect.width - cardW) / 2;
+                } else if (spotRect.right + gap + cardW <= vw - margin) {
+                    // Rechts daneben
+                    cardLeft = spotRect.right + gap;
+                    cardTop = spotRect.top + (spotRect.height - cardH) / 2;
+                } else if (spotRect.left - gap - cardW >= margin) {
+                    // Links daneben
+                    cardLeft = spotRect.left - gap - cardW;
+                    cardTop = spotRect.top + (spotRect.height - cardH) / 2;
+                } else {
+                    // Sicherer Fallback unten rechts
+                    cardLeft = vw - cardW - 18;
+                    cardTop = vh - cardH - 18;
+                }
+
+                cardLeft = Math.max(margin, Math.min(vw - cardW - margin, cardLeft));
+                cardTop = Math.max(margin, Math.min(vh - cardH - margin, cardTop));
+
+                card.style.left = `${Math.round(cardLeft)}px`;
+                card.style.top = `${Math.round(cardTop)}px`;
+            }
+
+            function scheduleReposition() {
+                if (!isOpen) return;
+                if (repositionRaf) cancelAnimationFrame(repositionRaf);
+                repositionRaf = requestAnimationFrame(() => {
+                    repositionRaf = null;
+                    positionOverlay();
+                });
+            }
+
+            function attachStepInteraction(step) {
+                clearTargetListeners();
+                const targetEl = resolveTarget(step);
+                if (!targetEl || !step.events || !step.events.length) return;
+
+                const onInteract = () => {
+                    if (!isOpen) return;
+                    if (!triedIds.has(step.id)) {
+                        triedIds.add(step.id);
+                        renderSpotCelebrate(step);
+                        renderDots();
+                        try { if (typeof playSound === 'function') playSound('tick'); } catch (_) {}
+                        try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
+                    }
+                    // Nach Interaktion (z.B. Tab-Wechsel) Position sanft nachjustieren
+                    setTimeout(scheduleReposition, 120);
+                };
+
+                step.events.forEach((evt) => {
+                    targetEl.addEventListener(evt, onInteract, { passive: true, capture: true });
+                });
+
+                detachTargetListeners = () => {
+                    step.events.forEach((evt) => {
+                        targetEl.removeEventListener(evt, onInteract, { capture: true });
+                    });
+                };
+            }
+
+            function goToStep(idx) {
+                if (!isOpen || !activeSteps.length) return;
+                currentIdx = Math.max(0, Math.min(activeSteps.length - 1, idx));
+                const step = activeSteps[currentIdx];
+
+                clearTargetListeners();
+                if (settleTimer) clearTimeout(settleTimer);
+
+                try {
+                    if (typeof step.enter === 'function') step.enter();
+                } catch (_) { /* ignore navigation hiccups */ }
+
+                const { progress, counter, area, title, desc, prevBtn, nextBtn } = els();
+                const total = activeSteps.length;
+                if (progress) progress.style.width = `${Math.round(((currentIdx + 1) / total) * 100)}%`;
+                if (counter) counter.textContent = `${currentIdx + 1} / ${total}`;
+                if (area) area.textContent = step.area;
+                if (title) title.textContent = step.title;
+                if (desc) desc.textContent = step.desc;
+                if (prevBtn) prevBtn.disabled = currentIdx === 0;
+                if (nextBtn) nextBtn.textContent = currentIdx === total - 1 ? 'Fertig ✓' : 'Weiter →';
+
+                renderSpotCelebrate(step);
+                renderDots();
+
+                try { if (typeof playSound === 'function') playSound('tick'); } catch (_) {}
+
+                // Warten bis die neue Seite sichtbar ist, Ziel ggf. ins Sichtfeld scrollen & Spotlight setzen
+                requestAnimationFrame(() => {
+                    const targetEl = resolveTarget(step);
+                    if (targetEl) {
+                        const r = targetEl.getBoundingClientRect();
+                        if (r.top < 10 || r.bottom > window.innerHeight - 10) {
+                            try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (_) {}
+                        }
+                    }
+                    positionOverlay();
+                    attachStepInteraction(step);
+                });
+
+                // Zweiter Settle-Pass für WebGL/Resize/Scroll-Animationen
+                settleTimer = setTimeout(() => {
+                    if (!isOpen) return;
+                    positionOverlay();
+                    if (!detachTargetListeners) attachStepInteraction(step);
+                }, 240);
+            }
+
+            function handleKeydown(e) {
+                if (!isOpen) return;
+                const tag = (e.target && e.target.tagName) || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+                    if (e.key === 'Escape') closeGuide(false);
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeGuide(false);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (currentIdx < activeSteps.length - 1) goToStep(currentIdx + 1);
+                    else closeGuide(true);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    if (currentIdx > 0) goToStep(currentIdx - 1);
+                }
+            }
+
+            function openGuide() {
+                const { root } = els();
+                if (!root) return;
+
+                activeSteps = ALL_STEPS.filter((s) => isPageAllowedForGuide(s.page));
+                if (!activeSteps.length) return;
+
+                triedIds = new Set();
+                isOpen = true;
+                root.classList.remove('hidden');
+                root.setAttribute('aria-hidden', 'false');
+                requestAnimationFrame(() => root.classList.add('is-active'));
+
+                window.addEventListener('resize', scheduleReposition, { passive: true });
+                window.addEventListener('scroll', scheduleReposition, { passive: true, capture: true });
+                document.addEventListener('keydown', handleKeydown);
+
+                goToStep(0);
+            }
+
+            function closeGuide(returnHome) {
+                if (!isOpen) return;
+                isOpen = false;
+                clearTargetListeners();
+                if (settleTimer) clearTimeout(settleTimer);
+                if (repositionRaf) cancelAnimationFrame(repositionRaf);
+
+                window.removeEventListener('resize', scheduleReposition);
+                window.removeEventListener('scroll', scheduleReposition, { capture: true });
+                document.removeEventListener('keydown', handleKeydown);
+
+                const { root, spot } = els();
+                if (spot) spot.classList.remove('is-celebrate');
+                if (root) {
+                    root.classList.remove('is-active');
+                    root.setAttribute('aria-hidden', 'true');
+                    setTimeout(() => {
+                        if (!isOpen) root.classList.add('hidden');
+                    }, 240);
+                }
+
+                if (returnHome && typeof navigateTo === 'function') {
+                    navigateTo('home');
+                }
+            }
+
+            function bindControls() {
+                const { prevBtn, nextBtn, closeBtn } = els();
+                if (prevBtn) prevBtn.addEventListener('click', () => goToStep(currentIdx - 1));
+                if (nextBtn) nextBtn.addEventListener('click', () => {
+                    if (currentIdx < activeSteps.length - 1) goToStep(currentIdx + 1);
+                    else closeGuide(true);
+                });
+                if (closeBtn) closeBtn.addEventListener('click', () => closeGuide(false));
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindControls);
+            } else {
+                bindControls();
+            }
+
+            window.openSiteTutorial = openGuide;
+            window.closeSiteTutorial = () => closeGuide(false);
+            window.BlinkSiteGuide = { open: openGuide, close: closeGuide, goToStep };
         })();
 
         // ============================================================================
