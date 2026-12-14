@@ -3747,20 +3747,20 @@
                 {
                     num: '01',
                     count: '3 KARTEN · SKT',
-                    title: 'Lern- &amp; Forschungs-<br>umgebung zu Blink.',
-                    subtitle: 'Drei Karten bilden ein starkes Kartentripel (SKT). Scrolle nach unten, um es auf der Glas-Ebene zum Cluster und Hypercluster zu entfalten.'
+                    title: 'Lern- und<br>Forschungs-<br><span class="whitespace-nowrap">umgebung zu Blink</span>',
+                    subtitle: 'Drei Karten bilden ein starkes Kartentripel (SKT) – alle Werte gleich oder paarweise verschieden. Scrolle, um daraus ein Cluster und ein Hypercluster zu entfalten.'
                 },
                 {
                     num: '02',
-                    count: '5 KARTEN · CLUSTER',
-                    title: 'Dynamisch zum<br>5er-Cluster.',
-                    subtitle: 'Das Tripel zieht sich auseinander, zwei weitere Karten schwingen in 3D hinein — zusammen spannen sie eine affine Gerade auf.'
+                    count: '5 KARTEN · 5ER-CLUSTER',
+                    title: 'Vom Tripel zum<br>5er-Cluster.',
+                    subtitle: 'Fünf Karten mit paarweise verschiedenen Merkmalen in Farbe, Form und Anzahl: Geometrisch spannen sie eine vollständige Gerade in 𝔽₅³ auf.'
                 },
                 {
                     num: '03',
                     count: '25 KARTEN · HYPERCLUSTER',
-                    title: 'Das vollständige<br>5×5-Hypercluster.',
-                    subtitle: 'Alle 25 echten Blink-Karten entfalten sich wellenförmig zu einer affinen Ebene in 𝔽₅³ — jede Zeile, Spalte und Diagonale ein Cluster.'
+                    title: 'Die affine Ebene:<br>Das Hypercluster.',
+                    subtitle: '25 Karten ordnen sich zu einem 5×5-Hypercluster – jede Zeile, Spalte und jede Diagonale bildet ein gültiges 5er-Cluster.'
                 }
             ];
 
@@ -3772,6 +3772,17 @@
             let targetTiltY = 0;
             let curTiltX = 0;
             let curTiltY = 0;
+            let isStrataDragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let targetDragRotX = 0;
+            let targetDragRotZ = 0;
+            let targetDragPanX = 0;
+            let targetDragPanY = 0;
+            let curDragRotX = 0;
+            let curDragRotZ = 0;
+            let curDragPanX = 0;
+            let curDragPanY = 0;
             let hoveredCard = null;
             let activeStageIdx = -1;
             let rafId = null;
@@ -3921,9 +3932,7 @@
                     cardEl.className = 'strata-card';
                     if (isSKT) cardEl.classList.add('is-skt');
 
-                    if (typeof renderLargePlayingCardInner === 'function') {
-                        cardEl.innerHTML = renderLargePlayingCardInner([x, y, z], true);
-                    } else if (typeof renderCardSymbolsHTML === 'function') {
+                    if (typeof renderCardSymbolsHTML === 'function') {
                         cardEl.innerHTML = renderCardSymbolsHTML(x, y, z);
                     }
 
@@ -4009,10 +4018,10 @@
                 const stageIdx = p < 0.34 ? 0 : (p < 0.66 ? 1 : 2);
                 updateStageCopy(stageIdx);
 
-                // Synchroner Kamera-Winkel für Hero-Karten UND Glas-Bühne
-                const breatheRx = (!prefersReduced() && p > 0.20) ? Math.sin(timeSec * 0.75) * 0.7 : 0;
-                const sharedRx = lerp(0, 52, sTilt) + lerp(0, 2, sHyper) + tiltY * 4.2 + breatheRx;
-                const sharedRz = lerp(0, -30, sTilt) + lerp(0, -10, sHyper) + tiltX * 4.8;
+                // Synchroner Kamera-Winkel für Hero-Karten UND Glas-Bühne (inkl. 3D-Maus-Drag)
+                const breatheRx = (!prefersReduced() && p > 0.20 && !isStrataDragging) ? Math.sin(timeSec * 0.75) * 0.7 : 0;
+                const sharedRx = lerp(0, 52, sTilt) + lerp(0, 2, sHyper) + tiltY * 4.2 + curDragRotX + breatheRx;
+                const sharedRz = lerp(0, -30, sTilt) + lerp(0, -10, sHyper) + tiltX * 4.8 + curDragRotZ;
 
                 if (heroHost) {
                     const heroOp = clamp01(1 - sCross);
@@ -4030,8 +4039,8 @@
                 }
 
                 const camScale = lerp(1.18, 1.32, sCluster) * lerp(1.0, 0.74, sExpand);
-                const camY = lerp(4, 14, sTilt) + lerp(0, -8, sExpand);
-                stack.style.transform = `translate3d(0, ${camY.toFixed(1)}px, 0) scale(${camScale.toFixed(3)}) rotateX(${sharedRx.toFixed(2)}deg) rotateZ(${sharedRz.toFixed(2)}deg)`;
+                const camY = lerp(4, 14, sTilt) + lerp(0, -8, sExpand) + curDragPanY;
+                stack.style.transform = `translate3d(${curDragPanX.toFixed(1)}px, ${camY.toFixed(1)}px, 0) scale(${camScale.toFixed(3)}) rotateX(${sharedRx.toFixed(2)}deg) rotateZ(${sharedRz.toFixed(2)}deg)`;
 
                 // Schwebende Glas-Ebenen + Schatten-Ebene direkt auf dem Quarzglas
                 const zAffine = lerp(-14, -54, sHyper);
@@ -4220,22 +4229,42 @@
                 lastFrameTs = nowTs;
 
                 // Sehr weiche, cineastische Delta-Time-Dämpfung (glättet einzelne Mausrad-Stufen zu einer durchgehend flüssigen Bewegung!)
-                const scrollAlpha = 1 - Math.exp(-4.2 * dt);
+                const scrollAlpha = 1 - Math.exp(-5.0 * dt);
                 const tiltAlpha = 1 - Math.exp(-7.0 * dt);
+                const dragAlpha = 1 - Math.exp((isStrataDragging ? -16.0 : -8.5) * dt);
 
                 const dp = targetP - curP;
                 const dx = targetTiltX - curTiltX;
                 const dy = targetTiltY - curTiltY;
+                const dRx = targetDragRotX - curDragRotX;
+                const dRz = targetDragRotZ - curDragRotZ;
+                const dPx = targetDragPanX - curDragPanX;
+                const dPy = targetDragPanY - curDragPanY;
 
                 curP += dp * scrollAlpha;
                 curTiltX += dx * tiltAlpha;
                 curTiltY += dy * tiltAlpha;
+                curDragRotX += dRx * dragAlpha;
+                curDragRotZ += dRz * dragAlpha;
+                curDragPanX += dPx * dragAlpha;
+                curDragPanY += dPy * dragAlpha;
 
-                const motionSettled = Math.abs(dp) < 0.00035 && Math.abs(dx) < 0.0015 && Math.abs(dy) < 0.0015;
+                const motionSettled =
+                    Math.abs(dp) < 0.00035 &&
+                    Math.abs(dx) < 0.0015 &&
+                    Math.abs(dy) < 0.0015 &&
+                    Math.abs(dRx) < 0.02 &&
+                    Math.abs(dRz) < 0.02 &&
+                    Math.abs(dPx) < 0.05 &&
+                    Math.abs(dPy) < 0.05;
                 if (motionSettled) {
                     curP = targetP;
                     curTiltX = targetTiltX;
                     curTiltY = targetTiltY;
+                    curDragRotX = targetDragRotX;
+                    curDragRotZ = targetDragRotZ;
+                    curDragPanX = targetDragPanX;
+                    curDragPanY = targetDragPanY;
                 }
 
                 renderFrame(curP, curTiltX, curTiltY, nowTs / 1000, dt);
@@ -4328,7 +4357,28 @@
                 page.addEventListener('scroll', syncScrollTarget, { passive: true });
                 window.addEventListener('resize', syncScrollTarget, { passive: true });
 
+                viewport.addEventListener('pointerdown', (e) => {
+                    if (curP <= 0.18) return;
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    isStrataDragging = true;
+                    dragStartX = e.clientX;
+                    dragStartY = e.clientY;
+                    viewport.classList.add('is-strata-dragging');
+                    try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+                    requestTick();
+                });
+
                 viewport.addEventListener('pointermove', (e) => {
+                    if (isStrataDragging) {
+                        const dx = e.clientX - dragStartX;
+                        const dy = e.clientY - dragStartY;
+                        targetDragRotZ = Math.max(-56, Math.min(56, -dx * 0.24));
+                        targetDragRotX = Math.max(-30, Math.min(30, dy * 0.18));
+                        targetDragPanX = Math.max(-44, Math.min(44, dx * 0.14));
+                        targetDragPanY = Math.max(-32, Math.min(32, dy * 0.10));
+                        requestTick();
+                        return;
+                    }
                     if (e.pointerType === 'touch') return;
                     const r = viewport.getBoundingClientRect();
                     if (!r.width || !r.height) return;
@@ -4337,7 +4387,22 @@
                     requestTick();
                 }, { passive: true });
 
+                const endStrataDrag = (e) => {
+                    if (!isStrataDragging) return;
+                    isStrataDragging = false;
+                    viewport.classList.remove('is-strata-dragging');
+                    try { if (e && e.pointerId !== undefined) viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+                    targetDragRotX = 0;
+                    targetDragRotZ = 0;
+                    targetDragPanX = 0;
+                    targetDragPanY = 0;
+                    requestTick();
+                };
+                viewport.addEventListener('pointerup', endStrataDrag);
+                viewport.addEventListener('pointercancel', endStrataDrag);
+
                 viewport.addEventListener('pointerleave', () => {
+                    if (isStrataDragging) return;
                     targetTiltX = 0;
                     targetTiltY = 0;
                     hoveredCard = null;
