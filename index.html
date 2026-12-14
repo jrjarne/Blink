@@ -137,22 +137,156 @@
     </div>
 
     <!-- ============================================================================ -->
-    <!-- PAGE 1: STARTSEITE (APPLE DESIGN · PASTELL & NO-SCROLL 100VH)                -->
+    <!-- PAGE 1: STARTSEITE (ORIGINAL HERO-KARTEN -> GLAS-EBENE: SKT -> HYPERCLUSTER) -->
     <!-- ============================================================================ -->
-    <main id="page-home" class="flex-1 overflow-hidden aceternity-grid-bg apple-home-page">
-        <div class="apple-home-container max-w-5xl mx-auto">
+    <main id="page-home" class="flex-1 overflow-y-auto overflow-x-hidden aceternity-grid-bg strata-home-page">
+        <div id="strata-scroll-track" class="strata-scroll-track">
+            <div class="strata-sticky-stage">
 
-            <!-- OFFENER APPLE-KEYNOTE HERO -->
-            <section class="apple-home-hero grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
-                <div class="lg:col-span-7 space-y-5 text-left">
-                    <h1 class="apple-home-title">
+                <!-- OBEN LINKS: DYNAMISCHE KAPITEL-ERKLÄRUNG -->
+                <div class="strata-copy-col">
+                    <div class="strata-stage-badge mono">
+                        <span id="strata-badge-num" class="strata-badge-num">01</span>
+                        <span class="strata-badge-sep">/</span>
+                        <span id="strata-badge-count">3 KARTEN · SKT</span>
+                    </div>
+                    <h1 id="strata-headline" class="strata-headline">
                         Lern- &amp; Forschungs-<br>umgebung zu Blink.
                     </h1>
-                    <p class="apple-home-subtitle">
-                        Analysiere Graphen, affine Ebenen oder Cluster im dreidimensionalen Raum — oder teste dein Können direkt am Spieltisch.
+                    <p id="strata-subtitle" class="strata-subtitle">
+                        Analysiere Graphen, affine Ebenen oder Cluster im 3D-Raum — scrolle nach unten, um aus einem SKT ein ganzes 5×5-Hypercluster zu entfalten.
                     </p>
-                    <div class="apple-home-cta-row">
-                        <button type="button" onclick="navigateTo('game')" class="apple-home-btn-primary">
+                </div>
+
+                <!-- MITTE: ORIGINALE HERO-KARTEN (OBEN) + DYNAMISCHE 3D-GLAS-BÜHNE (BEIM SCROLLEN) -->
+                <div id="strata-center-stage" class="strata-center-stage">
+
+                    <!-- 100 % ORIGINALE HERO-KARTEN (EXAKT WIE ZUVOR MIT KOORDINATEN, FLIP & 3D-DRAG) -->
+                    <div id="strata-original-hero-host" class="strata-original-hero-host">
+                        <div id="hero-3d-wrapper" onclick="shuffleHeroCluster()" title="Klicken für ein neues SKT · Ziehen zum Drehen"
+                            class="hero-3d-container z-10 relative group cursor-grab">
+                            <div class="hero-card-group pointer-events-none">
+                                <div class="hero-slot left">
+                                    <div id="hero-flipper-left" class="hero-card-flipper">
+                                        <div class="hero-card left">
+                                            <div id="hero-card-left-front" class="hero-card-face front"></div>
+                                            <div id="hero-card-left-back" class="hero-card-face back"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hero-slot right">
+                                    <div id="hero-flipper-right" class="hero-card-flipper">
+                                        <div class="hero-card right">
+                                            <div id="hero-card-right-front" class="hero-card-face front"></div>
+                                            <div id="hero-card-right-back" class="hero-card-face back"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hero-slot center">
+                                    <div id="hero-flipper-center" class="hero-card-flipper">
+                                        <div class="hero-card center">
+                                            <div id="hero-card-center-front" class="hero-card-face front"></div>
+                                            <div id="hero-card-center-back" class="hero-card-face back"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="hero-cluster-badge"
+                                class="apple-hero-badge absolute -bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-[10.5px] font-medium mono opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                Klicken für ein neues SKT · Ziehen zum Drehen
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMISCHE 3D-GLAS-EXPLOSION: SKT -> 5ER-CLUSTER -> 5×5 HYPERCLUSTER -->
+                    <div id="strata-3d-viewport" class="strata-3d-viewport is-dormant" title="Scrollen zum Entfalten · Klicken zum Mischen">
+                        <div id="strata-3d-stack" class="strata-3d-stack">
+
+                            <!-- WEICHER SCHWEBESCHATTEN -->
+                            <div id="strata-floor-shadow" class="strata-floor-shadow" aria-hidden="true"></div>
+
+                            <!-- UNTERE HALBTRANSPARENTE WEISSE GLAS-EBENE (AFFINE EBENE) -->
+                            <div id="strata-layer-affine" class="strata-layer strata-layer-glass strata-layer-affine" aria-hidden="true">
+                                <div class="strata-glass-edge" aria-hidden="true"></div>
+                                <svg class="strata-grid-svg" viewBox="0 0 500 500" preserveAspectRatio="none">
+                                    <g class="strata-svg-grid-lines">
+                                        <line x1="88" y1="88" x2="412" y2="88"/>
+                                        <line x1="88" y1="169" x2="412" y2="169"/>
+                                        <line x1="88" y1="250" x2="412" y2="250"/>
+                                        <line x1="88" y1="331" x2="412" y2="331"/>
+                                        <line x1="88" y1="412" x2="412" y2="412"/>
+                                        <line x1="88" y1="88" x2="88" y2="412"/>
+                                        <line x1="169" y1="88" x2="169" y2="412"/>
+                                        <line x1="250" y1="88" x2="250" y2="412"/>
+                                        <line x1="331" y1="88" x2="331" y2="412"/>
+                                        <line x1="412" y1="88" x2="412" y2="412"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- OBERE NANO BANANA QUARZGLAS-PLATTE: ERST 1×5 CLUSTER-LEISTE -> DANN 5×5 HYPERCLUSTER-FELD -->
+                            <div id="strata-layer-coords" class="strata-layer strata-layer-quartz strata-layer-coords" aria-hidden="true">
+                                <img id="strata-quartz-strip" src="assets/strata-glass-strip.png" alt="1×5 Quarzglas Cluster-Leiste" class="strata-quartz-strip" draggable="false">
+                                <img id="strata-quartz-full" src="assets/strata-glass-plate.png" alt="Satinierte 5×5 Quarzglas-Platte" class="strata-hardware-img strata-quartz-img strata-quartz-full" draggable="false">
+                                <svg id="strata-coords-svg" class="strata-grid-svg" viewBox="0 0 500 500" preserveAspectRatio="none">
+                                    <line id="strata-vec-row-mid" class="strata-vec-line is-primary" x1="70" y1="250" x2="430" y2="250"/>
+                                    <line id="strata-vec-pulse-mid" class="strata-vec-pulse" x1="70" y1="250" x2="430" y2="250"/>
+                                    <g id="strata-vec-plane" class="strata-vec-plane">
+                                        <line class="strata-vec-line" x1="70" y1="163" x2="430" y2="163"/>
+                                        <line class="strata-vec-line" x1="70" y1="337" x2="430" y2="337"/>
+                                        <line class="strata-vec-line" x1="160" y1="77" x2="160" y2="423"/>
+                                        <line class="strata-vec-line" x1="250" y1="77" x2="250" y2="423"/>
+                                        <line class="strata-vec-line" x1="340" y1="77" x2="340" y2="423"/>
+                                    </g>
+                                    <g id="strata-vec-outer" class="strata-vec-outer">
+                                        <line class="strata-vec-line" x1="70" y1="77" x2="430" y2="77"/>
+                                        <line class="strata-vec-line" x1="70" y1="423" x2="430" y2="423"/>
+                                        <line class="strata-vec-line" x1="70" y1="77" x2="70" y2="423"/>
+                                        <line class="strata-vec-line" x1="430" y1="77" x2="430" y2="423"/>
+                                        <line class="strata-vec-line is-diag" x1="70" y1="77" x2="430" y2="423"/>
+                                        <line class="strata-vec-line is-diag" x1="430" y1="77" x2="70" y2="423"/>
+                                        <line class="strata-vec-pulse is-diag-pulse" x1="70" y1="77" x2="430" y2="423"/>
+                                        <line class="strata-vec-pulse is-diag-pulse is-delay" x1="430" y1="77" x2="70" y2="423"/>
+                                    </g>
+                                    <g id="strata-coord-nodes"></g>
+                                </svg>
+                            </div>
+
+                            <!-- 25 SEPARATE SCHWEBE-SCHATTEN DIREKT AUF DER QUARZGLAS-OBERFLÄCHE -->
+                            <div id="strata-layer-shadows" class="strata-layer strata-layer-shadows" aria-hidden="true"></div>
+
+                            <!-- 25 ECHTE WEISSE BLINK-KARTEN (SKT -> 5ER-CLUSTER -> 5×5 HYPERCLUSTER) -->
+                            <div id="strata-layer-cards" class="strata-layer strata-layer-cards"></div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RECHTS: NUMMERIERTE STRATA-CALLOUTS (01–03 · DIREKT KLICKBAR) -->
+                <nav id="strata-callouts" class="strata-callouts mono" aria-label="Ebenen-Navigation">
+                    <button type="button" class="strata-callout is-active" data-strata-step="0">
+                        <span class="strata-callout-line" aria-hidden="true"></span>
+                        <span class="strata-callout-num">01</span>
+                        <span class="strata-callout-label">SKT</span>
+                    </button>
+                    <button type="button" class="strata-callout" data-strata-step="1">
+                        <span class="strata-callout-line" aria-hidden="true"></span>
+                        <span class="strata-callout-num">02</span>
+                        <span class="strata-callout-label">CLUSTER</span>
+                    </button>
+                    <button type="button" class="strata-callout" data-strata-step="2">
+                        <span class="strata-callout-line" aria-hidden="true"></span>
+                        <span class="strata-callout-num">03</span>
+                        <span class="strata-callout-label">HYPERCLUSTER</span>
+                    </button>
+                </nav>
+
+                <!-- UNTEN: CTAs, SCROLL-HINWEIS & SCHNELLZUGRIFFE -->
+                <div class="strata-bottom-bar">
+                    <div class="strata-cta-group">
+                        <button type="button" onclick="navigateTo('game')" class="apple-home-btn-primary strata-btn-primary">
                             Blink spielen
                         </button>
                         <button type="button" onclick="openSiteTutorial()" id="home-guide-trigger-btn" class="apple-home-link-cta group" title="Interaktive Live-Tour durch alle Bereiche der Website">
@@ -160,78 +294,22 @@
                             <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
                     </div>
-                </div>
 
-                <!-- Rechte Spalte: 3D Floating Cards (100 % Original) -->
-                <div id="hero-3d-wrapper" onclick="shuffleHeroCluster()" title="Klicken für ein neues SKT · Ziehen zum Drehen"
-                    class="lg:col-span-5 hero-3d-container z-10 relative group cursor-grab">
-                    <div class="hero-card-group pointer-events-none">
-                        <div class="hero-slot left">
-                            <div id="hero-flipper-left" class="hero-card-flipper">
-                                <div class="hero-card left">
-                                    <div id="hero-card-left-front" class="hero-card-face front"></div>
-                                    <div id="hero-card-left-back" class="hero-card-face back"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="hero-slot right">
-                            <div id="hero-flipper-right" class="hero-card-flipper">
-                                <div class="hero-card right">
-                                    <div id="hero-card-right-front" class="hero-card-face front"></div>
-                                    <div id="hero-card-right-back" class="hero-card-face back"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="hero-slot center">
-                            <div id="hero-flipper-center" class="hero-card-flipper">
-                                <div class="hero-card center">
-                                    <div id="hero-card-center-front" class="hero-card-face front"></div>
-                                    <div id="hero-card-center-back" class="hero-card-face back"></div>
-                                </div>
-                            </div>
-                        </div>
+                    <div id="strata-scroll-cue" class="strata-scroll-cue mono">
+                        <span id="strata-scroll-cue-text">Scrollen zum Entfalten</span>
+                        <span class="strata-scroll-meter">
+                            <span id="strata-scroll-meter-fill" class="strata-scroll-meter-fill"></span>
+                        </span>
                     </div>
 
-                    <div id="hero-cluster-badge"
-                        class="apple-hero-badge absolute -bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full text-[10.5px] font-medium mono opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                        Klicken für ein neues SKT
+                    <div class="strata-quick-links mono">
+                        <button type="button" onclick="openModelsPage()" class="strata-quick-link">Modelle ↗</button>
+                        <button type="button" onclick="navigateTo('lab')" class="strata-quick-link">Labor &amp; KI ↗</button>
+                        <button type="button" onclick="openLessonPage(state.currentLesson || 1)" class="strata-quick-link">Kurs ↗</button>
                     </div>
                 </div>
-            </section>
 
-            <!-- 3 BEREICHE ALS TYPOGRAFISCHE BIG-LINKS (VORSCHLAG 5 · BOXENFREI) -->
-            <section class="apple-biglinks-row">
-                <button type="button" onclick="openModelsPage()"
-                    class="apple-biglink-item apple-pastel-lavender stagger-item stagger-delay-1 group">
-                    <span class="apple-biglink-bar" aria-hidden="true"></span>
-                    <span class="apple-biglink-head">
-                        <span class="apple-biglink-title">Modelle</span>
-                        <span class="apple-biglink-arrow" aria-hidden="true">↗</span>
-                    </span>
-                    <span class="apple-biglink-desc">3D-Gitter, Match-Graphen &amp; 155 Ebenen.</span>
-                </button>
-
-                <button type="button" onclick="navigateTo('lab')"
-                    class="apple-biglink-item apple-pastel-peach stagger-item stagger-delay-2 group">
-                    <span class="apple-biglink-bar" aria-hidden="true"></span>
-                    <span class="apple-biglink-head">
-                        <span class="apple-biglink-title">Labor &amp; KI</span>
-                        <span class="apple-biglink-arrow" aria-hidden="true">↗</span>
-                    </span>
-                    <span class="apple-biglink-desc">Simulationen, Clusterdichte &amp; KI-Gehirn.</span>
-                </button>
-
-                <button type="button" onclick="navigateTo('game')"
-                    class="apple-biglink-item apple-pastel-sage stagger-item stagger-delay-3 group">
-                    <span class="apple-biglink-bar" aria-hidden="true"></span>
-                    <span class="apple-biglink-head">
-                        <span class="apple-biglink-title">Spielen</span>
-                        <span class="apple-biglink-arrow" aria-hidden="true">↗</span>
-                    </span>
-                    <span class="apple-biglink-desc">Blink, Cluster-Arena, Verhör &amp; Daily.</span>
-                </button>
-            </section>
-
+            </div>
         </div>
     </main>
 

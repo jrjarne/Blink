@@ -6475,11 +6475,15 @@ window.onload = function () {
             const badge = document.getElementById('hero-cluster-badge');
 
             if (isInitial) {
-                const startTrio = [[3, 1, 1], [0, 4, 0], [2, 3, 3]];
+                const startTrio = [[3, 1, 1], [0, 4, 0], [2, 2, 4]];
+                window.__lastHeroTrio = startTrio;
                 sides.forEach((side, i) => {
                     const frontEl = document.getElementById(`hero-card-${side}-front`);
                     if (frontEl) frontEl.innerHTML = renderLargePlayingCardInner(startTrio[i], true);
                 });
+                if (window.BlinkStrataHome && typeof window.BlinkStrataHome.syncFromHeroTrio === 'function') {
+                    window.BlinkStrataHome.syncFromHeroTrio(startTrio);
+                }
                 return;
             }
 
@@ -6517,8 +6521,28 @@ window.onload = function () {
                 bonusCluster5 = generateValidHeroCluster5();
                 trio = [bonusCluster5[1], bonusCluster5[2], bonusCluster5[3]];
             } else {
-                const deck = shuffleArray(CARDS_125.length > 0 ? CARDS_125 : CARDS_60);
-                trio = drawValidClusterTrioFromDeck(deck);
+                // Strenges kollineares 3er-SKT auf einer affinen Geraden in F_5^3 (alle 3 Richtungen in {1..4}),
+                // sodass das 5x5-Hypercluster auf der Startseite in jeder Zeile, Spalte & Diagonale alle 5 Farben/Symbole/Anzahlen hat!
+                const m5 = n => ((n % 5) + 5) % 5;
+                const center = [
+                    Math.floor(Math.random() * 5),
+                    Math.floor(Math.random() * 5),
+                    Math.floor(Math.random() * 5)
+                ];
+                const dir = [
+                    1 + Math.floor(Math.random() * 4),
+                    1 + Math.floor(Math.random() * 4),
+                    1 + Math.floor(Math.random() * 4)
+                ];
+                trio = [
+                    [m5(center[0] - dir[0]), m5(center[1] - dir[1]), m5(center[2] - dir[2])],
+                    center,
+                    [m5(center[0] + dir[0]), m5(center[1] + dir[1]), m5(center[2] + dir[2])]
+                ];
+            }
+            window.__lastHeroTrio = trio;
+            if (window.BlinkStrataHome && typeof window.BlinkStrataHome.syncFromHeroTrio === 'function') {
+                window.BlinkStrataHome.syncFromHeroTrio(trio);
             }
 
             if (badge && !isTenthTrigger) {

@@ -349,11 +349,22 @@
             sighOsc.stop(startTime + 0.32);
         }
 
+        const _soundLastPlayedMs = {};
         function playSound(type = 'tick') {
             // Bei Sieg darf der warme Schlussakkord auch erklingen, wenn nur der Soundtrack an war
             const allowMusicResolution = (type === 'win') && musicEnabled &&
                 (gameMusicState.active || (performance.now() - (gameMusicState.lastStopAt || 0) < 1200));
             if (!soundEnabled && !allowMusicResolution) return;
+
+            // Globaler Doppel-Sound-Schutz: verhindert, dass mehrere Klick-Handler denselben Sound doppelt abfeuern
+            const nowMs = performance.now();
+            const cooldownMs = (type === 'tick') ? 120 : ((type === 'play' || type === 'error') ? 65 : 0);
+            if (cooldownMs > 0) {
+                const prevMs = _soundLastPlayedMs[type] || 0;
+                if (nowMs - prevMs < cooldownMs) return;
+                _soundLastPlayedMs[type] = nowMs;
+            }
+
             try {
                 const ctx = getAudioContext();
                 if (!ctx || !audioMasterBus) return;
@@ -373,10 +384,10 @@
                         playClockPulse(ctx, now, 0.011);
                         playCornfieldKey(ctx, bar.arp[step % bar.arp.length], now, 0.35, 0.014, 0, 0.88);
                     } else {
-                        playClockPulse(ctx, now, 0.022);
-                        playCornfieldKey(ctx, motifLow[step], now, 0.58, 0.052, -0.25, 0.72);
-                        playCornfieldKey(ctx, 659.25, now + 0.065, 0.62, 0.034, 0.25, 0.80);
-                        playTempleOrgan(ctx, motifBass[step], now, 0.06, 0.04, 0.36, { volume: 0.026, maxFilter: 720, wet: 0.75, fullStops: false });
+                        // Einzelner, klarer Klick-Impuls ohne verzögerte zweite Echo-Note
+                        playClockPulse(ctx, now, 0.020);
+                        playCornfieldKey(ctx, motifLow[step], now, 0.42, 0.044, 0, 0.76);
+                        playTempleOrgan(ctx, motifBass[step], now, 0.05, 0.03, 0.28, { volume: 0.020, maxFilter: 680, wet: 0.70, fullStops: false });
                     }
 
                 } else if (type === 'play') {
@@ -1813,13 +1824,16 @@
         }
     });
 
-    // 2. Stagger-Animation auf Startseite neu auslösen
+    // 2. Stagger-Animation & STRATA-Bühne auf Startseite aktualisieren
     if (pageId === 'home') {
         document.querySelectorAll('#page-home .stagger-item').forEach(item => {
             item.style.animation = 'none';
             void item.offsetHeight;
             item.style.animation = null;
         });
+        if (window.BlinkStrataHome && typeof window.BlinkStrataHome.refresh === 'function') {
+            requestAnimationFrame(() => window.BlinkStrataHome.refresh());
+        }
     }
 
    // 3. Navigation & Indikator (respektiert das aktive Theme)
@@ -3716,6 +3730,640 @@
             window.openSiteTutorial = openGuide;
             window.closeSiteTutorial = () => closeGuide(false);
             window.BlinkSiteGuide = { open: openGuide, close: closeGuide, goToStep };
+        })();
+
+        // ============================================================================
+        // STARTPAGE: ORIGINALE HERO-KARTEN -> GLAS-EBENE (SKT -> CLUSTER -> HYPERCLUSTER)
+        // ============================================================================
+        (function initBlinkStrataHome() {
+            // Exakte 5×5 Slot-Zentren der Nano-Banana-Quarzglas-Platte (100 % ohne Überlappung!)
+            const GRID_X_PCT = [14.0, 32.0, 50.0, 68.0, 86.0];
+            const GRID_Y_PCT = [15.4, 32.7, 50.0, 67.3, 84.6];
+            const GRID_X_SVG = [70, 160, 250, 340, 430];
+            const GRID_Y_SVG = [77, 163, 250, 337, 423];
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+
+            const STAGES = [
+                {
+                    num: '01',
+                    count: '3 KARTEN · SKT',
+                    title: 'Lern- &amp; Forschungs-<br>umgebung zu Blink.',
+                    subtitle: 'Drei Karten bilden ein starkes Kartentripel (SKT). Scrolle nach unten, um es auf der Glas-Ebene zum Cluster und Hypercluster zu entfalten.'
+                },
+                {
+                    num: '02',
+                    count: '5 KARTEN · CLUSTER',
+                    title: 'Dynamisch zum<br>5er-Cluster.',
+                    subtitle: 'Das Tripel zieht sich auseinander, zwei weitere Karten schwingen in 3D hinein — zusammen spannen sie eine affine Gerade auf.'
+                },
+                {
+                    num: '03',
+                    count: '25 KARTEN · HYPERCLUSTER',
+                    title: 'Das vollständige<br>5×5-Hypercluster.',
+                    subtitle: 'Alle 25 echten Blink-Karten entfalten sich wellenförmig zu einer affinen Ebene in 𝔽₅³ — jede Zeile, Spalte und Diagonale ein Cluster.'
+                }
+            ];
+
+            let currentTrio = [[3, 1, 1], [0, 4, 0], [2, 2, 4]];
+            let cardItems = [];
+            let targetP = 0;
+            let curP = 0;
+            let targetTiltX = 0;
+            let targetTiltY = 0;
+            let curTiltX = 0;
+            let curTiltY = 0;
+            let hoveredCard = null;
+            let activeStageIdx = -1;
+            let rafId = null;
+            let lastFrameTs = 0;
+            let swapTimer = null;
+            let snapTimer = null;
+            let rawScrollP = 0;
+            const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+            function smooth(v) { const t = clamp01(v); return t * t * (3 - 2 * t); }
+            function smoother(v) { const t = clamp01(v); return t * t * t * (t * (t * 6 - 15) + 10); }
+            function seg(p, a, b) { return smoother((p - a) / (b - a)); }
+            function lerp(a, b, t) { return a + (b - a) * t; }
+
+            // Seidenweiche, langsame Scroll-Kurve auf 680vh mit 3 ruhigen Einrast-Plateaus & 2 großzügigen, flüssigen Übergängen:
+            // [0.00 .. 0.14] -> Fest eingerastet bei 01 · SKT (p = 0.00)
+            // [0.14 .. 0.38] -> Langsamer, butterweicher Übergang SKT -> Cluster (~140vh Scrollweg)
+            // [0.38 .. 0.62] -> Ruhiges Halte-Plateau bei 02 · CLUSTER (~140vh Haltezone)
+            // [0.62 .. 0.86] -> Langsamer, butterweicher Übergang Cluster -> Hypercluster (~140vh Scrollweg)
+            // [0.86 .. 1.00] -> Fest eingerastet bei 03 · HYPERCLUSTER (p = 1.00)
+            function mapScrollToChoreo(raw) {
+                if (raw <= 0.14) return 0.0;
+                if (raw < 0.38) return lerp(0.0, 0.56, smoother((raw - 0.14) / 0.24));
+                if (raw <= 0.62) return 0.56;
+                if (raw < 0.86) return lerp(0.56, 1.0, smoother((raw - 0.62) / 0.24));
+                return 1.0;
+            }
+
+            // Baut ein mathematisch exaktes STRENGES 5x5-Hypercluster C(u,v) = center + (u-2)*a + (v-2)*b (mod 5) in F_5^3!
+            // Garantiert: a_k != 0, b_k != 0, (a_k+b_k) != 0, (a_k-b_k) != 0 fuer alle k in {0,1,2}
+            // und a, b linear unabhaengig -> JEDE Zeile, JEDE Spalte UND BEIDE Hauptdiagonalen haben
+            // garantiert ALLE 5 Farben, ALLE 5 Symbole und ALLE 5 Anzahlen (strenge 5er-Cluster)!
+            function buildGridFromTrio(trio) {
+                const mod5 = n => ((n % 5) + 5) % 5;
+                const c0 = trio && trio[0] ? trio[0] : [3, 1, 1];
+                const c1 = trio && trio[1] ? trio[1] : [0, 4, 0];
+
+                let dirA = [mod5(c1[0] - c0[0]), mod5(c1[1] - c0[1]), mod5(c1[2] - c0[2])];
+                if (dirA[0] === 0 || dirA[1] === 0 || dirA[2] === 0) {
+                    dirA = [dirA[0] || 2, dirA[1] || 3, dirA[2] || 4];
+                }
+
+                const dirB = [
+                    mod5(2 * dirA[0]),
+                    mod5(3 * dirA[1]),
+                    mod5(2 * dirA[2])
+                ];
+
+                const grid = [];
+                for (let v = 0; v < 5; v++) {
+                    const dv = v - 2;
+                    for (let u = 0; u < 5; u++) {
+                        const du = u - 2;
+                        const card = [
+                            mod5(c1[0] + du * dirA[0] + dv * dirB[0]),
+                            mod5(c1[1] + du * dirA[1] + dv * dirB[1]),
+                            mod5(c1[2] + du * dirA[2] + dv * dirB[2])
+                        ];
+                        grid.push({ u, v, card });
+                    }
+                }
+                return grid;
+            }
+
+            let cachedEls = null;
+            let lastHighlightBand = -1;
+
+            function getEls() {
+                if (cachedEls && cachedEls.page && document.body.contains(cachedEls.page)) {
+                    return cachedEls;
+                }
+                const vecPlane = document.getElementById('strata-vec-plane');
+                const vecOuter = document.getElementById('strata-vec-outer');
+                cachedEls = {
+                    page: document.getElementById('page-home'),
+                    heroHost: document.getElementById('strata-original-hero-host'),
+                    viewport: document.getElementById('strata-3d-viewport'),
+                    stack: document.getElementById('strata-3d-stack'),
+                    shadow: document.getElementById('strata-floor-shadow'),
+                    affine: document.getElementById('strata-layer-affine'),
+                    coords: document.getElementById('strata-layer-coords'),
+                    quartzStrip: document.getElementById('strata-quartz-strip'),
+                    quartzFull: document.getElementById('strata-quartz-full'),
+                    shadowsLayer: document.getElementById('strata-layer-shadows'),
+                    cardsLayer: document.getElementById('strata-layer-cards'),
+                    nodesGroup: document.getElementById('strata-coord-nodes'),
+                    vecMid: document.getElementById('strata-vec-row-mid'),
+                    vecPulseMid: document.getElementById('strata-vec-pulse-mid'),
+                    vecPlane,
+                    vecPlaneLines: vecPlane ? Array.from(vecPlane.querySelectorAll('line')) : [],
+                    vecOuter,
+                    vecOuterLines: vecOuter ? Array.from(vecOuter.querySelectorAll('.strata-vec-line')) : [],
+                    vecOuterPulses: vecOuter ? Array.from(vecOuter.querySelectorAll('.strata-vec-pulse')) : [],
+                    copyCol: document.querySelector('.strata-copy-col'),
+                    badgeNum: document.getElementById('strata-badge-num'),
+                    badgeCount: document.getElementById('strata-badge-count'),
+                    headline: document.getElementById('strata-headline'),
+                    subtitle: document.getElementById('strata-subtitle'),
+                    meterFill: document.getElementById('strata-scroll-meter-fill'),
+                    cueText: document.getElementById('strata-scroll-cue-text'),
+                    callouts: Array.from(document.querySelectorAll('#strata-callouts .strata-callout'))
+                };
+                return cachedEls;
+            }
+
+            function syncHoverClasses() {
+                for (let i = 0; i < cardItems.length; i++) {
+                    const it = cardItems[i];
+                    const isSelf = Boolean(hoveredCard && hoveredCard.u === it.u && hoveredCard.v === it.v);
+                    const isLine = Boolean(hoveredCard && !isSelf && (hoveredCard.u === it.u || hoveredCard.v === it.v));
+                    it.el.classList.toggle('is-hover-focus', isSelf);
+                    it.el.classList.toggle('is-hover-line', isLine);
+                }
+            }
+
+            function buildCardsAndNodes() {
+                const { cardsLayer, shadowsLayer, nodesGroup } = getEls();
+                if (!cardsLayer) return;
+
+                cardsLayer.innerHTML = '';
+                if (shadowsLayer) shadowsLayer.innerHTML = '';
+                if (nodesGroup) nodesGroup.innerHTML = '';
+                cardItems = [];
+                hoveredCard = null;
+
+                const cells = buildGridFromTrio(currentTrio);
+
+                cells.forEach(({ u, v, card }) => {
+                    const [x, y, z] = card;
+                    const isMidRow = v === 2;
+                    const isSKT = isMidRow && u >= 1 && u <= 3;
+                    const isInnerRow = v === 1 || v === 3;
+                    const role = isSKT ? 'skt' : (isMidRow ? 'cluster' : (isInnerRow ? 'inner' : 'outer'));
+
+                    // Separater 3D-Schwebe-Schatten direkt auf der Quarzglas-Platte
+                    let shadowEl = null;
+                    if (shadowsLayer) {
+                        shadowEl = document.createElement('div');
+                        shadowEl.className = 'strata-card-shadow';
+                        shadowEl.style.left = `${GRID_X_PCT[u]}%`;
+                        shadowEl.style.top = `${GRID_Y_PCT[v]}%`;
+                        shadowsLayer.appendChild(shadowEl);
+                    }
+
+                    const cardEl = document.createElement('div');
+                    cardEl.className = 'strata-card';
+                    if (isSKT) cardEl.classList.add('is-skt');
+
+                    if (typeof renderLargePlayingCardInner === 'function') {
+                        cardEl.innerHTML = renderLargePlayingCardInner([x, y, z], true);
+                    } else if (typeof renderCardSymbolsHTML === 'function') {
+                        cardEl.innerHTML = renderCardSymbolsHTML(x, y, z);
+                    }
+
+                    cardEl.style.left = `${GRID_X_PCT[u]}%`;
+                    cardEl.style.top = `${GRID_Y_PCT[v]}%`;
+
+                    // Interaktives Cluster-Hover: Karte + ihre gesamte Zeile & Spalte heben sich weich an
+                    cardEl.addEventListener('pointerenter', () => {
+                        if (curP <= 0.18) return;
+                        hoveredCard = { u, v };
+                        syncHoverClasses();
+                        requestTick();
+                    }, { passive: true });
+
+                    cardEl.addEventListener('pointerleave', () => {
+                        if (hoveredCard && hoveredCard.u === u && hoveredCard.v === v) {
+                            hoveredCard = null;
+                            syncHoverClasses();
+                            requestTick();
+                        }
+                    }, { passive: true });
+
+                    cardsLayer.appendChild(cardEl);
+
+                    let dotEl = null;
+                    if (nodesGroup) {
+                        dotEl = document.createElementNS(SVG_NS, 'circle');
+                        dotEl.setAttribute('cx', String(GRID_X_SVG[u]));
+                        dotEl.setAttribute('cy', String(GRID_Y_SVG[v]));
+                        dotEl.setAttribute('r', isSKT ? '5.2' : '4.2');
+                        dotEl.setAttribute('class', 'strata-coord-dot');
+                        nodesGroup.appendChild(dotEl);
+                    }
+
+                    const radialDist = Math.hypot(u - 2, v - 2);
+                    cardItems.push({ el: cardEl, shadowEl, dotEl, u, v, role, radialDist, hoverZ: 0 });
+                });
+            }
+
+            function updateStageCopy(stageIdx) {
+                if (stageIdx === activeStageIdx) return;
+                activeStageIdx = stageIdx;
+
+                const stage = STAGES[stageIdx] || STAGES[0];
+                const { copyCol, badgeNum, badgeCount, headline, subtitle } = getEls();
+
+                if (badgeNum) badgeNum.textContent = stage.num;
+                if (badgeCount) badgeCount.textContent = stage.count;
+
+                if (copyCol && headline && subtitle) {
+                    if (swapTimer) clearTimeout(swapTimer);
+                    copyCol.classList.add('is-swapping');
+                    swapTimer = setTimeout(() => {
+                        headline.innerHTML = stage.title;
+                        subtitle.textContent = stage.subtitle;
+                        copyCol.classList.remove('is-swapping');
+                    }, 110);
+                }
+
+                const { callouts } = getEls();
+                for (let i = 0; i < callouts.length; i++) {
+                    const btn = callouts[i];
+                    const s = parseInt(btn.getAttribute('data-strata-step') || '0', 10);
+                    btn.classList.toggle('is-active', s === stageIdx);
+                }
+            }
+
+            function renderFrame(p, tiltX, tiltY, timeSec, dt) {
+                const {
+                    heroHost, viewport, stack, shadow, affine, coords, quartzStrip, quartzFull,
+                    shadowsLayer, cardsLayer, vecMid, vecPulseMid, vecPlaneLines, vecOuterLines, vecOuterPulses,
+                    meterFill, cueText
+                } = getEls();
+                if (!stack) return;
+
+                const sTilt = seg(p, 0.00, 0.28);
+                const sCross = seg(p, 0.12, 0.26);
+                const sGlass = seg(p, 0.08, 0.30);
+                const sCluster = seg(p, 0.30, 0.58);
+                const sExpand = seg(p, 0.58, 0.78);
+                const sHyper = seg(p, 0.62, 0.96);
+
+                const stageIdx = p < 0.34 ? 0 : (p < 0.66 ? 1 : 2);
+                updateStageCopy(stageIdx);
+
+                // Synchroner Kamera-Winkel für Hero-Karten UND Glas-Bühne
+                const breatheRx = (!prefersReduced() && p > 0.20) ? Math.sin(timeSec * 0.75) * 0.7 : 0;
+                const sharedRx = lerp(0, 52, sTilt) + lerp(0, 2, sHyper) + tiltY * 4.2 + breatheRx;
+                const sharedRz = lerp(0, -30, sTilt) + lerp(0, -10, sHyper) + tiltX * 4.8;
+
+                if (heroHost) {
+                    const heroOp = clamp01(1 - sCross);
+                    const heroScale = lerp(1.0, 0.84, sTilt);
+                    const heroY = lerp(0, 10, sTilt);
+                    heroHost.style.opacity = heroOp.toFixed(3);
+                    heroHost.style.transform = `translate3d(0, ${heroY.toFixed(1)}px, 0) scale(${heroScale.toFixed(3)}) rotateX(${sharedRx.toFixed(2)}deg) rotateZ(${sharedRz.toFixed(2)}deg)`;
+                    heroHost.classList.toggle('is-hidden-pointer', p > 0.18);
+                }
+
+                if (viewport) {
+                    const vpOp = clamp01(seg(p, 0.06, 0.22));
+                    viewport.style.opacity = vpOp.toFixed(3);
+                    viewport.classList.toggle('is-dormant', p <= 0.18);
+                }
+
+                const camScale = lerp(1.18, 1.32, sCluster) * lerp(1.0, 0.74, sExpand);
+                const camY = lerp(4, 14, sTilt) + lerp(0, -8, sExpand);
+                stack.style.transform = `translate3d(0, ${camY.toFixed(1)}px, 0) scale(${camScale.toFixed(3)}) rotateX(${sharedRx.toFixed(2)}deg) rotateZ(${sharedRz.toFixed(2)}deg)`;
+
+                // Schwebende Glas-Ebenen + Schatten-Ebene direkt auf dem Quarzglas
+                const zAffine = lerp(-14, -54, sHyper);
+                const zCoords = lerp(-34, 4, sGlass) + lerp(0, 12, sCluster * 0.5 + sHyper * 0.5);
+                const zCards = lerp(22, 18, sTilt) + lerp(0, 30, sCluster * 0.4 + sHyper * 0.6);
+
+                if (shadow) {
+                    shadow.style.transform = `translate3d(0, 0, ${(zAffine - 40).toFixed(1)}px) scale(${lerp(0.84, 1.12, sGlass * 0.5 + sHyper * 0.5).toFixed(3)})`;
+                    shadow.style.opacity = (sGlass * lerp(0.42, 0.68, sHyper)).toFixed(3);
+                }
+
+                if (coords) {
+                    const coOp = clamp01(sGlass * 1.05);
+                    coords.style.opacity = coOp >= 0.995 ? '1' : coOp.toFixed(3);
+                    coords.style.transform = `translate3d(0, 0, ${zCoords.toFixed(1)}px)`;
+                }
+
+                if (shadowsLayer) {
+                    shadowsLayer.style.transform = `translate3d(0, 0, ${(zCoords + 2.5).toFixed(1)}px)`;
+                }
+
+                if (quartzStrip) {
+                    const stripOp = clamp01(1 - sExpand * 1.25) * 0.96;
+                    quartzStrip.style.opacity = stripOp.toFixed(3);
+                    quartzStrip.style.transform = `translateY(-50%) scaleY(${lerp(1.0, 1.35, sExpand).toFixed(3)})`;
+                }
+                if (quartzFull) {
+                    const fullOp = clamp01(sExpand * 1.15) * 0.94;
+                    quartzFull.style.opacity = fullOp.toFixed(3);
+                    quartzFull.style.transform = `scaleY(${lerp(0.32, 1.0, sExpand).toFixed(3)})`;
+                }
+
+                if (affine) {
+                    const affOp = clamp01(sHyper * 1.2);
+                    affine.style.opacity = affOp >= 0.995 ? '1' : affOp.toFixed(3);
+                    affine.style.transform = `translate3d(0, 0, ${zAffine.toFixed(1)}px) scale(${lerp(0.90, 1, sHyper).toFixed(3)})`;
+                }
+
+                if (cardsLayer) {
+                    cardsLayer.style.transform = `translate3d(0, 0, ${zCards.toFixed(1)}px)`;
+                }
+
+                // SVG-Vektorlinien & wandernde Energie-Impulse (ohne DOM-Queries im Frame!)
+                if (vecMid) {
+                    vecMid.style.opacity = (sGlass * 0.32 + sCluster * 0.68).toFixed(3);
+                }
+                if (vecPulseMid) {
+                    vecPulseMid.style.opacity = (sCluster * 0.92).toFixed(3);
+                }
+                if (vecPlaneLines.length) {
+                    const pOp = (clamp01(seg(p, 0.66, 0.86)) * 0.72).toFixed(3);
+                    for (let i = 0; i < vecPlaneLines.length; i++) vecPlaneLines[i].style.opacity = pOp;
+                }
+                if (vecOuterLines.length) {
+                    const oOp = (clamp01(seg(p, 0.80, 0.96)) * 0.66).toFixed(3);
+                    for (let i = 0; i < vecOuterLines.length; i++) vecOuterLines[i].style.opacity = oOp;
+                }
+                if (vecOuterPulses.length) {
+                    const dpOp = (clamp01(seg(p, 0.86, 0.98)) * 0.88).toFixed(3);
+                    for (let i = 0; i < vecOuterPulses.length; i++) vecOuterPulses[i].style.opacity = dpOp;
+                }
+
+                // Highlight-Klassen nur bei Band-Wechsel anfassen (null Style-Recalc im Frame!)
+                const hlBand = p < 0.42 ? 0 : (p < 0.72 ? 1 : 2);
+                if (hlBand !== lastHighlightBand) {
+                    lastHighlightBand = hlBand;
+                    for (let i = 0; i < cardItems.length; i++) {
+                        const it = cardItems[i];
+                        if (it.role === 'skt') {
+                            it.el.classList.toggle('is-skt', hlBand === 0);
+                            it.el.classList.toggle('is-cluster-hl', hlBand === 1);
+                        } else if (it.role === 'cluster') {
+                            it.el.classList.toggle('is-cluster-hl', hlBand === 1);
+                        }
+                    }
+                }
+
+                const hoverBlend = 1 - Math.exp(-14 * (dt || 0.016));
+                const liveFloatOn = !prefersReduced() && p > 0.22;
+
+                for (let i = 0; i < cardItems.length; i++) {
+                    const item = cardItems[i];
+                    const du = item.u - 2;
+                    const dv = item.v - 2;
+
+                    // Sanftes Hover-Anheben für die gewählte Karte (+18px) & ihre Zeile/Spalte (+8px)
+                    let targetHoverZ = 0;
+                    if (hoveredCard && p > 0.20) {
+                        if (hoveredCard.u === item.u && hoveredCard.v === item.v) targetHoverZ = 18;
+                        else if (hoveredCard.u === item.u || hoveredCard.v === item.v) targetHoverZ = 7.5;
+                    }
+                    item.hoverZ += (targetHoverZ - item.hoverZ) * hoverBlend;
+
+                    // Organisches Micro-Levitation-Atmen pro Karte
+                    const microFloat = liveFloatOn
+                        ? Math.sin(timeSec * 1.6 + item.u * 0.75 + item.v * 0.55) * 2.2
+                        : 0;
+
+                    let op = 0;
+                    let tx = 0;
+                    let ty = 0;
+                    let tz = 0;
+                    let sc = 1;
+                    let rotX = 0;
+                    let rotY = 0;
+                    let rotZ = 0;
+
+                    if (item.role === 'skt') {
+                        op = sCross;
+                        const spreadArc = Math.sin(sCluster * Math.PI);
+                        tx = du * lerp(18, 0, sCluster);
+                        ty = 0;
+                        tz = spreadArc * 16 + (du === 0 ? lerp(5, 0, sCluster) : 0);
+                        rotY = du * spreadArc * 14;
+                        rotZ = du * lerp(5, 0, sTilt);
+                        sc = lerp(1.36, 1.12, sCluster) * lerp(1.0, 0.89, sExpand);
+                    } else if (item.role === 'cluster') {
+                        const e = smoother(clamp01((sCluster - 0.06) / 0.88));
+                        const arc = Math.sin(e * Math.PI);
+                        op = e;
+                        tx = Math.sign(du) * lerp(82, 0, e);
+                        ty = lerp(-24, 0, e);
+                        tz = lerp(-32, 0, e) + arc * 48;
+                        rotY = -Math.sign(du) * (1 - e) * 58;
+                        rotX = arc * 16;
+                        rotZ = Math.sign(du) * (1 - e) * 14;
+                        sc = lerp(0.76, 1.12, e) * lerp(1.0, 0.89, sExpand);
+                    } else {
+                        const delay = (item.radialDist - 1.0) * 0.14;
+                        const e = smoother(clamp01((sHyper - delay) / 0.56));
+                        const arc = Math.sin(e * Math.PI);
+                        op = e;
+                        tx = -du * lerp(46, 0, e);
+                        ty = -dv * lerp(62, 0, e);
+                        tz = lerp(-34, 0, e) + arc * 52;
+                        rotX = -Math.sign(dv) * (1 - e) * 42;
+                        rotY = Math.sign(du) * (1 - e) * 30;
+                        rotZ = (du * dv) * (1 - e) * 5;
+                        sc = lerp(0.68, 1.0, e);
+                    }
+
+                    const finalZ = tz + item.hoverZ + microFloat;
+                    const hoverScale = item.hoverZ > 10 ? 1.045 : (item.hoverZ > 2 ? 1.015 : 1.0);
+                    const finalScale = sc * hoverScale;
+
+                    item.el.style.opacity = op.toFixed(3);
+                    item.el.style.transform = `translate3d(${tx.toFixed(1)}%, ${ty.toFixed(1)}%, ${finalZ.toFixed(1)}px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${finalScale.toFixed(3)})`;
+
+                    // Realistischer Schwebe-Schatten direkt auf der Quarzglas-Platte:
+                    // Je höher die Karte fliegt, desto weicher/breiter der Schatten; beim Landen wird er scharf!
+                    if (item.shadowEl) {
+                        const heightAboveGlass = Math.max(0, (zCards - zCoords) + finalZ);
+                        const shScale = sc * (0.94 + Math.min(0.45, heightAboveGlass * 0.0045));
+                        const shOp = op * Math.max(0.18, 0.88 - heightAboveGlass * 0.0075);
+                        const shDx = tx + heightAboveGlass * 0.14;
+                        const shDy = ty + heightAboveGlass * 0.18;
+                        item.shadowEl.style.opacity = shOp.toFixed(3);
+                        item.shadowEl.style.transform = `translate3d(${shDx.toFixed(1)}%, ${shDy.toFixed(1)}%, 0px) scale(${shScale.toFixed(3)})`;
+                    }
+
+                    if (item.dotEl) {
+                        const dotOp = item.role === 'skt'
+                            ? sGlass
+                            : (item.role === 'cluster' ? sCluster : sHyper);
+                        item.dotEl.style.opacity = (dotOp * 0.92).toFixed(3);
+                    }
+                }
+
+                if (meterFill) {
+                    meterFill.style.width = `${Math.round(8 + p * 92)}%`;
+                }
+                if (cueText) {
+                    cueText.textContent = p > 0.88 ? '5×5 Hypercluster · 25 Karten' : 'Scrollen zum Entfalten';
+                }
+            }
+
+            function tick(nowTs) {
+                const { page } = getEls();
+                if (!page || page.classList.contains('hidden')) {
+                    rafId = null;
+                    lastFrameTs = 0;
+                    return;
+                }
+
+                const dt = lastFrameTs ? Math.min(0.05, Math.max(0.001, (nowTs - lastFrameTs) / 1000)) : 0.016;
+                lastFrameTs = nowTs;
+
+                // Sehr weiche, cineastische Delta-Time-Dämpfung (glättet einzelne Mausrad-Stufen zu einer durchgehend flüssigen Bewegung!)
+                const scrollAlpha = 1 - Math.exp(-4.2 * dt);
+                const tiltAlpha = 1 - Math.exp(-7.0 * dt);
+
+                const dp = targetP - curP;
+                const dx = targetTiltX - curTiltX;
+                const dy = targetTiltY - curTiltY;
+
+                curP += dp * scrollAlpha;
+                curTiltX += dx * tiltAlpha;
+                curTiltY += dy * tiltAlpha;
+
+                const motionSettled = Math.abs(dp) < 0.00035 && Math.abs(dx) < 0.0015 && Math.abs(dy) < 0.0015;
+                if (motionSettled) {
+                    curP = targetP;
+                    curTiltX = targetTiltX;
+                    curTiltY = targetTiltY;
+                }
+
+                renderFrame(curP, curTiltX, curTiltY, nowTs / 1000, dt);
+
+                // Weiterlaufen solange Bewegung aktiv ODER sanftes Micro-Levitation-Atmen auf Stufe 02/03 sichtbar ist
+                const keepBreathing = !prefersReduced() && curP > 0.22;
+                const hasHoverAnim = cardItems.some(it => Math.abs(it.hoverZ - (hoveredCard ? (hoveredCard.u === it.u && hoveredCard.v === it.v ? 18 : ((hoveredCard.u === it.u || hoveredCard.v === it.v) ? 7.5 : 0)) : 0)) > 0.15);
+
+                if (!motionSettled || keepBreathing || hasHoverAnim) {
+                    rafId = requestAnimationFrame(tick);
+                } else {
+                    rafId = null;
+                    lastFrameTs = 0;
+                }
+            }
+
+            function requestTick() {
+                if (!rafId) {
+                    lastFrameTs = 0;
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+
+            function scheduleMagneticSnap() {
+                if (snapTimer) clearTimeout(snapTimer);
+                snapTimer = setTimeout(() => {
+                    const { page } = getEls();
+                    if (!page || page.classList.contains('hidden')) return;
+                    const maxScroll = Math.max(1, page.scrollHeight - page.clientHeight);
+                    const r = clamp01(page.scrollTop / maxScroll);
+                    // Nur wenn der Nutzer nach dem Scrollen mitten in einem Übergang stehen bleibt, sanft zum nächsten Zustand einloggen
+                    let snapRaw = null;
+                    if (r > 0.14 && r < 0.38) {
+                        snapRaw = r < 0.26 ? 0.0 : 0.50;
+                    } else if (r > 0.62 && r < 0.86) {
+                        snapRaw = r < 0.74 ? 0.50 : 1.0;
+                    }
+                    if (snapRaw !== null) {
+                        page.scrollTo({ top: Math.round(maxScroll * snapRaw), behavior: 'smooth' });
+                    }
+                }, 360);
+            }
+
+            function syncScrollTarget() {
+                const { page } = getEls();
+                if (!page) return;
+                const maxScroll = Math.max(1, page.scrollHeight - page.clientHeight);
+                rawScrollP = clamp01(page.scrollTop / maxScroll);
+                targetP = mapScrollToChoreo(rawScrollP);
+                if (targetP <= 0.18 && hoveredCard) {
+                    hoveredCard = null;
+                    syncHoverClasses();
+                }
+                scheduleMagneticSnap();
+                requestTick();
+            }
+
+            function scrollToStage(stageIdx) {
+                const { page } = getEls();
+                if (!page) return;
+                if (snapTimer) clearTimeout(snapTimer);
+                const maxScroll = Math.max(1, page.scrollHeight - page.clientHeight);
+                // 0 = SKT (0%), 1 = Cluster-Plateau-Mitte (50%), 2 = Hypercluster (100%)
+                const targets = [0.0, 0.50, 1.0];
+                const frac = targets[Math.max(0, Math.min(targets.length - 1, stageIdx))];
+                page.scrollTo({ top: Math.round(maxScroll * frac), behavior: 'smooth' });
+                try { if (typeof playSound === 'function') playSound('tick'); } catch (_) {}
+            }
+
+            function syncFromHeroTrio(trio) {
+                if (!Array.isArray(trio) || trio.length < 3) return;
+                currentTrio = trio.slice(0, 3);
+                buildCardsAndNodes();
+                renderFrame(curP, curTiltX, curTiltY, performance.now() / 1000, 0.016);
+                requestTick();
+            }
+
+            function setup() {
+                const { page, viewport } = getEls();
+                if (!page || !viewport) return;
+
+                if (Array.isArray(window.__lastHeroTrio) && window.__lastHeroTrio.length >= 3) {
+                    currentTrio = window.__lastHeroTrio.slice(0, 3);
+                }
+
+                buildCardsAndNodes();
+                syncScrollTarget();
+                renderFrame(0, 0, 0, performance.now() / 1000, 0.016);
+
+                page.addEventListener('scroll', syncScrollTarget, { passive: true });
+                window.addEventListener('resize', syncScrollTarget, { passive: true });
+
+                viewport.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    const r = viewport.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    targetTiltX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                    targetTiltY = -((e.clientY - r.top) / r.height - 0.5) * 2;
+                    requestTick();
+                }, { passive: true });
+
+                viewport.addEventListener('pointerleave', () => {
+                    targetTiltX = 0;
+                    targetTiltY = 0;
+                    hoveredCard = null;
+                    syncHoverClasses();
+                    requestTick();
+                }, { passive: true });
+
+                document.querySelectorAll('#strata-callouts .strata-callout').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-strata-step') || '0', 10);
+                        scrollToStage(idx);
+                    });
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', setup);
+            } else {
+                setup();
+            }
+
+            window.BlinkStrataHome = {
+                refresh: () => { syncScrollTarget(); renderFrame(curP, curTiltX, curTiltY, performance.now() / 1000, 0.016); requestTick(); },
+                scrollToStage,
+                syncFromHeroTrio
+            };
         })();
 
         // ============================================================================

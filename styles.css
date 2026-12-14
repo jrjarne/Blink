@@ -11849,3 +11849,736 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
     animation: none !important;
   }
 }
+
+/* ============================================================================ */
+/* STARTPAGE: STRATA 3D EXPLODED SCROLL-CHOREOGRAPHIE (NANO BANANA EDITION)     */
+/* ============================================================================ */
+
+#page-home.strata-home-page {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: transparent !important;
+  scroll-behavior: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+}
+
+#page-home.strata-home-page.hidden {
+  display: none !important;
+}
+
+.strata-scroll-track {
+  position: relative;
+  height: 680vh;
+  width: 100%;
+}
+
+.strata-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: calc(100dvh - 74px);
+  min-height: 540px;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.4vh, 28px) clamp(20px, 4vw, 52px) clamp(16px, 2.6vh, 30px);
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr) minmax(200px, 240px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px clamp(16px, 2.4vw, 32px);
+  overflow: hidden;
+  contain: layout style;
+}
+
+/* Linke Spalte: Dynamische Kapitel-Typografie */
+.strata-copy-col {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.strata-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--apple-sub);
+  background: var(--apple-surface);
+  border: 1px solid var(--apple-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.strata-badge-num {
+  color: var(--apple-accent);
+}
+
+.strata-badge-sep {
+  opacity: 0.35;
+}
+
+.strata-headline {
+  font-size: clamp(1.85rem, 3.1vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.07;
+  color: var(--apple-ink);
+  margin: 0;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.strata-subtitle {
+  font-size: clamp(0.88rem, 1.05vw, 0.98rem);
+  line-height: 1.56;
+  color: var(--apple-sub);
+  margin: 0;
+  max-width: 310px;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.strata-copy-col.is-swapping .strata-headline,
+.strata-copy-col.is-swapping .strata-subtitle {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Mitte: Container für Originale Hero-Karten + 3D-Glas-Bühne */
+.strata-center-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+}
+
+.strata-original-hero-host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  will-change: transform, opacity;
+  perspective: 1400px;
+}
+
+.strata-original-hero-host.is-hidden-pointer {
+  pointer-events: none;
+}
+
+#page-home.strata-home-page #hero-3d-wrapper {
+  width: min(440px, 92%);
+  height: clamp(270px, 42vh, 370px) !important;
+  overflow: visible;
+}
+
+@media (min-width: 1024px) {
+  #page-home.strata-home-page #hero-3d-wrapper .hero-card-group {
+    scale: 1.20;
+  }
+}
+
+/* Mitte: Isometrische 3D-Glas-Bühne (SKT -> Cluster -> Hypercluster) */
+.strata-3d-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  cursor: pointer;
+  z-index: 10;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.strata-3d-viewport.is-dormant {
+  pointer-events: none;
+}
+
+.strata-3d-stack {
+  --strata-size: clamp(300px, min(46vw, 58vh), 520px);
+  position: relative;
+  width: var(--strata-size);
+  height: var(--strata-size);
+  transform-style: preserve-3d;
+  transform: translate3d(0, 12px, 0) rotateX(55deg) rotateZ(-40deg);
+  will-change: transform;
+}
+
+.strata-floor-shadow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.22) 44%, transparent 72%);
+  transform: translate3d(0, 0, -48px) scale(1.06);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+html[data-theme="academic-light"] .strata-floor-shadow,
+html[data-theme="arrakis-dune"] .strata-floor-shadow {
+  background: radial-gradient(ellipse at 50% 50%, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.10) 48%, transparent 74%);
+}
+
+.strata-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.strata-hardware-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Nano Banana 3 Quarzglas-Platte: 1×5 Cluster-Leiste -> 5×5 Hypercluster-Feld */
+.strata-layer-quartz {
+  border-radius: 22px;
+  opacity: 0;
+  transform-style: preserve-3d;
+}
+
+.strata-quartz-strip {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 28.2%;
+  transform: translateY(-50%);
+  object-fit: fill;
+  border-radius: 18px;
+  z-index: 1;
+  opacity: 0.94;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.strata-quartz-img {
+  position: relative;
+  z-index: 1;
+  border-radius: 20px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+html[data-theme="academic-light"] .strata-quartz-strip,
+html[data-theme="arrakis-dune"] .strata-quartz-strip,
+html[data-theme="academic-light"] .strata-quartz-img,
+html[data-theme="arrakis-dune"] .strata-quartz-img {
+  opacity: 0.95;
+}
+
+.strata-layer-quartz .strata-grid-svg {
+  z-index: 2;
+}
+
+/* Halbtransparente weiße Glas-Ebenen (ohne Baseplate) */
+.strata-layer-glass {
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 44px -16px rgba(0, 0, 0, 0.52);
+  opacity: 0;
+}
+
+.strata-layer-affine {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+html[data-theme="academic-light"] .strata-layer-glass,
+html[data-theme="arrakis-dune"] .strata-layer-glass {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.52) 55%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 18px 36px -14px rgba(15, 23, 42, 0.18);
+}
+
+.strata-glass-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: translateZ(-5px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+html[data-theme="academic-light"] .strata-glass-edge,
+html[data-theme="arrakis-dune"] .strata-glass-edge {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.strata-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.strata-svg-grid-lines line {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+html[data-theme="academic-light"] .strata-svg-grid-lines line,
+html[data-theme="arrakis-dune"] .strata-svg-grid-lines line {
+  stroke: rgba(15, 23, 42, 0.18);
+}
+
+.strata-vec-line {
+  stroke: var(--apple-accent, #d6c4ff);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.strata-vec-line.is-primary {
+  stroke-width: 3;
+}
+
+.strata-vec-line.is-diag {
+  stroke-dasharray: 5 5;
+  stroke-width: 1.75;
+}
+
+/* Wandernde Lichtimpulse entlang Cluster- & Diagonal-Linien (GPU-freundlich ohne Filter-Blur) */
+.strata-vec-pulse {
+  stroke: #ffffff;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 46 380;
+  stroke-dashoffset: 426;
+  opacity: 0;
+  animation: strataPulseFlow 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.strata-vec-pulse.is-diag-pulse {
+  stroke-width: 2.6;
+  stroke-dasharray: 58 490;
+  stroke-dashoffset: 548;
+  animation-duration: 4.2s;
+}
+
+.strata-vec-pulse.is-delay {
+  animation-delay: 1.9s;
+}
+
+@keyframes strataPulseFlow {
+  0% { stroke-dashoffset: 548; }
+  100% { stroke-dashoffset: -120; }
+}
+
+.strata-coord-dot {
+  fill: var(--apple-accent, #d6c4ff);
+  opacity: 0;
+}
+
+/* Separate realistische 3D-Schwebe-Schatten (weicher Radial-Gradient statt teurem CSS-Blur!) */
+.strata-layer-shadows {
+  pointer-events: none;
+}
+
+.strata-card-shadow {
+  position: absolute;
+  width: 13.8%;
+  height: 18.0%;
+  margin-left: -6.9%;
+  margin-top: -9.0%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(2, 6, 18, 0.50) 0%, rgba(2, 6, 18, 0.22) 45%, transparent 74%);
+  will-change: transform, opacity;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-theme="academic-light"] .strata-card-shadow,
+html[data-theme="arrakis-dune"] .strata-card-shadow {
+  background: radial-gradient(ellipse at 50% 50%, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0.10) 45%, transparent 74%);
+}
+
+/* 25 Echte Blink-Karten auf der obersten Ebene (120fps GPU-optimiert) */
+.strata-layer-cards {
+  pointer-events: none;
+}
+
+.strata-card {
+  position: absolute;
+  width: 11.4%;
+  height: 15.2%;
+  margin-left: -5.7%;
+  margin-top: -7.6%;
+  border-radius: 8px;
+  background: linear-gradient(142deg, #ffffff 0%, #ffffff 55%, #f5f7fb 100%) !important;
+  border: 1.25px solid #e2e8f0;
+  padding: 3px 3.5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Subtiler Studio-Lichtreflex auf der Kartenoberfläche (ohne extra 3D-Layer-Overhead) */
+.strata-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, 0.16) 100%);
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.strata-card.is-hover-focus {
+  border-color: var(--apple-accent, #d6c4ff);
+  box-shadow:
+    0 18px 34px -6px rgba(0, 0, 0, 0.50),
+    0 0 0 2px var(--apple-accent, #d6c4ff),
+    0 0 26px color-mix(in srgb, var(--apple-accent, #d6c4ff) 55%, transparent);
+}
+
+.strata-card.is-hover-focus::after {
+  opacity: 1;
+}
+
+.strata-card.is-hover-line {
+  border-color: color-mix(in srgb, var(--apple-accent, #d6c4ff) 75%, #ffffff);
+  box-shadow:
+    0 14px 26px -6px rgba(0, 0, 0, 0.44),
+    0 0 0 1.5px color-mix(in srgb, var(--apple-accent, #d6c4ff) 48%, transparent);
+}
+
+/* Kompakte Darstellung der echten Blink-Karten-Header/Footer auf den 5×5 Karten */
+.strata-card .blink-card-top {
+  font-size: 6.5px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  gap: 2px !important;
+  color: #475569 !important;
+}
+
+.strata-card .blink-card-badge {
+  font-size: 6px !important;
+  padding: 1px 3px !important;
+}
+
+.strata-card .blink-card-bot {
+  font-size: 5.5px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  color: #64748b !important;
+}
+
+.strata-card .blink-symbol-stage {
+  position: relative !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: block !important;
+}
+
+.strata-card .blink-slot {
+  width: 31% !important;
+}
+
+.strata-card.is-skt {
+  border-color: #ffffff;
+  box-shadow:
+    0 18px 34px -8px rgba(0, 0, 0, 0.52),
+    0 0 0 1.5px color-mix(in srgb, var(--apple-accent, #d6c4ff) 46%, transparent),
+    0 0 28px -4px color-mix(in srgb, var(--apple-accent, #d6c4ff) 36%, transparent);
+}
+
+.strata-card.is-cluster-hl {
+  border-color: #ffffff;
+  box-shadow:
+    0 12px 24px -6px rgba(0, 0, 0, 0.46),
+    0 0 0 1.5px color-mix(in srgb, var(--apple-accent, #d6c4ff) 36%, transparent);
+}
+
+.strata-card-coord {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--apple-accent, #d6c4ff);
+  background: rgba(8, 10, 18, 0.86);
+  border: 1px solid color-mix(in srgb, var(--apple-accent, #d6c4ff) 36%, transparent);
+  padding: 1px 5px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-theme="academic-light"] .strata-card-coord,
+html[data-theme="arrakis-dune"] .strata-card-coord {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--apple-accent);
+}
+
+/* Rechte Spalte: STRATA Nummerierte Callout-Linien (01–05) */
+.strata-callouts {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 26px);
+  z-index: 12;
+}
+
+.strata-callout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+  text-align: left;
+  color: var(--apple-sub);
+  opacity: 0.54;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+}
+
+.strata-callout:hover {
+  opacity: 0.92;
+  transform: translateX(-2px);
+}
+
+.strata-callout.is-active {
+  opacity: 1;
+  color: var(--apple-ink);
+}
+
+.strata-callout-line {
+  width: 24px;
+  height: 1px;
+  background: var(--apple-border);
+  flex-shrink: 0;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.strata-callout.is-active .strata-callout-line {
+  width: 42px;
+  background: var(--apple-accent);
+  box-shadow: 0 0 10px var(--apple-accent);
+}
+
+.strata-callout-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--apple-accent);
+  letter-spacing: 0.06em;
+}
+
+.strata-callout-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+/* Untere Aktionsleiste */
+.strata-bottom-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+  z-index: 14;
+}
+
+.strata-cta-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.strata-btn-primary {
+  background: var(--apple-accent) !important;
+  color: #090b12 !important;
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--apple-accent) 70%, transparent);
+}
+
+html[data-theme="academic-light"] .strata-btn-primary,
+html[data-theme="arrakis-dune"] .strata-btn-primary {
+  color: #ffffff !important;
+}
+
+.strata-shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--apple-border);
+  background: var(--apple-surface);
+  color: var(--apple-sub);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.strata-shuffle-btn:hover {
+  color: var(--apple-ink);
+  border-color: var(--apple-accent);
+  transform: translateY(-1px);
+}
+
+.strata-shuffle-btn:active {
+  transform: scale(0.96);
+}
+
+.strata-scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apple-sub);
+  pointer-events: none;
+}
+
+.strata-scroll-meter {
+  width: 96px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--apple-border);
+  overflow: hidden;
+}
+
+.strata-scroll-meter-fill {
+  display: block;
+  height: 100%;
+  width: 8%;
+  border-radius: 9999px;
+  background: var(--apple-accent);
+  transition: width 0.08s linear;
+}
+
+.strata-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.strata-quick-link {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--apple-sub);
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.strata-quick-link:hover {
+  color: var(--apple-accent);
+  transform: translateY(-1px);
+}
+
+/* Responsives Layout für iPad & Mobile */
+@media (max-width: 1024px) {
+  .strata-sticky-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: 14px 18px 18px;
+    gap: 10px;
+  }
+  .strata-copy-col {
+    text-align: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .strata-subtitle {
+    max-width: 480px;
+  }
+  .strata-3d-stack {
+    --strata-size: clamp(220px, 56vw, 340px);
+  }
+  .strata-callouts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
+  }
+  .strata-callout-line {
+    display: none;
+  }
+  .strata-bottom-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 18px;
+  }
+  .strata-scroll-cue {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-3d-stack,
+  .strata-layer,
+  .strata-card,
+  .strata-vec-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
+}
