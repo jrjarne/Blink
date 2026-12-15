@@ -417,7 +417,7 @@
                     const turbo = typeof window._currentHeroTurbo === 'number' ? window._currentHeroTurbo : 0;
 
                     if (turbo >= 10) {
-                        // 10. Turbo-Spin: Einmaliger, klarer 5er-Cluster-Akkord
+                        // 10. Turbo-Spin: Einmaliger, klarer Cluster-Akkord
                         st.lastWaveMs = tMs;
                         st.lastNoteMs = tMs;
                         const chord = [440.00, 523.25, 659.25, 783.99, 880.00];
@@ -1249,7 +1249,7 @@
             arena:           'Blink · 60er-Standardkartendeck & Standardregeln (2 Ablagestapel)',
             'cluster-arena': 'Cluster-Arena · 25er-Hypercluster aus dem 125er-Deck & 3 Ablagestapel',
             verhoer:         'Das Verhör · Taktisches Cluster-Duell im F₅³ (125 Karten)',
-            daily:           'Daily Challenge · Alle versteckten 5er-Cluster im 4×3-Feld',
+            daily:           'Daily Challenge · Alle versteckten Cluster im 4×3-Feld',
             sudoku:          'Blink-Sudoku · 5×5 Magisches Quadrat im F₅³',
             endgame:         'Endgame-Puzzles · Perfekte Zugfolge ohne Deadlock',
             cascade:         'Cluster-Cascade · 5×5 Fallspiel mit Kettenreaktionen',
@@ -3747,20 +3747,20 @@
                 {
                     num: '01',
                     count: '3 KARTEN · SKT',
-                    title: 'Lern- und<br>Forschungs-<br><span class="whitespace-nowrap">umgebung zu Blink</span>',
+                    title: '<span class="whitespace-nowrap">Lern- und Forschungs-</span><br><span class="whitespace-nowrap">umgebung zu Blink</span>',
                     subtitle: 'Drei Karten bilden ein starkes Kartentripel (SKT) – alle Werte gleich oder paarweise verschieden. Scrolle, um daraus ein Cluster und ein Hypercluster zu entfalten.'
                 },
                 {
                     num: '02',
-                    count: '5 KARTEN · 5ER-CLUSTER',
-                    title: 'Vom Tripel zum<br>5er-Cluster.',
+                    count: '5 KARTEN · CLUSTER',
+                    title: 'Vom Tripel zum<br>Cluster.',
                     subtitle: 'Fünf Karten mit paarweise verschiedenen Merkmalen in Farbe, Form und Anzahl: Geometrisch spannen sie eine vollständige Gerade in 𝔽₅³ auf.'
                 },
                 {
                     num: '03',
                     count: '25 KARTEN · HYPERCLUSTER',
                     title: 'Die affine Ebene:<br>Das Hypercluster.',
-                    subtitle: '25 Karten ordnen sich zu einem 5×5-Hypercluster – jede Zeile, Spalte und jede Diagonale bildet ein gültiges 5er-Cluster.'
+                    subtitle: '25 Karten ordnen sich zu einem 5×5-Hypercluster – jede Zeile, Spalte und jede Diagonale bildet ein gültiges Cluster.'
                 }
             ];
 
@@ -3790,7 +3790,22 @@
             let swapTimer = null;
             let snapTimer = null;
             let rawScrollP = 0;
+            let onlySktMode = false;
+            let quartzHydrated = false;
             const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function hydrateQuartzImages() {
+                if (quartzHydrated || onlySktMode) return;
+                quartzHydrated = true;
+                const { quartzStrip, quartzFull } = getEls();
+                [quartzStrip, quartzFull].forEach((img) => {
+                    if (!img) return;
+                    const lazySrc = img.getAttribute('data-src');
+                    if (lazySrc && img.getAttribute('src') !== lazySrc) {
+                        img.src = lazySrc;
+                    }
+                });
+            }
 
             function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
             function smooth(v) { const t = clamp01(v); return t * t * (3 - 2 * t); }
@@ -3815,7 +3830,7 @@
             // Baut ein mathematisch exaktes STRENGES 5x5-Hypercluster C(u,v) = center + (u-2)*a + (v-2)*b (mod 5) in F_5^3!
             // Garantiert: a_k != 0, b_k != 0, (a_k+b_k) != 0, (a_k-b_k) != 0 fuer alle k in {0,1,2}
             // und a, b linear unabhaengig -> JEDE Zeile, JEDE Spalte UND BEIDE Hauptdiagonalen haben
-            // garantiert ALLE 5 Farben, ALLE 5 Symbole und ALLE 5 Anzahlen (strenge 5er-Cluster)!
+            // garantiert ALLE 5 Farben, ALLE 5 Symbole und ALLE 5 Anzahlen (strenge Cluster)!
             function buildGridFromTrio(trio) {
                 const mod5 = n => ((n % 5) + 5) % 5;
                 const c0 = trio && trio[0] ? trio[0] : [3, 1, 1];
@@ -3864,6 +3879,9 @@
                     stack: document.getElementById('strata-3d-stack'),
                     shadow: document.getElementById('strata-floor-shadow'),
                     affine: document.getElementById('strata-layer-affine'),
+                    affineStrip: document.getElementById('strata-affine-strip'),
+                    affineFull: document.getElementById('strata-affine-full'),
+                    affine2: document.getElementById('strata-layer-affine-2'),
                     coords: document.getElementById('strata-layer-coords'),
                     quartzStrip: document.getElementById('strata-quartz-strip'),
                     quartzFull: document.getElementById('strata-quartz-full'),
@@ -4002,7 +4020,7 @@
 
             function renderFrame(p, tiltX, tiltY, timeSec, dt) {
                 const {
-                    heroHost, viewport, stack, shadow, affine, coords, quartzStrip, quartzFull,
+                    heroHost, viewport, stack, shadow, affine, affineStrip, affineFull, affine2, coords, quartzStrip, quartzFull,
                     shadowsLayer, cardsLayer, vecMid, vecPulseMid, vecPlaneLines, vecOuterLines, vecOuterPulses,
                     meterFill, cueText
                 } = getEls();
@@ -4043,12 +4061,16 @@
                 stack.style.transform = `translate3d(${curDragPanX.toFixed(1)}px, ${camY.toFixed(1)}px, 0) scale(${camScale.toFixed(3)}) rotateX(${sharedRx.toFixed(2)}deg) rotateZ(${sharedRz.toFixed(2)}deg)`;
 
                 // Schwebende Glas-Ebenen + Schatten-Ebene direkt auf dem Quarzglas
-                const zAffine = lerp(-14, -54, sHyper);
-                const zCoords = lerp(-34, 4, sGlass) + lerp(0, 12, sCluster * 0.5 + sHyper * 0.5);
+                // Gleichmäßiger Schichtabstand (immer 48px Abstand pro Ebene zur Quarzplatte!):
+                // 0 Ebenen (SKT) -> 1×5 SVG-Ebene bei zCoords-48 (Cluster) -> zwei 5×5 SVG-Ebenen bei zCoords-48 & zCoords-96 (Hypercluster)
+                const zCoords = lerp(-34, 4, sGlass) + lerp(0, 14, sCluster * 0.5 + sHyper * 0.5);
+                const LAYER_GAP = 48;
+                const zAffine1 = zCoords - LAYER_GAP;
+                const zAffine2 = zCoords - LAYER_GAP * 2;
                 const zCards = lerp(22, 18, sTilt) + lerp(0, 30, sCluster * 0.4 + sHyper * 0.6);
 
                 if (shadow) {
-                    shadow.style.transform = `translate3d(0, 0, ${(zAffine - 40).toFixed(1)}px) scale(${lerp(0.84, 1.12, sGlass * 0.5 + sHyper * 0.5).toFixed(3)})`;
+                    shadow.style.transform = `translate3d(0, 0, ${(zAffine2 - 36).toFixed(1)}px) scale(${lerp(0.84, 1.14, sGlass * 0.5 + sHyper * 0.5).toFixed(3)})`;
                     shadow.style.opacity = (sGlass * lerp(0.42, 0.68, sHyper)).toFixed(3);
                 }
 
@@ -4074,9 +4096,25 @@
                 }
 
                 if (affine) {
-                    const affOp = clamp01(sHyper * 1.2);
+                    const affOp = clamp01(sCluster * 1.2);
                     affine.style.opacity = affOp >= 0.995 ? '1' : affOp.toFixed(3);
-                    affine.style.transform = `translate3d(0, 0, ${zAffine.toFixed(1)}px) scale(${lerp(0.90, 1, sHyper).toFixed(3)})`;
+                    affine.style.transform = `translate3d(0, 0, ${zAffine1.toFixed(1)}px)`;
+                }
+                if (affineStrip) {
+                    const aStripOp = clamp01(1 - sExpand * 1.25);
+                    affineStrip.style.opacity = aStripOp.toFixed(3);
+                    affineStrip.style.transform = `translateY(-50%) scaleY(${lerp(1.0, 1.35, sExpand).toFixed(3)})`;
+                }
+                if (affineFull) {
+                    const aFullOp = clamp01(sExpand * 1.15);
+                    affineFull.style.opacity = aFullOp >= 0.995 ? '1' : aFullOp.toFixed(3);
+                    affineFull.style.transform = `scaleY(${lerp(0.32, 1.0, sExpand).toFixed(3)})`;
+                }
+
+                if (affine2) {
+                    const aff2Op = clamp01(sHyper * 1.2);
+                    affine2.style.opacity = aff2Op >= 0.995 ? '1' : aff2Op.toFixed(3);
+                    affine2.style.transform = `translate3d(0, 0, ${zAffine2.toFixed(1)}px) scale(${lerp(0.92, 1, sHyper).toFixed(3)})`;
                 }
 
                 if (cardsLayer) {
@@ -4311,6 +4349,14 @@
             function syncScrollTarget() {
                 const { page } = getEls();
                 if (!page) return;
+                if (onlySktMode) {
+                    if (page.scrollTop !== 0) page.scrollTop = 0;
+                    rawScrollP = 0;
+                    targetP = 0;
+                    requestTick();
+                    return;
+                }
+                if (page.scrollTop > 4) hydrateQuartzImages();
                 const maxScroll = Math.max(1, page.scrollHeight - page.clientHeight);
                 rawScrollP = clamp01(page.scrollTop / maxScroll);
                 targetP = mapScrollToChoreo(rawScrollP);
@@ -4322,9 +4368,39 @@
                 requestTick();
             }
 
+            function setOnlySktMode(enabled) {
+                const next = Boolean(enabled);
+                if (next === onlySktMode) return;
+                onlySktMode = next;
+                const { page, subtitle } = getEls();
+                if (page) {
+                    page.classList.toggle('is-home-only-skt', next);
+                    if (next) page.scrollTop = 0;
+                }
+                if (next) {
+                    if (snapTimer) clearTimeout(snapTimer);
+                    rawScrollP = 0;
+                    targetP = 0;
+                    curP = 0;
+                    hoveredCard = null;
+                    syncHoverClasses();
+                    if (subtitle) {
+                        subtitle.textContent = 'Drei Karten bilden ein starkes Kartentripel (SKT) – pro Merkmal sind alle Werte gleich oder paarweise verschieden. Klicke auf die Karten für ein neues SKT.';
+                    }
+                    renderFrame(0, 0, 0, performance.now() / 1000, 0.016);
+                } else {
+                    hydrateQuartzImages();
+                    if (subtitle && activeStageIdx >= 0 && STAGES[activeStageIdx]) {
+                        subtitle.textContent = STAGES[activeStageIdx].subtitle;
+                    }
+                    syncScrollTarget();
+                }
+            }
+
             function scrollToStage(stageIdx) {
                 const { page } = getEls();
                 if (!page) return;
+                if (stageIdx > 0) hydrateQuartzImages();
                 if (snapTimer) clearTimeout(snapTimer);
                 const maxScroll = Math.max(1, page.scrollHeight - page.clientHeight);
                 // 0 = SKT (0%), 1 = Cluster-Plateau-Mitte (50%), 2 = Hypercluster (100%)
@@ -4351,8 +4427,22 @@
                 }
 
                 buildCardsAndNodes();
+                if (window.BlinkCourseAccess && typeof window.BlinkCourseAccess.isRestrictedNow === 'function' && window.BlinkCourseAccess.getConfig) {
+                    const restricted = window.BlinkCourseAccess.isRestrictedNow();
+                    const cfg = window.BlinkCourseAccess.getConfig();
+                    if (restricted && cfg && cfg.homeOnlySkt) {
+                        setOnlySktMode(true);
+                    }
+                }
                 syncScrollTarget();
                 renderFrame(0, 0, 0, performance.now() / 1000, 0.016);
+
+                // Quarzglas-Grafiken erst entspannt nach dem First Paint vorladen (0 KB Blockierung beim Start)
+                window.addEventListener('load', () => {
+                    const loadBg = () => hydrateQuartzImages();
+                    if ('requestIdleCallback' in window) requestIdleCallback(loadBg, { timeout: 1500 });
+                    else setTimeout(loadBg, 450);
+                }, { once: true });
 
                 page.addEventListener('scroll', syncScrollTarget, { passive: true });
                 window.addEventListener('resize', syncScrollTarget, { passive: true });
@@ -4427,7 +4517,8 @@
             window.BlinkStrataHome = {
                 refresh: () => { syncScrollTarget(); renderFrame(curP, curTiltX, curTiltY, performance.now() / 1000, 0.016); requestTick(); },
                 scrollToStage,
-                syncFromHeroTrio
+                syncFromHeroTrio,
+                setOnlySktMode
             };
         })();
 

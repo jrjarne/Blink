@@ -31,8 +31,8 @@
             explain: 'Stark! Jedes Paar der 3 ausgewählten Karten hat Hamming-Abstand d_H = 3 — das perfekte Startkartentrio!'
         },
         {
-            tag: 'Aufgabe 3 · SKT zum 5er-Cluster ausbauen',
-            prompt: 'Ein SKT aus 3 Karten liegt bereits aus. Klicke genau 2 weitere Karten an, um ein vollständiges 5er-Cluster zu bilden!',
+            tag: 'Aufgabe 3 · SKT zum Cluster ausbauen',
+            prompt: 'Ein SKT aus 3 Karten liegt bereits aus. Klicke genau 2 weitere Karten an, um ein vollständiges Cluster zu bilden!',
             fixed: [[1, 0, 0], [2, 1, 1], [3, 2, 2]],
             pool: [[4, 3, 3], [0, 4, 4], [4, 1, 5], [0, 3, 2], [3, 5, 4]],
             need: 2,
@@ -40,17 +40,17 @@
             explain: 'Genau! Mit (4,3,3) und (0,4,4) sind alle 5 Anzahlen (1×, 2×, 3×, 4×, 5×), 5 verschiedene Farben und 5 verschiedene Symbole abgedeckt!'
         },
         {
-            tag: 'Aufgabe 4 · 5er-Cluster aus 7 Karten',
-            prompt: 'In diesen 7 Karten steckt ein vollständiges 5er-Cluster. Klicke genau die 5 Karten an, die paarweise kein einziges Merkmal teilen!',
+            tag: 'Aufgabe 4 · Cluster aus 7 Karten',
+            prompt: 'In diesen 7 Karten steckt ein vollständiges Cluster. Klicke genau die 5 Karten an, die paarweise kein einziges Merkmal teilen!',
             fixed: [],
             pool: [[0, 0, 0], [1, 1, 1], [1, 2, 4], [2, 2, 2], [3, 3, 3], [4, 4, 4], [2, 0, 3]],
             need: 5,
             hideCoords: false,
-            explain: 'Volltreffer! Die 5 Karten (0,0,0), (1,1,1), (2,2,2), (3,3,3) und (4,4,4) bilden ein lupenreines 5er-Cluster!'
+            explain: 'Volltreffer! Die 5 Karten (0,0,0), (1,1,1), (2,2,2), (3,3,3) und (4,4,4) bilden ein lupenreines Cluster!'
         },
         {
             tag: 'Aufgabe 5 · Profi (ohne Koordinaten)',
-            prompt: 'Profi-Challenge wie in der Daily Challenge: Finde das 5er-Cluster unter diesen 7 Karten ganz ohne Koordinaten-Hinweis!',
+            prompt: 'Profi-Challenge wie in der Daily Challenge: Finde das Cluster unter diesen 7 Karten ganz ohne Koordinaten-Hinweis!',
             fixed: [],
             pool: [[1, 3, 0], [2, 1, 4], [3, 2, 1], [3, 3, 5], [4, 4, 2], [0, 5, 3], [2, 5, 0]],
             need: 5,
@@ -242,7 +242,7 @@
         },
         {
             tag: 'Aufgabe 5 · Profi · Dualität',
-            prompt: 'Was ist ein 5er-Cluster gleichzeitig im Match-Graph G und im Cluster-Graph Ḡ?',
+            prompt: 'Was ist ein Cluster gleichzeitig im Match-Graph G und im Cluster-Graph Ḡ?',
             options: [
                 { id: 'both_k', text: 'In beiden Graphen eine 5er-Clique.' },
                 { id: 'dual',   text: 'Im Match-Graph eine 5er-unabhängige Menge — und im Cluster-Graph eine 5er-Clique (K₅)!' },
@@ -269,7 +269,7 @@
             explain: 'Richtig! In einem 6-Knoten-Graphen gibt es maximal 6·5/2 = 15 mögliche Paare → |E(G)| + |E(Ḡ)| = 15 ⇒ |E(Ḡ)| = 6.'
         },
         {
-            tag: 'Profi 2 · Kanten in einem 5er-Cluster',
+            tag: 'Profi 2 · Kanten in einem Cluster',
             prompt: 'Wie viele Cluster-Beziehungen (Kanten im Cluster-Graph) müssen insgesamt geprüft werden, damit 5 Karten garantiert ein gültiges Cluster bilden?',
             options: [
                 { id: '4',  text: '4 Paare (nur benachbarte Karten)' },
@@ -297,19 +297,19 @@
             prompt: 'Wie groß kann eine Clique im Cluster-Graph Ḡ des Blink-Decks höchstens sein?',
             options: [
                 { id: '3',  text: 'Höchstens K₃ (SKT)' },
-                { id: '5',  text: 'Höchstens K₅ (5er-Cluster)' },
+                { id: '5',  text: 'Höchstens K₅ (Cluster)' },
                 { id: '6',  text: 'Höchstens K₆' },
                 { id: '36', text: 'Höchstens K₃₆' }
             ],
             answer: '5',
-            explain: 'Richtig! Eine Clique in Ḡ ist genau eine unabhängige Menge in G → Maximum ist K₅ (ein 5er-Cluster)!'
+            explain: 'Richtig! Eine Clique in Ḡ ist genau eine unabhängige Menge in G → Maximum ist K₅ (ein Cluster)!'
         },
         {
             tag: 'Profi 5 · Ausblick Spieldesign',
             prompt: 'Wenn wir ein Kartenspiel rund um Cluster entwerfen wollen — warum reicht das 60er-Blink-Deck (5×6×6 Teilmenge) dafür bald nicht mehr ideal aus?',
             options: [
                 { id: 'asym', text: 'Weil 5 Anzahlen ≠ 6 Farben ≠ 6 Symbole asymmetrisch sind und im 60er-Deck 2/3 aller Kombinationen fehlen.' },
-                { id: 'zero', text: 'Weil es im 60er-Deck überhaupt keine 5er-Cluster gibt.' },
+                { id: 'zero', text: 'Weil es im 60er-Deck überhaupt keine Cluster gibt.' },
                 { id: 'many', text: 'Weil 60 Karten viel zu viele sind.' },
                 { id: 'red',  text: 'Weil rote Karten im 60er-Deck doppelt vorkommen.' }
             ],
@@ -473,7 +473,7 @@
 
                 ${S.renderHeader({
                     lessonNum: 4,
-                    lead: 'Wir drehen die Spielregel um: Statt Gemeinsamkeiten suchen wir vollständige Verschiedenheit — Startkartentrios (SKTs), 5er-Cluster, die Cluster-Relation und den Komplementärgraphen.',
+                    lead: 'Wir drehen die Spielregel um: Statt Gemeinsamkeiten suchen wir vollständige Verschiedenheit — Startkartentrios (SKTs), Cluster, die Cluster-Relation und den Komplementärgraphen.',
                     goals: [
                         'Startkartentrio (SKT, 3 Karten) & maximales Cluster (5 Karten)',
                         'Cluster-Relation ~_C als exakte Negation der Match-Relation',
@@ -616,7 +616,7 @@
                             <div class="l1-step-tag">Neuer Spielmodus · Folie 31</div>
                             <h3 class="text-sm font-semibold kl-heading">Daily Challenge: Cluster auf Zeit finden!</h3>
                             <p class="text-xs kl-muted leading-relaxed">
-                                Öffne die Daily Challenge auf der Website und finde möglichst schnell gültige 5er-Cluster!
+                                Öffne die Daily Challenge auf der Website und finde möglichst schnell gültige Cluster!
                             </p>
                         </div>
                         <button type="button" onclick="window.BlinkLessonShared.openGameMode('daily')" class="modal-pill-cta px-5 py-2.5 rounded-full text-xs font-semibold shrink-0">

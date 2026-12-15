@@ -20,6 +20,7 @@
     const DEFAULT_CONFIG = {
         enabled: false,       // false = gesamte Website frei; true = Freigaben aktiv
         hideLocked: false,    // false = Schloss-Badge + ausgegraut; true = komplett ausblenden
+        homeOnlySkt: false,   // false = alle 3 Startpage-Ebenen (SKT, Cluster, Hypercluster); true = nur SKT
         activeSession: 1,
         pages: {
             models: true,
@@ -42,14 +43,14 @@
 
     // Didaktisch sinnvolle Presets für Sitzung 1 bis 8 (danach frei anpassbar)
     const SESSION_PRESETS = {
-        1: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: false, sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1] },
-        2: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2] },
-        3: { pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2, 3] },
-        4: { pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4] },
-        5: { pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4, 5] },
-        6: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: false }, lessons: [1, 2, 3, 4, 5, 6] },
-        7: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7] },
-        8: { pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7, 8] }
+        1: { homeOnlySkt: true,  pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: false, sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1] },
+        2: { homeOnlySkt: true,  pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': false, verhoer: false, daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2] },
+        3: { homeOnlySkt: false, pages: { models: true, lab: false, ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: false, cascade: false, deduction: false }, lessons: [1, 2, 3] },
+        4: { homeOnlySkt: false, pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: false, endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4] },
+        5: { homeOnlySkt: false, pages: { models: true, lab: true,  ai: false, game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: false, deduction: false }, lessons: [1, 2, 3, 4, 5] },
+        6: { homeOnlySkt: false, pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: false }, lessons: [1, 2, 3, 4, 5, 6] },
+        7: { homeOnlySkt: false, pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7] },
+        8: { homeOnlySkt: false, pages: { models: true, lab: true,  ai: true,  game: true }, games: { arena: true, 'cluster-arena': true,  verhoer: true,  daily: true,  sudoku: true,  endgame: true,  cascade: true,  deduction: true  }, lessons: [1, 2, 3, 4, 5, 6, 7, 8] }
     };
 
     const caState = {
@@ -72,6 +73,7 @@
         return {
             enabled: Boolean(c.enabled),
             hideLocked: Boolean(c.hideLocked),
+            homeOnlySkt: Boolean(c.homeOnlySkt),
             activeSession: Math.max(1, Math.min(8, Number(c.activeSession) || 1)),
             pages: {
                 models: c.pages?.models !== undefined ? Boolean(c.pages.models) : true,
@@ -431,6 +433,11 @@
             setTimeout(() => { try { window.updateNavIndicator(); } catch (e) {} }, 80);
         }
 
+        // 5b. Startpage-Modus anwenden (Nur SKT vs. alle 3 Ebenen SKT / Cluster / Hypercluster)
+        if (window.BlinkStrataHome && typeof window.BlinkStrataHome.setOnlySktMode === 'function') {
+            window.BlinkStrataHome.setOnlySktMode(Boolean(restricted && caState.config.homeOnlySkt));
+        }
+
         // 6. Falls Nutzer gerade auf einer nun gesperrten Seite ist → sanft umleiten
         if (restricted && typeof state !== 'undefined') {
             const cp = state.currentPage;
@@ -589,6 +596,7 @@
         if (!preset) return;
         caState.config.enabled = true;
         caState.config.activeSession = n;
+        caState.config.homeOnlySkt = Boolean(preset.homeOnlySkt);
         caState.config.pages = { ...preset.pages };
         caState.config.games = { ...preset.games };
         caState.config.lessons = [...preset.lessons];
@@ -606,6 +614,13 @@
 
     function setHideLocked(val) {
         caState.config.hideLocked = Boolean(val);
+        if (typeof playSound === 'function') playSound('tick');
+        renderAdminPanel();
+        applyAllRestrictions();
+    }
+
+    function setHomeOnlySkt(val) {
+        caState.config.homeOnlySkt = Boolean(val);
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -766,6 +781,14 @@
                         <span class="ca-switch ${c.hideLocked ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
                     </button>
 
+                    <div class="ca-toolbar-sep" aria-hidden="true"></div>
+
+                    <button type="button" onclick="window.BlinkCourseAccess.setHomeOnlySkt(${!c.homeOnlySkt})" class="ca-toolbar-toggle"
+                        title="An: Startseite zeigt nur das SKT · Aus: Alle 3 Ebenen (SKT, Cluster, Hypercluster) scrollbar">
+                        <span class="text-xs font-medium kl-heading">Startpage: Nur SKT</span>
+                        <span class="ca-switch ${c.homeOnlySkt ? 'is-on' : ''}" aria-hidden="true"><span></span></span>
+                    </button>
+
                     <div class="ca-toolbar-sep hidden lg:block" aria-hidden="true"></div>
 
                     <div class="flex items-center gap-2 flex-wrap">
@@ -889,6 +912,7 @@
         applyPreset: applySessionPreset,
         setEnabled,
         setHideLocked,
+        setHomeOnlySkt,
         togglePage,
         toggleGame,
         toggleGameGroup,

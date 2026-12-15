@@ -25,7 +25,7 @@
     const DENSE_QUIZ = [
         {
             tag: 'Aufgabe 1 · Clusterdichte (Folie 40)',
-            prompt: 'Wie viele gültige 5er-Cluster verstecken sich in einem speziell gewählten 25-Karten-Hyper-Cluster?',
+            prompt: 'Wie viele gültige Cluster verstecken sich in einem speziell gewählten 25-Karten-Hyper-Cluster?',
             options: [
                 { id: '10',  text: 'Genau 10 Cluster (5 Zeilen + 5 Spalten)' },
                 { id: '25',  text: 'Genau 25 Cluster' },
@@ -49,7 +49,7 @@
         },
         {
             tag: 'Aufgabe 3 · Zeilen, Spalten & Diagonalen',
-            prompt: 'Warum bildet in unserem Hyper-Cluster oben (u = (1,2,3), v = (2,1,1)) JEDE Zeile, JEDE Spalte und JEDE Diagonale ein strenges 5er-Cluster?',
+            prompt: 'Warum bildet in unserem Hyper-Cluster oben (u = (1,2,3), v = (2,1,1)) JEDE Zeile, JEDE Spalte und JEDE Diagonale ein strenges Cluster?',
             options: [
                 { id: 'nozero', text: 'Weil die Richtungsvektoren u, v, u+v = (3,3,4) und u−v = (4,1,2) alle KEINE 0 enthalten — jede Koordinate durchläuft alle 5 Werte!' },
                 { id: 'same',   text: 'Weil alle 25 Karten dieselbe Farbe haben.' },
@@ -135,7 +135,7 @@
         },
         {
             tag: 'Aufgabe 2 · Bedingung für strenges Cluster',
-            prompt: 'Wann genau bilden die 5 Karten einer Geraden p + t · v (mod 5) ein gültiges (strenges) 5er-Cluster?',
+            prompt: 'Wann genau bilden die 5 Karten einer Geraden p + t · v (mod 5) ein gültiges (strenges) Cluster?',
             options: [
                 { id: 'allnz', text: 'Genau dann, wenn ALLE 3 Einträge von v ungleich 0 sind (v₁, v₂, v₃ ∈ {1, 2, 3, 4}).' },
                 { id: 'onez',  text: 'Genau dann, wenn mindestens ein Eintrag von v gleich 0 ist.' },
@@ -611,7 +611,7 @@
                 ${S.renderChoiceQuizBlock({
                     stepTag: 'Aufgabe 3 · Geraden im ℤ₅³',
                     title: 'Gerade = strenges Cluster?',
-                    intro: 'Wann bilden die 5 Punkte einer Geraden p + t·v (mod 5) ein gültiges 5er-Cluster?',
+                    intro: 'Wann bilden die 5 Punkte einer Geraden p + t·v (mod 5) ein gültiges Cluster?',
                     items: LINE_QUIZ,
                     idx: st.lineIdx,
                     answers: st.lineAnswers,

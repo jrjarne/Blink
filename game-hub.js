@@ -56,7 +56,7 @@
             group: 'duel',
             title: 'Das Verhör',
             shortSub: 'Taktik · 125 Karten',
-            lobbyText: 'Sammle zuerst ein vollständiges 5er-Cluster aus Hand und offenen SKTs.',
+            lobbyText: 'Sammle zuerst ein vollständiges Cluster aus Hand und offenen SKTs.',
             accent: 'amber',
             online: true,
             playModes: [
@@ -70,7 +70,7 @@
             group: 'puzzle',
             title: 'Daily Challenge',
             shortSub: '4×3 Cluster-Suche',
-            lobbyText: 'Finde alle versteckten 5er-Cluster im 4×3-Kartenfeld — allein oder live gegen Freunde.',
+            lobbyText: 'Finde alle versteckten Cluster im 4×3-Kartenfeld — allein oder live gegen Freunde.',
             accent: 'emerald',
             online: true,
             playModes: [
@@ -109,7 +109,7 @@
             group: 'puzzle',
             title: 'Cluster-Cascade',
             shortSub: 'Solo · 5×5 Fallspiel',
-            lobbyText: 'Wirf Karten in 5 Spalten ein und löse 5er-Cluster-Kettenreaktionen aus.',
+            lobbyText: 'Wirf Karten in 5 Spalten ein und löse Cluster-Kettenreaktionen aus.',
             accent: 'rose',
             online: false,
             playModes: [],
@@ -852,7 +852,7 @@
         scheduleDemo(() => runStep(0), 600, token);
     }
 
-    // --- 2. DAS VERHÖR DEMO (ABWURF → VERHÖR → 5ER-CLUSTER) ---
+    // --- 2. DAS VERHÖR DEMO (ABWURF → VERHÖR → CLUSTER) ---
     function runVerhoerDemo(stage, token) {
         const hand = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [1, 3, 4]];
         const discardStart = [1, 2, 4];
@@ -910,7 +910,7 @@
         `;
 
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setDemoReason(stage, '🔍 Abwurf löst Verhör aus · Ziel: 5er-Cluster', 'amber');
+            setDemoReason(stage, '🔍 Abwurf löst Verhör aus · Ziel: Cluster', 'amber');
             return;
         }
 
@@ -950,7 +950,7 @@
                                 if (prog) prog.textContent = '4 / 5';
                                 setDemoReason(stage, '✓ Karte ertauscht · 4/5 Cluster', 'cyan');
 
-                                // Schritt 3: 5. Karte ziehen → 5er-Cluster komplett!
+                                // Schritt 3: 5. Karte ziehen → Cluster komplett!
                                 scheduleDemo(() => {
                                     setDemoDots(stage, 2);
                                     const deck = stage.querySelector('[data-vh-deck]');
@@ -961,7 +961,7 @@
                                         slot4.innerHTML = renderDemoCardHTML(finalCard);
                                         if (prog) prog.textContent = '5 / 5';
                                         stage.querySelectorAll('[data-vh-hand]').forEach(el => el.classList.add('is-demo-cluster-win'));
-                                        setDemoReason(stage, '★ 5er-Cluster komplett · Sieg!', 'emerald');
+                                        setDemoReason(stage, '★ Cluster komplett · Sieg!', 'emerald');
                                         scheduleDemoReset(stage, () => runVerhoerDemo(stage, token), token, 1700);
                                     });
                                 }, 1150, token);
@@ -973,7 +973,7 @@
         }, 600, token);
     }
 
-    // --- 3. DAILY CHALLENGE DEMO (4×3-FELD · 5ER-CLUSTER FINDEN) ---
+    // --- 3. DAILY CHALLENGE DEMO (4×3-FELD · CLUSTER FINDEN) ---
     function runDailyDemo(stage, token) {
         const cards = [
             [0, 0, 0], [1, 0, 3], [1, 1, 1], [3, 1, 4],
@@ -1051,7 +1051,7 @@
                             });
                             const cnt = stage.querySelector('[data-daily-cnt]');
                             if (cnt) cnt.textContent = '1 / 2';
-                            setDemoReason(stage, '✦ 5er-Cluster gefunden! (+100)', 'emerald');
+                            setDemoReason(stage, '✦ Cluster gefunden! (+100)', 'emerald');
                             scheduleDemoReset(stage, () => runDailyDemo(stage, token), token, 1750);
                         }, 800, token);
                     }, 550, token);
@@ -1115,7 +1115,7 @@
         `;
 
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setDemoReason(stage, 'Jede Zeile & Spalte bildet ein 5er-Cluster', 'purple');
+            setDemoReason(stage, 'Jede Zeile & Spalte bildet ein Cluster', 'purple');
             return;
         }
 
@@ -1324,7 +1324,7 @@
         `;
 
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setDemoReason(stage, 'Wirf Karten ein & löse 5er-Cluster auf!', 'rose');
+            setDemoReason(stage, 'Wirf Karten ein & löse Cluster auf!', 'rose');
             return;
         }
 
@@ -1357,7 +1357,7 @@
             setDemoDots(stage, 0);
             setDemoReason(stage, '↓ Einwurf in Spalte 3 · 4/5 Cluster', 'rose');
             doDrop(drop1, () => {
-                // Schritt 2: Drop in Spalte 5 → 5er-Cluster voll!
+                // Schritt 2: Drop in Spalte 5 → Cluster voll!
                 scheduleDemo(() => {
                     setDemoDots(stage, 1);
                     setDemoReason(stage, '↓ Einwurf in Spalte 5 · Zeile komplett!', 'rose');
@@ -1370,7 +1370,7 @@
                             }
                             const pts = stage.querySelector('[data-cas-pts]');
                             if (pts) pts.textContent = '+250';
-                            setDemoReason(stage, '✦ 5er-Cluster aufgelöst! +250 Pkt.', 'emerald');
+                            setDemoReason(stage, '✦ Cluster aufgelöst! +250 Pkt.', 'emerald');
 
                             scheduleDemo(() => {
                                 // Obere Karten fallen 1 Zeile nach unten

@@ -7,29 +7,51 @@
     <title>BLINK — Mathematische Forschungsplattform & Interaktive Modellierung</title>
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0f19'/><g transform='translate(6 10) scale(1.55)'><rect x='9.5' y='5.5' width='12.5' height='17' rx='2.7' transform='rotate(-28 16 21.5)' fill='%23ffffff' fill-opacity='0.12' stroke='%23ffffff' stroke-opacity='0.38' stroke-width='1.35'/><rect x='12' y='5' width='12.5' height='17' rx='2.7' transform='rotate(-10 18 21.5)' fill='%23ffffff' fill-opacity='0.24' stroke='%23ffffff' stroke-opacity='0.68' stroke-width='1.35'/><g transform='rotate(11 21 21.5)'><rect x='15.5' y='4' width='13' height='17.8' rx='2.8' fill='%23ffffff'/><circle cx='19.6' cy='8.1' r='1.85' fill='%2322d3ee'/></g></g></svg>">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js (r128) & OrbitControls -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <!-- PeerJS für echten Peer-to-Peer Online-Multiplayer (WebRTC) -->
-    <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-    <!-- Google Fonts -->
+    <!-- Preconnect für schnelle CDN-Handshakes -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) & OrbitControls (für 3D-Modelle) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Supabase Auth & Realtime -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts non-render-blocking laden -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+    </noscript>
 
-    <!-- MathJax für sauberes LaTeX-Rendering -->
+    <!-- MathJax, PeerJS & QRCode erst nach dem First Paint nachladen (spart massiv Ladezeit beim Erststart) -->
     <script>
         window.MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
         };
+        (function scheduleDeferredLibs() {
+            function injectScript(src) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                document.head.appendChild(s);
+            }
+            window.addEventListener('load', function () {
+                var run = function () {
+                    injectScript('https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js');
+                    injectScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+                    injectScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js');
+                };
+                if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1200 });
+                else setTimeout(run, 250);
+            }, { once: true });
+        })();
     </script>
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -151,7 +173,7 @@
                         <span id="strata-badge-count">3 KARTEN · SKT</span>
                     </div>
                     <h1 id="strata-headline" class="strata-headline">
-                        Lern- und<br>Forschungs-<br><span class="whitespace-nowrap">umgebung zu Blink</span>
+                        <span class="whitespace-nowrap">Lern- und Forschungs-</span><br><span class="whitespace-nowrap">umgebung zu Blink</span>
                     </h1>
                     <p id="strata-subtitle" class="strata-subtitle">
                         Drei Karten bilden ein starkes Kartentripel (SKT) – alle Werte gleich oder paarweise verschieden. Scrolle, um daraus ein Cluster und ein Hypercluster zu entfalten.
@@ -199,15 +221,15 @@
                         </div>
                     </div>
 
-                    <!-- DYNAMISCHE 3D-GLAS-EXPLOSION: SKT -> 5ER-CLUSTER -> 5×5 HYPERCLUSTER -->
+                    <!-- DYNAMISCHE 3D-GLAS-EXPLOSION: SKT -> CLUSTER -> 5×5 HYPERCLUSTER -->
                     <div id="strata-3d-viewport" class="strata-3d-viewport is-dormant" title="Scrollen zum Entfalten · Klicken zum Mischen">
                         <div id="strata-3d-stack" class="strata-3d-stack">
 
                             <!-- WEICHER SCHWEBESCHATTEN -->
                             <div id="strata-floor-shadow" class="strata-floor-shadow" aria-hidden="true"></div>
 
-                            <!-- UNTERE HALBTRANSPARENTE WEISSE GLAS-EBENE (AFFINE EBENE) -->
-                            <div id="strata-layer-affine" class="strata-layer strata-layer-glass strata-layer-affine" aria-hidden="true">
+                            <!-- ZWEITE TIEFERE GLAS-EBENE (ERSCHEINT BEI STUFE 03 · HYPERCLUSTER -> 2 EBENEN UNTER DEM FELD) -->
+                            <div id="strata-layer-affine-2" class="strata-layer strata-layer-glass strata-layer-affine strata-layer-affine-deep" aria-hidden="true">
                                 <div class="strata-glass-edge" aria-hidden="true"></div>
                                 <svg class="strata-grid-svg" viewBox="0 0 500 500" preserveAspectRatio="none">
                                     <g class="strata-svg-grid-lines">
@@ -225,10 +247,45 @@
                                 </svg>
                             </div>
 
-                            <!-- OBERE NANO BANANA QUARZGLAS-PLATTE: ERST 1×5 CLUSTER-LEISTE -> DANN 5×5 HYPERCLUSTER-FELD -->
+                            <!-- ERSTE UNTERE GLAS-EBENE: ERST 1×5 STREIFEN UNTER CLUSTER -> DANN 5×5 EBENE UNTER HYPERCLUSTER -->
+                            <div id="strata-layer-affine" class="strata-layer strata-layer-glass-host strata-layer-affine-host" aria-hidden="true">
+                                <div id="strata-affine-strip" class="strata-affine-strip strata-layer-glass strata-layer-affine">
+                                    <div class="strata-glass-edge" aria-hidden="true"></div>
+                                    <svg class="strata-grid-svg" viewBox="0 0 500 140" preserveAspectRatio="none">
+                                        <g class="strata-svg-grid-lines">
+                                            <line x1="28" y1="22" x2="472" y2="22"/>
+                                            <line x1="28" y1="118" x2="472" y2="118"/>
+                                            <line x1="70" y1="14" x2="70" y2="126"/>
+                                            <line x1="160" y1="14" x2="160" y2="126"/>
+                                            <line x1="250" y1="14" x2="250" y2="126"/>
+                                            <line x1="340" y1="14" x2="340" y2="126"/>
+                                            <line x1="430" y1="14" x2="430" y2="126"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                                <div id="strata-affine-full" class="strata-affine-full strata-layer-glass strata-layer-affine">
+                                    <div class="strata-glass-edge" aria-hidden="true"></div>
+                                    <svg class="strata-grid-svg" viewBox="0 0 500 500" preserveAspectRatio="none">
+                                        <g class="strata-svg-grid-lines">
+                                            <line x1="70" y1="77" x2="430" y2="77"/>
+                                            <line x1="70" y1="163" x2="430" y2="163"/>
+                                            <line x1="70" y1="250" x2="430" y2="250"/>
+                                            <line x1="70" y1="337" x2="430" y2="337"/>
+                                            <line x1="70" y1="423" x2="430" y2="423"/>
+                                            <line x1="70" y1="77" x2="70" y2="423"/>
+                                            <line x1="160" y1="77" x2="160" y2="423"/>
+                                            <line x1="250" y1="77" x2="250" y2="423"/>
+                                            <line x1="340" y1="77" x2="340" y2="423"/>
+                                            <line x1="430" y1="77" x2="430" y2="423"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- OBERE NANO BANANA QUARZGLAS-PLATTE: ERST 1×5 CLUSTER-LEISTE -> DANN 5×5 HYPERCLUSTER-FELD (LAZY NACH FIRST PAINT) -->
                             <div id="strata-layer-coords" class="strata-layer strata-layer-quartz strata-layer-coords" aria-hidden="true">
-                                <img id="strata-quartz-strip" src="assets/strata-glass-strip.png" alt="1×5 Quarzglas Cluster-Leiste" class="strata-quartz-strip" draggable="false">
-                                <img id="strata-quartz-full" src="assets/strata-glass-plate.png" alt="Satinierte 5×5 Quarzglas-Platte" class="strata-hardware-img strata-quartz-img strata-quartz-full" draggable="false">
+                                <img id="strata-quartz-strip" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/strata-glass-strip.png" alt="1×5 Quarzglas Cluster-Leiste" class="strata-quartz-strip" draggable="false" decoding="async" fetchpriority="low">
+                                <img id="strata-quartz-full" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/strata-glass-plate.png" alt="Satinierte 5×5 Quarzglas-Platte" class="strata-hardware-img strata-quartz-img strata-quartz-full" draggable="false" decoding="async" fetchpriority="low">
                                 <svg id="strata-coords-svg" class="strata-grid-svg" viewBox="0 0 500 500" preserveAspectRatio="none">
                                     <line id="strata-vec-row-mid" class="strata-vec-line is-primary" x1="70" y1="250" x2="430" y2="250"/>
                                     <line id="strata-vec-pulse-mid" class="strata-vec-pulse" x1="70" y1="250" x2="430" y2="250"/>
@@ -256,7 +313,7 @@
                             <!-- 25 SEPARATE SCHWEBE-SCHATTEN DIREKT AUF DER QUARZGLAS-OBERFLÄCHE -->
                             <div id="strata-layer-shadows" class="strata-layer strata-layer-shadows" aria-hidden="true"></div>
 
-                            <!-- 25 ECHTE WEISSE BLINK-KARTEN (SKT -> 5ER-CLUSTER -> 5×5 HYPERCLUSTER) -->
+                            <!-- 25 ECHTE WEISSE BLINK-KARTEN (SKT -> CLUSTER -> 5×5 HYPERCLUSTER) -->
                             <div id="strata-layer-cards" class="strata-layer strata-layer-cards"></div>
 
                         </div>
@@ -1456,7 +1513,7 @@
                                         </h3>
                                         <p id="vh-lobby-desc" class="text-[11.5px] sm:text-xs text-slate-300 leading-relaxed">
                                             Sammle im <strong>$\mathbb{F}_5^3$ (125 Karten)</strong> als Erster ein
-                                            vollständiges <strong>5er-Cluster</strong> und nutze Verhöre taktisch gegen deinen Gegner.
+                                            vollständiges <strong>Cluster</strong> und nutze Verhöre taktisch gegen deinen Gegner.
                                         </p>
                                     </div>
                                 </div>
@@ -1870,7 +1927,7 @@
                         <div class="pt-1 flex items-center justify-between gap-2">
                             <span class="text-[10.5px] mono text-slate-500">Tasten [1]–[5] zum Einwerfen</span>
                             <span id="cas-status-text" class="text-xs text-slate-300 text-right">Wirf Karten ein, um
-                                5er-Cluster in Zeilen, Spalten oder Diagonalen aufzulösen.</span>
+                                Cluster in Zeilen, Spalten oder Diagonalen aufzulösen.</span>
                         </div>
                     </div>
 
@@ -2525,7 +2582,7 @@
                                 <h3 id="phase-chart-title" class="text-lg sm:text-xl font-extrabold text-white">
                                     Clusterdichte: Hyper-Cluster vs. Vollraum</h3>
                                 <p id="phase-chart-subtitle" class="text-xs text-slate-400">Beide Kurven im direkten
-                                    Vergleich — wie schnell taucht bei m offenen Karten ein 5er-Cluster auf?</p>
+                                    Vergleich — wie schnell taucht bei m offenen Karten ein Cluster auf?</p>
                             </div>
                             <span id="phase-density-pill"
                                 class="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-[11px] mono font-bold text-purple-300 shrink-0">Hyper-Cluster:
@@ -3135,7 +3192,7 @@
                                     <p class="text-[11.5px] text-slate-300 leading-relaxed">Gespielt wird rundenbasiert
                                         mit 125 Karten und <strong class="text-white">5 geheimen Handkarten</strong>.
                                         Ziel ist es, als Erster ein vollständiges <strong
-                                            class="text-white">5er-Cluster</strong> ($d_H=3$ paarweise) aus Handkarten
+                                            class="text-white">Cluster</strong> ($d_H=3$ paarweise) aus Handkarten
                                         und offenen Trios zu bilden.</p>
                                 </div>
                             </div>
@@ -3204,7 +3261,7 @@
                                     </svg>
                                 </span>
                                 <div class="min-w-0 space-y-0.5">
-                                    <div class="text-[12px] font-bold text-white leading-snug">Alle 5er-Cluster im
+                                    <div class="text-[12px] font-bold text-white leading-snug">Alle Cluster im
                                         4×3-Feld finden</div>
                                     <p class="text-[11.5px] text-slate-300 leading-relaxed">Wähle 5 der 12 offenen
                                         Karten aus, sodass alle 5 Karten <strong class="text-white">paarweise in Anzahl,
@@ -3291,7 +3348,7 @@
                                         erfüllen</div>
                                     <p class="text-[11.5px] text-slate-300 leading-relaxed">Fülle alle leeren Felder so,
                                         dass jede der <strong class="text-white">5 Zeilen, 5 Spalten und 2
-                                            Hauptdiagonalen</strong> ein gültiges 5er-Cluster bildet (jede Anzahl, Farbe
+                                            Hauptdiagonalen</strong> ein gültiges Cluster bildet (jede Anzahl, Farbe
                                         und jedes Symbol genau 1× pro Linie).</p>
                                 </div>
                             </div>
@@ -3458,7 +3515,7 @@
                                         Spalte 1–5 (Klick, Drag &amp; Drop oder Tasten <span
                                             class="kbd-pill">1</span>–<span class="kbd-pill">5</span>) ein. Sobald eine
                                         volle <strong class="text-white">Zeile, Spalte oder Diagonale</strong> ein
-                                        gültiges 5er-Cluster bildet, löst sie sich auf und alle Karten darüber rutschen
+                                        gültiges Cluster bildet, löst sie sich auf und alle Karten darüber rutschen
                                         nach.</p>
                                 </div>
                             </div>

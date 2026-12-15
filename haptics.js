@@ -1809,7 +1809,7 @@
             applyFocusClasses(null);
         });
 
-        // 4. Shuffle-Impuls & Epischer 5er-Cluster-Fächer
+        // 4. Shuffle-Impuls & Epischer Cluster-Fächer
         window.BlinkHeroPhysics = {
             setClusterFanMode(active) {
                 clusterFanMode = Boolean(active);
@@ -2575,7 +2575,7 @@
                 }
             }
 
-            // Phase 2: Gebündeltes 5er-Cluster schnellt bogenförmig in den Zähler
+            // Phase 2: Gebündeltes Cluster schnellt bogenförmig in den Zähler
             const p = Math.min(1, (elapsed - PULL_MS) / ZIP_MS);
             const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
             const arcLift = Math.sin(p * Math.PI) * 34;

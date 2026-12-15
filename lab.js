@@ -3226,7 +3226,7 @@
             if (!vhState.isRunning) return;
             const winCluster = findValidCluster5FromPool(vhState.playerHand.filter(Boolean), vhState.playerTrios);
             if (!winCluster) {
-                showSonnerToast('Noch kein vollständiges 5er-Cluster vorhanden!', 'warn');
+                showSonnerToast('Noch kein vollständiges Cluster vorhanden!', 'warn');
                 return;
             }
             vhFinishMatch(true, winCluster);
@@ -3519,7 +3519,7 @@
                 if (vhState.phase === 'idle') {
                     bannerTxt.textContent = 'Klicke auf „Spielen“, um zu starten.';
                 } else if (vhState.phase === 'ended') {
-                    bannerTxt.textContent = vhState.winInfo?.didWin ? 'Perfektes 5er-Cluster!' : 'Der Gegner hat ein 5er-Cluster vollendet.';
+                    bannerTxt.textContent = vhState.winInfo?.didWin ? 'Perfektes Cluster!' : 'Der Gegner hat ein Cluster vollendet.';
                 } else if (vhState.turn === 'ai') {
                     bannerTxt.textContent = 'Gegner plant seinen nächsten Zug...';
                 } else if (vhState.phase === 'draw') {
@@ -3854,10 +3854,10 @@
                             ? 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] mono font-bold uppercase tracking-widest'
                             : 'inline-block px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] mono font-bold uppercase tracking-widest';
                     }
-                    if (et) et.textContent = didWin ? 'Perfektes 5er-Cluster!' : 'Der Taktik-Bot gewinnt!';
+                    if (et) et.textContent = didWin ? 'Perfektes Cluster!' : 'Der Taktik-Bot gewinnt!';
                     if (ed) ed.textContent = didWin
                         ? 'Alle 5 Karten unterscheiden sich paarweise in Anzahl, Farbe und Symbol.'
-                        : 'Der Bot konnte zuerst ein vollständiges 5er-Cluster bilden.';
+                        : 'Der Bot konnte zuerst ein vollständiges Cluster bilden.';
                     if (ec && cluster) {
                         ec.innerHTML = cluster.map(c => `<div class="w-16 card-63-88 rounded-lg bg-white border-2 border-emerald-400 p-1 overflow-hidden shadow">${renderLargePlayingCardInner(c, true)}</div>`).join('');
                     }
@@ -3948,7 +3948,7 @@
             cascadeState.nextCard = drawSmartCascadeCard();
 
             const stEl = document.getElementById('cas-status-text');
-            if (stEl) stEl.textContent = 'Wirf Karten in Spalte 1–5 ein, um 5er-Cluster aufzulösen.';
+            if (stEl) stEl.textContent = 'Wirf Karten in Spalte 1–5 ein, um Cluster aufzulösen.';
             if (window.BlinkUnifiedPhysics) requestAnimationFrame(() => window.BlinkUnifiedPhysics.animateGridDealWave('#cas-grid > button.bg-white', 45));
             const pill = document.getElementById('cas-combo-pill');
             if (pill) pill.textContent = 'Läuft';
@@ -6103,7 +6103,7 @@ function selectSudokuCell(idx) {
                                 bars: [
                                     { title: `Mindestens ein SKT`, count: counts.trioInK, total: curN, pct: pct(counts.trioInK), slot: 'c3' },
                                     { title: `Mindestens ein Cluster`, count: counts.clusterInK, total: curN, pct: pct(counts.clusterInK), slot: 'c2' },
-                                    { title: `Davon strenges 5er-Cluster`, count: counts.strictInK, total: curN, pct: pct(counts.strictInK), slot: 'c5' }
+                                    { title: `Davon strenges Cluster`, count: counts.strictInK, total: curN, pct: pct(counts.strictInK), slot: 'c5' }
                                 ]
                             },
                             {
@@ -6112,8 +6112,8 @@ function selectSudokuCell(idx) {
                                 accentSlot: 'c1',
                                 bars: [
                                     { title: `Mindestens ein SKT`, count: counts.trioInK_180, total: curN, pct: pct(counts.trioInK_180), slot: 'c1' },
-                                    { title: `Mindestens ein 5er-Cluster`, count: counts.clusterInK_180, total: curN, pct: pct(counts.clusterInK_180), slot: 'c4' },
-                                    { title: `Strenges 5er-Cluster`, infoOnly: 'Im 180er nicht definiert' }
+                                    { title: `Mindestens ein Cluster`, count: counts.clusterInK_180, total: curN, pct: pct(counts.clusterInK_180), slot: 'c4' },
+                                    { title: `Strenges Cluster`, infoOnly: 'Im 180er nicht definiert' }
                                 ]
                             }
                         ]
@@ -6421,7 +6421,7 @@ window.onload = function () {
 
             if (badge) {
                 if (heroBadgeTimer) clearTimeout(heroBadgeTimer);
-                badge.textContent = `Turbo-Spin ×10 · ★ 5er-Cluster!`;
+                badge.textContent = `Turbo-Spin ×10 · ★ Cluster!`;
                 badge.classList.remove('text-slate-300', 'text-cyan-400', 'text-emerald-400');
                 badge.classList.add('text-amber-300');
                 badge.style.opacity = '1';

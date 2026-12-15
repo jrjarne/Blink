@@ -122,8 +122,8 @@
             explain: 'Perfekt! 5 − 3 = 2 freie Werte je Merkmal → 2 · 2 · 2 = 8 Karten (und danach bleibt für die 5. Karte nur noch 1 · 1 · 1 = 1 einzige Abschlusskarte!).'
         },
         {
-            tag: 'Aufgabe 5 · Profi · Alle 5er-Cluster im 125er-Deck',
-            prompt: 'Profi-Rechnung: Wie viele verschiedene 5er-Cluster gibt es insgesamt im gesamten 125er-Deck?',
+            tag: 'Aufgabe 5 · Profi · Alle Cluster im 125er-Deck',
+            prompt: 'Profi-Rechnung: Wie viele verschiedene Cluster gibt es insgesamt im gesamten 125er-Deck?',
             options: [
                 { id: '120',   text: '5! = 120 Cluster' },
                 { id: '625',   text: '5⁴ = 625 Cluster' },
@@ -131,7 +131,7 @@
                 { id: '125000', text: '125.000 Cluster' }
             ],
             answer: '14400',
-            explain: 'Meisterhaft! Sortiert man ein 5er-Cluster eindeutig nach der Anzahl (0, 1, 2, 3, 4), hat man 5! = 120 Anordnungen für die 5 Farben und unabhängig davon 5! = 120 für die 5 Symbole → 120 · 120 = 14.400 Cluster!'
+            explain: 'Meisterhaft! Sortiert man ein Cluster eindeutig nach der Anzahl (0, 1, 2, 3, 4), hat man 5! = 120 Anordnungen für die 5 Farben und unabhängig davon 5! = 120 für die 5 Symbole → 120 · 120 = 14.400 Cluster!'
         }
     ];
 

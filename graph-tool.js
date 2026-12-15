@@ -361,8 +361,8 @@
             if (kind === 'cluster5') {
                 return {
                     sig: 'gold-cluster-5',
-                    title: 'Vollständiges 5er-Cluster',
-                    prompt: 'Baue ein vollständiges 5er-Cluster: 5 Knoten, bei denen jeder mit jedem verbunden ist (10 Kanten, alle Grad 4).',
+                    title: 'Vollständiges Cluster',
+                    prompt: 'Baue ein vollständiges Cluster: 5 Knoten, bei denen jeder mit jedem verbunden ist (10 Kanten, alle Grad 4).',
                     test: (_, i) => i.n === 5 && i.m === 10 && i.isRegular && i.minDeg === 4
                 };
             }

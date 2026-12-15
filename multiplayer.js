@@ -806,7 +806,7 @@
             g.phase = 'ended';
             g.winInfo = { winnerRole: role, winnerName: actorName, cluster: winClu };
             vhHostPushLog(g, `<span class="text-emerald-400 font-bold">${actorName} ruft Cluster!</span>`);
-            vhHostBroadcastState(`${actorName} gewinnt mit einem 5er-Cluster!`, 'success');
+            vhHostBroadcastState(`${actorName} gewinnt mit einem Cluster!`, 'success');
             return;
         }
 
@@ -1266,7 +1266,7 @@
             if (!vhState.isRunning) return;
             const winCluster = findValidCluster5FromPool(vhState.playerHand.filter(Boolean), vhState.playerTrios);
             if (!winCluster) {
-                showSonnerToast('Noch kein vollständiges 5er-Cluster vorhanden!', 'warn');
+                showSonnerToast('Noch kein vollständiges Cluster vorhanden!', 'warn');
                 return;
             }
             vhNetDispatchAction({ kind: 'CALL_CLUSTER' });
@@ -1565,7 +1565,7 @@
             if (lobbyDesc.dataset.vhOnlineKey !== descKey) {
                 lobbyDesc.dataset.vhOnlineKey = descKey;
                 lobbyDesc.innerHTML = vhNet.connected
-                    ? `Online-Duell gegen <strong class="text-white">${escHtml(oppName)}</strong> im <strong>$\\mathbb{F}_5^3$ (125 Karten)</strong> — sammle als Erster ein vollständiges <strong>5er-Cluster</strong> aus Hand und SKTs.`
+                    ? `Online-Duell gegen <strong class="text-white">${escHtml(oppName)}</strong> im <strong>$\\mathbb{F}_5^3$ (125 Karten)</strong> — sammle als Erster ein vollständiges <strong>Cluster</strong> aus Hand und SKTs.`
                     : `Raum <strong class="text-cyan-300 mono">${escHtml(vhNet.roomCode)}</strong> ist offen — warte auf deinen Online-Gegner im <strong>$\\mathbb{F}_5^3$</strong>.`;
                 if (typeof safeRenderMathJax === 'function') safeRenderMathJax(lobbyDesc);
             }
@@ -1688,10 +1688,10 @@
         if (vhState.phase === 'ended' && vhState.winInfo) {
             const et = document.getElementById('vh-end-title');
             const ed = document.getElementById('vh-end-desc');
-            if (et) et.textContent = vhState.winInfo.didWin ? 'Perfektes 5er-Cluster!' : `${vhState.winInfo.winnerName || oppName} gewinnt!`;
+            if (et) et.textContent = vhState.winInfo.didWin ? 'Perfektes Cluster!' : `${vhState.winInfo.winnerName || oppName} gewinnt!`;
             if (ed) ed.textContent = vhState.winInfo.didWin
                 ? `Du hast ${oppName} im Online-Verhör besiegt.`
-                : `${oppName} hat zuerst ein vollständiges 5er-Cluster gebildet.`;
+                : `${oppName} hat zuerst ein vollständiges Cluster gebildet.`;
         }
 
         renderVerhoerH2HUI(oppName);

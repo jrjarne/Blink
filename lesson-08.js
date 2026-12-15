@@ -14,7 +14,7 @@
     const PLAYTEST_QUIZ = [
         {
             tag: 'Diagnose 1 · Zu wenig Tempo',
-            prompt: 'Im Playtest einer neuen Cluster-Variante dauert jede Runde 15 Minuten, weil kaum jemand ein komplettes 5er-Cluster auf der Hand sammelt. Welche kleine Anpassung hilft sofort?',
+            prompt: 'Im Playtest einer neuen Cluster-Variante dauert jede Runde 15 Minuten, weil kaum jemand ein komplettes Cluster auf der Hand sammelt. Welche kleine Anpassung hilft sofort?',
             options: [
                 { id: 'hc',  text: 'Auf das 25er-Hyper-Cluster-Deck wechseln ODER offene Tausch-/Auslage-Aktionen (wie SKTs) einführen, damit die Clusterdichte steigt!' },
                 { id: '250', text: 'Das Deck auf 250 Karten verdoppeln.' },
@@ -126,7 +126,7 @@
         },
         {
             tag: 'Finale I · 5 (Profi · Dualität)',
-            prompt: 'Ein Knoten v ist im Match-Graph von 6 Karten mit allen 5 anderen verbunden (deg_G(v) = 5). Kann v Teil eines 5er-Clusters innerhalb dieser 6 Karten sein?',
+            prompt: 'Ein Knoten v ist im Match-Graph von 6 Karten mit allen 5 anderen verbunden (deg_G(v) = 5). Kann v Teil eines Clusters innerhalb dieser 6 Karten sein?',
             options: [
                 { id: 'no',  text: 'Nein! In Ḡ hat v den Grad 5 − 5 = 0 (isoliert) — er clustert mit keiner einzigen der anderen 5 Karten!' },
                 { id: 'yes', text: 'Ja, sogar mit jeder beliebigen anderen Karte.' },

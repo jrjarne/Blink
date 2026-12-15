@@ -11868,6 +11868,22 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
   display: none !important;
 }
 
+#page-home.strata-home-page.is-home-only-skt {
+  overflow-y: hidden !important;
+}
+
+#page-home.strata-home-page.is-home-only-skt .strata-scroll-track {
+  height: 100% !important;
+  min-height: calc(100dvh - 74px);
+}
+
+#page-home.strata-home-page.is-home-only-skt #strata-callouts,
+#page-home.strata-home-page.is-home-only-skt #strata-scroll-cue {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
 .strata-scroll-track {
   position: relative;
   height: 490vh;
@@ -11880,14 +11896,14 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
   height: calc(100dvh - 74px);
   min-height: 540px;
   width: 100%;
-  max-width: 1420px;
+  max-width: 1540px;
   margin: 0 auto;
-  padding: clamp(14px, 2.4vh, 28px) clamp(20px, 4vw, 52px) clamp(16px, 2.6vh, 30px);
+  padding: clamp(14px, 2.4vh, 28px) clamp(16px, 2.4vw, 34px) clamp(16px, 2.6vh, 30px) clamp(20px, 3.6vw, 48px);
   display: grid;
-  grid-template-columns: minmax(310px, 440px) minmax(0, 1fr) minmax(200px, 240px);
+  grid-template-columns: minmax(275px, 385px) minmax(0, 1fr) minmax(150px, 180px);
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px clamp(16px, 2.4vw, 32px);
+  gap: 12px clamp(14px, 2vw, 26px);
   overflow: hidden;
   contain: layout style;
 }
@@ -11928,17 +11944,17 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
 }
 
 .strata-headline {
-  font-size: clamp(1.68rem, 2.55vw, 2.45rem);
+  font-size: clamp(1.55rem, 2.2vw, 2.2rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 1.08;
+  line-height: 1.09;
   color: var(--apple-ink);
   margin: 0;
   transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .strata-subtitle {
-  font-size: clamp(0.95rem, 1.18vw, 1.12rem);
+  font-size: clamp(0.98rem, 1.22vw, 1.16rem);
   line-height: 1.56;
   color: var(--apple-sub);
   margin: 0;
@@ -12122,6 +12138,44 @@ html[data-theme="arrakis-dune"] .strata-quartz-img {
     rgba(255, 255, 255, 0.10) 0%,
     rgba(255, 255, 255, 0.04) 55%,
     rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+.strata-layer-glass-host {
+  opacity: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.strata-affine-strip {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 28.2%;
+  transform: translateY(-50%);
+  border-radius: 18px !important;
+  opacity: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.strata-affine-full {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px !important;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.strata-layer-affine-deep {
+  border-color: rgba(255, 255, 255, 0.11);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(255, 255, 255, 0.05) 100%
   );
 }
 

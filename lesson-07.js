@@ -40,7 +40,7 @@
             tag: 'Recap 3 · Graphen & Dualität',
             prompt: 'Du entdeckst im Match-Graph einer Kartenmenge eine unabhängige Menge der Größe 5. Was ist das im Cluster-Graph?',
             options: [
-                { id: 'k5',  text: 'Eine vollständige 5er-Clique (K₅) — also ein echtes 5er-Cluster!' },
+                { id: 'k5',  text: 'Eine vollständige 5er-Clique (K₅) — also ein echtes Cluster!' },
                 { id: 'iso', text: '5 isolierte Knoten.' },
                 { id: 'p5',  text: 'Ein Pfad ohne Verzweigungen.' },
                 { id: 'skt', text: 'Nur ein 3er-SKT.' }
@@ -124,7 +124,7 @@
                 { id: '123', text: '1. Nachziehen (Deck/Ablage) → 2. Hauptaktion (SKT auslegen ODER 1 Karte mit Gegner-SKT tauschen) → 3. Ablegen (evtl. Verhör!)' },
                 { id: '321', text: '1. Verhör → 2. Ablegen → 3. Nachziehen' },
                 { id: 'sim', text: 'Alle spielen gleichzeitig ohne Züge wie im normalen Blink.' },
-                { id: 'two', text: 'Nur Nachziehen und sofort 5er-Cluster aufdecken.' }
+                { id: 'two', text: 'Nur Nachziehen und sofort Cluster aufdecken.' }
             ],
             answer: '123',
             explain: 'Richtig! Durch die 3 klaren Phasen und 5 Handkarten entsteht echte taktische Planung statt Hektik.'
@@ -132,7 +132,7 @@
         {
             tag: 'Verhör 5 · Profi · Clevere Informationsabfrage',
             topDiscard: null,
-            prompt: 'Du löst ein 2-Match-Verhör aus (du darfst dir ALLE Handkarten des Gegners mit einer bestimmten Eigenschaft zeigen lassen). Dir selbst fehlt zum 5er-Cluster zwingend eine Karte mit Anzahl 4× (und Farbe Gelb). Was fragst du taktisch am schlauesten ab?',
+            prompt: 'Du löst ein 2-Match-Verhör aus (du darfst dir ALLE Handkarten des Gegners mit einer bestimmten Eigenschaft zeigen lassen). Dir selbst fehlt zum Cluster zwingend eine Karte mit Anzahl 4× (und Farbe Gelb). Was fragst du taktisch am schlauesten ab?',
             options: [
                 { id: 'targeted', text: 'Genau „Anzahl 4×“ oder „Farbe Gelb“ — so siehst du sofort, ob der Gegner deine fehlende Schlüsselkarte auf der Hand hält (und kannst sie im nächsten 1-Match-Verhör gezielt fordern)!' },
                 { id: 'random',   text: 'Irgendeine Eigenschaft, die ich schon 3-mal habe.' },
@@ -150,7 +150,7 @@
             tag: 'Design 1 · Kooperatives Spiel',
             prompt: 'Eine Gruppe möchte ein KOOPERATIVES Spiel entwerfen („alle zusammen gegen die Zeit oder den Stapel“). Welche Mechanik passt ideal zum Blink-Mathe-Kern?',
             options: [
-                { id: 'coop', text: 'Gemeinsam aus offenen Karten ein 5×5-Hyper-Cluster oder möglichst viele disjunkte 5er-Cluster bauen, bevor der Nachziehstapel leer ist.' },
+                { id: 'coop', text: 'Gemeinsam aus offenen Karten ein 5×5-Hyper-Cluster oder möglichst viele disjunkte Cluster bauen, bevor der Nachziehstapel leer ist.' },
                 { id: 'steal', text: 'Gegenseitig möglichst viele Handkarten wegnehmen.' },
                 { id: 'solo', text: 'Jeder spielt komplett stumm allein ohne gemeinsamen Tisch.' },
                 { id: 'none', text: 'Kooperative Kartenspiele sind mathematisch unmöglich.' }
@@ -198,7 +198,7 @@
             tag: 'Design 5 · Profi · Kombiniere zwei Relationen',
             prompt: 'Warum ist „Das Verhör“ als Spieldesign besonders raffiniert?',
             options: [
-                { id: 'both', text: 'Es kombiniert BEIDE Relationen in einem Spiel: Matches lösen das Verhör aus (~_M), während SKTs und 5er-Cluster (~_C) zum Sieg führen!' },
+                { id: 'both', text: 'Es kombiniert BEIDE Relationen in einem Spiel: Matches lösen das Verhör aus (~_M), während SKTs und Cluster (~_C) zum Sieg führen!' },
                 { id: 'only1', text: 'Es ignoriert Farben komplett.' },
                 { id: 'dice', text: 'Es nutzt drei 20-seitige Würfel.' },
                 { id: 'short', text: 'Es hat nur 10 Karten.' }
@@ -212,7 +212,7 @@
     const BAL_QUIZ = [
         {
             tag: 'Balancing 1 · Dominante Strategie',
-            prompt: 'In einer neuen Variante bekommt man 1 Punkt für ein Match und 2 Punkte für ein 5er-Cluster. Alle testen — und niemand baut jemals Cluster, sondern alle legen nur blitzschnell Matches ab. Was ist passiert?',
+            prompt: 'In einer neuen Variante bekommt man 1 Punkt für ein Match und 2 Punkte für ein Cluster. Alle testen — und niemand baut jemals Cluster, sondern alle legen nur blitzschnell Matches ab. Was ist passiert?',
             options: [
                 { id: 'dom', text: 'Die Belohnung für Cluster ist im Verhältnis zum Aufwand viel zu klein → „dominante Strategie“ zerstört die Spieltiefe!' },
                 { id: 'good', text: 'Das ist perfekt ausbalanciert.' },
@@ -220,7 +220,7 @@
                 { id: 'more', text: 'Man sollte Matches 5 Punkte geben.' }
             ],
             answer: 'dom',
-            explain: 'Typischer Balancing-Klassiker! Schwierige Strukturen (wie 5er-Cluster) müssen sich deutlich mehr lohnen als triviale Züge.'
+            explain: 'Typischer Balancing-Klassiker! Schwierige Strukturen (wie Cluster) müssen sich deutlich mehr lohnen als triviale Züge.'
         },
         {
             tag: 'Balancing 2 · Snowball-Effekt',
@@ -302,13 +302,13 @@
             tag: 'Profi 3 · Handkarten-Größe',
             prompt: 'Warum spielt man „Das Verhör“ mit 5 Handkarten (statt 3 wie in Blink)?',
             options: [
-                { id: 'five', text: 'Weil das Spielziel ein 5er-Cluster ist — man braucht Platz auf der Hand, um gleichzeitig ein SKT/Cluster zu sammeln UND Verhör-Abwurfkarten zu planen!' },
+                { id: 'five', text: 'Weil das Spielziel ein Cluster ist — man braucht Platz auf der Hand, um gleichzeitig ein SKT/Cluster zu sammeln UND Verhör-Abwurfkarten zu planen!' },
                 { id: 'rand', text: 'Reiner Zufall.' },
                 { id: 'fast', text: 'Um es hektischer zu machen.' },
                 { id: 'less', text: 'Weil man weniger Optionen haben soll.' }
             ],
             answer: 'five',
-            explain: 'Perfekt! 5 Handkarten passen exakt zur Größe eines 5er-Clusters und eröffnen echte Abwägungen zwischen Behalten und Abwerfen.'
+            explain: 'Perfekt! 5 Handkarten passen exakt zur Größe eines Clusters und eröffnen echte Abwägungen zwischen Behalten und Abwerfen.'
         },
         {
             tag: 'Profi 4 · Offene vs. verdeckte SKTs',
@@ -576,7 +576,7 @@
                         <div class="space-y-1 max-w-md">
                             <div class="l1-step-tag">Partnerarbeit · 10 Min</div>
                             <h3 class="text-sm font-semibold kl-heading">Das Verhör jetzt live spielen!</h3>
-                            <p class="text-xs kl-muted">Ziel: Als erste Person ein vollständiges 5er-Cluster bilden — mit geschicktem Verhör &amp; SKT-Tausch.</p>
+                            <p class="text-xs kl-muted">Ziel: Als erste Person ein vollständiges Cluster bilden — mit geschicktem Verhör &amp; SKT-Tausch.</p>
                         </div>
                         <button type="button" onclick="window.BlinkLessonShared.openGameMode('verhoer')" class="modal-pill-cta px-5 py-2.5 rounded-full text-xs font-semibold shrink-0">
                             Das Verhör starten →
