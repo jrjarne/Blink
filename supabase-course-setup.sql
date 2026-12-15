@@ -33,6 +33,9 @@ create policy "Authenticated can update course access"
   using (true)
   with check (true);
 
+grant select on public.blink_course_access to anon, authenticated;
+grant insert, update on public.blink_course_access to authenticated;
+
 -- 2. Tabelle für Schüler-Live-Abgaben aller 8 Sitzungen (lesson-01..08.js)
 create table if not exists public.blink_lesson_submissions (
   id bigserial primary key,
@@ -65,6 +68,10 @@ create policy "Authenticated can delete lesson submissions"
   on public.blink_lesson_submissions for delete
   to authenticated
   using (true);
+
+grant select, insert on public.blink_lesson_submissions to anon, authenticated;
+grant delete on public.blink_lesson_submissions to authenticated;
+grant usage, select on sequence public.blink_lesson_submissions_id_seq to anon, authenticated;
 
 -- 3. Realtime für beide Tabellen aktivieren (idempotent)
 do $$
