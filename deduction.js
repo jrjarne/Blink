@@ -628,121 +628,180 @@
         const hasFullGuess = x !== null && y !== null && z !== null;
 
         const fbClass = {
-            ok: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30',
-            error: 'text-rose-300 bg-rose-500/10 border-rose-400/30',
-            warn: 'text-amber-300 bg-amber-500/10 border-amber-400/30',
-            neutral: 'text-slate-300 bg-white/[0.025] border-white/[0.07]'
-        }[dedState.feedbackTone] || 'text-slate-300 bg-white/[0.025] border-white/[0.07]';
+            ok: 'ded2-fb is-ok',
+            error: 'ded2-fb is-bad',
+            warn: 'ded2-fb is-warn',
+            neutral: 'ded2-fb'
+        }[dedState.feedbackTone] || 'ded2-fb';
 
-        // Edle verdeckte Zielkarte mit geometrischem SKT-Emblem oder Live-Vorschau
+        // Edle verdeckte Zielkarte mit minimalistischer Vorschau oder fertiger Blink-Karte
         let targetInnerHtml = '';
         if (dedState.solved) {
-            targetInnerHtml = typeof renderLargePlayingCardInner === 'function'
-                ? renderLargePlayingCardInner(p.target, true)
-                : '';
+            targetInnerHtml = typeof renderCardSymbolsHTML === 'function'
+                ? renderCardSymbolsHTML(p.target[0], p.target[1], p.target[2])
+                : (typeof renderLargePlayingCardInner === 'function' ? renderLargePlayingCardInner(p.target, true) : '');
         } else if (hasFullGuess) {
-            targetInnerHtml = typeof renderLargePlayingCardInner === 'function'
-                ? renderLargePlayingCardInner([x, y, z], true)
-                : '';
+            targetInnerHtml = typeof renderCardSymbolsHTML === 'function'
+                ? renderCardSymbolsHTML(x, y, z)
+                : (typeof renderLargePlayingCardInner === 'function' ? renderLargePlayingCardInner([x, y, z], true) : '');
         } else {
-            const parts = [
-                x !== null ? `${realCount(x)}×` : '·',
-                y !== null ? (PALETTE_Y[y]?.name || '·') : '·',
-                z !== null ? (PALETTE_Z[z]?.name || '·') : '·'
-            ];
+            const xBadge = x !== null ? `${realCount(x)}×` : '·';
+            const yDot = y !== null && PALETTE_Y[y]
+                ? `<span class="ded2-mini-dot" style="background:${PALETTE_Y[y].hex}"></span>`
+                : '·';
+            const zIco = (z !== null && typeof getSymbolInnerSVG === 'function')
+                ? `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block">${getSymbolInnerSVG(z, 'currentColor', 'none', 1.1)}</svg>`
+                : '·';
             targetInnerHtml = `
-                <div class="ded-card-back-art flex flex-col items-center justify-center h-full text-center gap-2 px-1.5">
-                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" class="opacity-75">
-                        <circle cx="14" cy="6" r="3" fill="#38bdf8"/>
-                        <circle cx="7" cy="20" r="3" fill="#818cf8"/>
-                        <circle cx="21" cy="20" r="3" fill="#34d399"/>
-                        <path d="M14 9 L8.5 17.5 M14 9 L19.5 17.5 M10 20 L18 20" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"/>
-                    </svg>
-                    <span class="text-2xl font-extrabold text-white mono leading-none">?</span>
-                    <span class="text-[9.5px] mono text-slate-400 tracking-wide">${parts.join(' ')}</span>
+                <div class="ded2-mystery-inner">
+                    <span class="ded2-mystery-q mono">?</span>
+                    <div class="ded2-mystery-dots mono">
+                        <span>${xBadge}</span>
+                        <span>${yDot}</span>
+                        <span>${zIco}</span>
+                    </div>
                 </div>
             `;
         }
 
-        const refGridCols = p.refs.length === 5
-            ? 'grid-cols-3 sm:grid-cols-5'
-            : (p.refs.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
+        // Hinweise direkt ihren jeweiligen Referenzkarten zuordnen (Vorschlag 2: Direkte Karten-Relation)
+        const cluesByRef = p.refs.map(() => []);
+        const crossClues = [];
+        p.clues.forEach(cl => {
+            const idxA = typeof cl.refIdx === 'number' ? cl.refIdx : 0;
+            const hasSecond = cl.refIdx2 !== undefined && cl.refIdx2 !== null;
+            if (!hasSecond && cluesByRef[idxA]) {
+                cluesByRef[idxA].push(cl);
+            } else {
+                crossClues.push(cl);
+            }
+        });
+        // Falls eine Karte noch keinen Einzelhinweis hat, einen zugehörigen 2-Karten-Hinweis direkt dort andocken
+        const remainingCross = [];
+        crossClues.forEach(cl => {
+            const idxA = typeof cl.refIdx === 'number' ? cl.refIdx : -1;
+            const idxB = typeof cl.refIdx2 === 'number' ? cl.refIdx2 : -1;
+            if (idxA >= 0 && cluesByRef[idxA] && cluesByRef[idxA].length === 0) {
+                cluesByRef[idxA].push(cl);
+            } else if (idxB >= 0 && cluesByRef[idxB] && cluesByRef[idxB].length === 0) {
+                cluesByRef[idxB].push(cl);
+            } else {
+                remainingCross.push(cl);
+            }
+        });
+
+        const renderClueRow = (cl) => {
+            const isViolated = dedState.violatedClueIds.has(cl.id);
+            const isSatisfied = dedState.solved || (hasFullGuess && !dedState.lastCheckFailed && checkClue([x, y, z], cl, p.refs));
+            const stCls = isViolated ? 'is-bad' : (isSatisfied ? 'is-ok' : '');
+            const dotChar = isViolated ? '✕' : (isSatisfied ? '✓' : '');
+            return `
+                <div class="ded2-clue-item ${stCls}">
+                    <span class="ded2-clue-dot mono" aria-hidden="true">${dotChar}</span>
+                    <span class="ded2-clue-text">${cl.html || ''}</span>
+                </div>
+            `;
+        };
+
+        const DED_TIERS = [
+            { id: 'iron',        label: 'Iron',        short: 'Iron',   elo: 600,  dot: '#94a3b8' },
+            { id: 'silver',      label: 'Silver',      short: 'Silver', elo: 925,  dot: '#cbd5e1' },
+            { id: 'gold',        label: 'Gold',        short: 'Gold',   elo: 1075, dot: '#facc15' },
+            { id: 'diamond',     label: 'Diamond',     short: 'Dia',    elo: 1650, dot: '#38bdf8' },
+            { id: 'grandmaster', label: 'Grandmaster', short: 'GM',     elo: 2000, dot: '#f472b6' },
+            { id: 'challenger',  label: 'Challenger',  short: 'Chall.', elo: 2600, dot: '#ef4444' }
+        ];
+        const activeIdx = Math.max(0, DED_TIERS.findIndex(t => t.id === p.difficulty));
+        const activeTier = DED_TIERS[activeIdx] || DED_TIERS[0];
+        const eloPct = (activeIdx / (DED_TIERS.length - 1)) * 100;
+        const tiersJs = JSON.stringify(DED_TIERS).replace(/"/g, "'");
+        const setDiffJs = (idExpr) => `if(window.BlinkGameHub&&window.BlinkGameHub.setDeductionDiff)window.BlinkGameHub.setDeductionDiff(${idExpr});window.BlinkDeduction.startNewPuzzle(${idExpr})`;
+
+        const eloSliderHtml = `
+            <div class="g3-elo-slider-wrap ded2-elo-slider" style="--elo-cols:${DED_TIERS.length};--elo-col:${activeTier.dot}">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-2 text-xs font-extrabold text-white">
+                        <span class="g3-elo-dot" style="background:${activeTier.dot};box-shadow:0 0 10px ${activeTier.dot}"></span>
+                        <span class="g3-elo-name">${activeTier.label}</span>
+                    </span>
+                    <span class="g3-elo-val mono" style="color:${activeTier.dot};border-color:${activeTier.dot}44;background:${activeTier.dot}16">${activeTier.elo} Elo</span>
+                </div>
+                <div class="g3-elo-range-box">
+                    <div class="g3-elo-track" aria-hidden="true">
+                        <div class="g3-elo-track-fill" style="width:${eloPct}%;background:linear-gradient(90deg, ${activeTier.dot}88, ${activeTier.dot});box-shadow:0 0 12px ${activeTier.dot}66"></div>
+                    </div>
+                    <input type="range" min="0" max="${DED_TIERS.length - 1}" step="1" value="${activeIdx}"
+                        aria-label="Elo-Stufe wählen"
+                        style="--elo-col:${activeTier.dot};--range-fill:${eloPct}%"
+                        class="g3-elo-range"
+                        oninput="(function(el){var ts=${tiersJs};var i=parseInt(el.value,10);var t=ts[i]||ts[0];var p=(i/(ts.length-1))*100;el.style.setProperty('--elo-col',t.dot);el.style.setProperty('--range-fill',p+'%');var w=el.closest('.g3-elo-slider-wrap');if(!w)return;w.style.setProperty('--elo-col',t.dot);var f=w.querySelector('.g3-elo-track-fill');if(f){f.style.width=p+'%';f.style.background='linear-gradient(90deg, '+t.dot+'88, '+t.dot+')';f.style.boxShadow='0 0 12px '+t.dot+'66';}var d=w.querySelector('.g3-elo-dot');if(d){d.style.background=t.dot;d.style.boxShadow='0 0 10px '+t.dot;}var n=w.querySelector('.g3-elo-name');if(n)n.textContent=t.label;var v=w.querySelector('.g3-elo-val');if(v){v.textContent=t.elo+' Elo';v.style.color=t.dot;v.style.borderColor=t.dot+'44';v.style.background=t.dot+'16';}w.querySelectorAll('.g3-elo-tick').forEach(function(b,bi){b.classList.toggle('is-active',bi===i);});if(typeof playSound==='function')playSound('tick');})(this)"
+                        onchange="(function(i){var ts=${tiersJs};${setDiffJs('ts[i].id')};})(parseInt(this.value,10))">
+                </div>
+                <div class="g3-elo-ticks mono">
+                    ${DED_TIERS.map((t, idx) => `
+                        <button type="button" onclick="${setDiffJs(`'${t.id}'`)}"
+                            class="g3-elo-tick ${idx === activeIdx ? 'is-active' : ''}"
+                            title="${t.label} (${t.elo} Elo)">
+                            ${t.short}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
 
         board.innerHTML = `
-            <div class="space-y-4">
-                <!-- Schlanke Kopfzeile mit Elo-Rang, Serie & Hinweis -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                    <div class="flex items-center gap-2.5">
-                        <span class="ded-elo-badge mono">
-                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${dm.color}"></span>
-                            <span>${dm.label}</span>
-                            <span class="opacity-65">${dm.elo}</span>
-                        </span>
-                        <span class="text-xs text-slate-400 hidden sm:inline">${dm.desc}</span>
+            <div class="ded2-board">
+                <!-- Minimalistische Kopfzeile mit Elo-Slider & Serie -->
+                <div class="ded2-topbar">
+                    <div class="ded2-topbar-slider">
+                        ${eloSliderHtml}
                     </div>
-                    <div class="flex items-center gap-2 mono text-xs">
-                        <span class="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-slate-300">
-                            Serie <strong class="text-amber-300 ml-0.5">${dedState.stats.streak}</strong>
-                        </span>
-                        <span class="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-slate-300">
-                            Gelöst <strong class="text-emerald-300 ml-0.5">${dedState.stats.solvedTotal}</strong>
-                        </span>
-                        <button type="button" onclick="window.BlinkDeduction.useSmartHint()" ${dedState.solved ? 'disabled' : ''}
-                            class="px-3 py-1 rounded-full border border-amber-400/35 bg-amber-500/10 hover:bg-amber-500/20 disabled:opacity-35 text-amber-300 font-bold text-[11px] transition">
-                            💡 Hinweis
-                        </button>
+                    <div class="flex items-center gap-2 mono text-xs shrink-0">
+                        <span class="ded2-stat-pill">Serie <strong class="text-amber-300 ml-0.5">${dedState.stats.streak}</strong></span>
+                        <span class="ded2-stat-pill">Gelöst <strong class="text-emerald-300 ml-0.5">${dedState.stats.solvedTotal}</strong></span>
                     </div>
                 </div>
 
-                <!-- Große, luftige Referenzkarten-Galerie -->
-                <div class="ded-stage rounded-3xl p-4 sm:p-5 space-y-5 relative overflow-hidden">
-                    <div class="ded-stage-glow pointer-events-none" aria-hidden="true"></div>
-
-                    <div class="space-y-2.5 relative z-10">
-                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 mono">
-                            <span>Offene Referenzkarten</span>
-                            <span>5×5×5-Raum · 125 Karten</span>
-                        </div>
-                        <div class="grid ${refGridCols} gap-3 sm:gap-4 justify-items-center pt-1">
-                            ${p.refs.map(r => `
-                                <div class="ded-ref-wrap flex flex-col items-center gap-2">
-                                    <div class="flex items-center gap-1.5">
-                                        ${refChipHTML(r.id)}
-                                        <span class="text-[10.5px] mono text-slate-400">(${r.card.join(',')})</span>
+                <!-- 2-Spalten-Grid mit großen Karten & aufgeräumten Hinweisen -->
+                <div class="ded2-rows ${p.refs.length === 3 ? 'is-3-refs' : ''}">
+                    ${p.refs.map((r, rIdx) => {
+                        const list = cluesByRef[rIdx] || [];
+                        const cardHtml = typeof renderCardSymbolsHTML === 'function'
+                            ? renderCardSymbolsHTML(r.card[0], r.card[1], r.card[2])
+                            : (typeof renderLargePlayingCardInner === 'function' ? renderLargePlayingCardInner(r.card, true) : '');
+                        return `
+                            <div class="ded2-row">
+                                <div class="ded2-ref-card" title="Karte ${r.id} (${r.card.join(', ')})">
+                                    ${cardHtml}
+                                </div>
+                                <div class="ded2-row-body">
+                                    <div class="ded2-row-meta">
+                                        <span class="ded2-row-title">Karte ${r.id}</span>
+                                        <span class="ded2-row-coord mono">(${r.card.join(', ')})</span>
                                     </div>
-                                    <div class="ded-ref-card-lg">
-                                        ${typeof renderLargePlayingCardInner === 'function' ? renderLargePlayingCardInner(r.card, true) : ''}
+                                    <div class="ded2-row-clues">
+                                        ${list.length
+                                            ? list.map(renderClueRow).join('')
+                                            : `<div class="ded2-clue-empty">Siehe Beziehungen unten</div>`
+                                        }
                                     </div>
                                 </div>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <!-- Großzügige Hinweis-Liste darunter -->
-                    <div class="pt-4 border-t border-white/[0.06] space-y-2 relative z-10">
-                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 mono">
-                            <span>Beziehungs-Hinweise zur gesuchten Karte ?</span>
-                            <span>${p.clues.length} Bedingungen</span>
-                        </div>
-                        <div class="grid grid-cols-1 gap-2">
-                            ${p.clues.map(cl => {
-                                const isViolated = dedState.violatedClueIds.has(cl.id);
-                                const isSatisfied = dedState.solved || (hasFullGuess && !dedState.lastCheckFailed && checkClue([x, y, z], cl, p.refs));
-                                const stateCls = isViolated ? 'is-bad' : (isSatisfied ? 'is-ok' : '');
-                                const icon = isViolated ? '✕' : (isSatisfied ? '✓' : '›');
-                                return `
-                                    <div class="ded-clue-pill ded-clue-pill-lg ${stateCls}">
-                                        <span class="ded-clue-icon mono">${icon}</span>
-                                        <span class="ded-clue-body">${cl.html || ''}</span>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
 
-                <!-- Feedback-Banner -->
-                <div class="px-4 py-2.5 rounded-2xl border text-xs leading-relaxed ${fbClass}">
+                ${remainingCross.length ? `
+                    <div class="ded2-cross-box">
+                        <div class="ded2-cross-label mono">Weitere Beziehungen</div>
+                        <div class="ded2-cross-grid">
+                            ${remainingCross.map(renderClueRow).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- Ruhige Feedback-Zeile -->
+                <div class="${fbClass}">
                     ${esc(dedState.feedback)}
                 </div>
             </div>
@@ -765,32 +824,43 @@
         const descParts = dedState.solved
             ? [`${realCount(p.target[0])}×`, PALETTE_Y[p.target[1]]?.name || '', PALETTE_Z[p.target[2]]?.name || '']
             : [
-                x !== null ? `${realCount(x)}×` : 'Anzahl?',
-                y !== null ? (PALETTE_Y[y]?.name || '') : 'Farbe?',
-                z !== null ? (PALETTE_Z[z]?.name || '') : 'Symbol?'
+                x !== null ? `${realCount(x)}×` : 'Anzahl',
+                y !== null ? (PALETTE_Y[y]?.name || '') : 'Farbe',
+                z !== null ? (PALETTE_Z[z]?.name || '') : 'Symbol'
             ];
 
         dock.innerHTML = `
-            <div class="aceternity-bento-card p-4 space-y-3.5">
-                <!-- Kopfzeile wie beim Sudoku-Karten-Baukasten -->
-                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+            <div class="aceternity-bento-card ded2-dock-card">
+                <!-- Minimalistischer Dock-Header -->
+                <div class="ded2-dock-head">
                     <div class="min-w-0">
-                        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mono">Karten-Auswahl</div>
-                        <div class="text-xs font-bold text-white mt-0.5 truncate">
-                            ${dedState.solved ? '✓ Eindeutig gelöst' : `Noch ${rem} von 125 möglich`}
+                        <div class="ded2-dock-kicker mono">Gesuchte Karte</div>
+                        <div class="ded2-dock-rem mono">
+                            ${dedState.solved ? '✓ Eindeutig gelöst' : `Noch ${rem} / 125 möglich`}
                         </div>
                     </div>
                     <button type="button" onclick="window.BlinkDeduction.startNewPuzzle()"
-                        class="px-2.5 py-1 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 font-semibold text-[11px] transition shrink-0">
-                        ↻ Neu
+                        class="ded2-mini-action" title="Neues Rätsel generieren">
+                        Neu
                     </button>
                 </div>
 
-                <!-- Modus-Umschalter im einheitlichen Blink-Arena-Seg-Design -->
+                <!-- Große, zentrierte Zielkarte -->
+                <div class="ded2-hero-preview-wrap">
+                    <div id="ded-target-card" class="ded2-target-card ${dedState.solved ? 'is-solved' : (hasFullGuess ? 'is-draft' : 'is-hidden-card')}">
+                        ${targetInnerHtml}
+                    </div>
+                    <div class="ded2-hero-caption">
+                        <span class="mono font-bold ded2-hero-coord">${coordStr}</span>
+                        <span class="ded2-hero-desc">${descParts.join(' · ')}</span>
+                    </div>
+                </div>
+
+                <!-- Kompakter Modus-Umschalter -->
                 <div class="g3-seg-rail ${dedState.solved ? 'opacity-50 pointer-events-none' : ''}">
                     <button type="button" onclick="if(window.BlinkDeduction.isElimMode()) window.BlinkDeduction.toggleElimMode()"
                         class="g3-seg-btn ${!dedState.elimMode ? 'is-active' : ''}">
-                        <span>Karte wählen</span>
+                        <span>Auswählen</span>
                     </button>
                     <button type="button" onclick="if(!window.BlinkDeduction.isElimMode()) window.BlinkDeduction.toggleElimMode()"
                         class="g3-seg-btn ${dedState.elimMode ? 'is-active' : ''}">
@@ -798,25 +868,11 @@
                     </button>
                 </div>
 
-                <!-- Live-Vorschau-Karte (wie #sdk-picker-preview) -->
-                <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-950/65 border border-white/[0.07]">
-                    <div id="ded-target-card" class="ded-dock-preview ${dedState.solved ? 'is-solved' : (hasFullGuess ? 'is-draft' : 'is-hidden-card')}">
-                        ${targetInnerHtml}
-                    </div>
-                    <div class="space-y-0.5 min-w-0">
-                        <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mono">
-                            ${dedState.solved ? 'Lösung' : 'Deine Auswahl'}
-                        </div>
-                        <div class="text-sm font-extrabold text-white mono">${coordStr}</div>
-                        <div class="text-[11px] text-slate-400 truncate">${descParts.join(' · ')}</div>
-                    </div>
-                </div>
-
-                <!-- Auswahl-Reihen (X, Y, Z) -->
-                <div class="space-y-2.5 ${dedState.solved ? 'opacity-45 pointer-events-none' : ''}">
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono">Anzahl (X)</div>
-                        <div class="grid grid-cols-5 gap-1.5">
+                <!-- Aufgeräumte 3×5 Auswahlreihen -->
+                <div class="ded2-picker-stack ${dedState.solved ? 'opacity-45 pointer-events-none' : ''}">
+                    <div class="ded2-axis-row">
+                        <span class="ded2-axis-label mono">X</span>
+                        <div class="grid grid-cols-5 gap-1.5 flex-1">
                             ${X_ORDER.map(xv => {
                                 const isSel = x === xv;
                                 const isEl = dedState.eliminated.x.has(xv);
@@ -824,17 +880,17 @@
                                     <button type="button"
                                         onclick="window.BlinkDeduction.selectAxisValue('x', ${xv}, false)"
                                         oncontextmenu="event.preventDefault(); window.BlinkDeduction.selectAxisValue('x', ${xv}, true)"
-                                        class="ded-pick-btn mono ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}">
-                                        ${realCount(xv)}×
+                                        class="ded-pick-btn ded2-pick-btn mono ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}" title="${realCount(xv)} Symbole">
+                                        ${realCount(xv)}
                                     </button>
                                 `;
                             }).join('')}
                         </div>
                     </div>
 
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono">Farbe (Y)</div>
-                        <div class="grid grid-cols-5 gap-1.5">
+                    <div class="ded2-axis-row">
+                        <span class="ded2-axis-label mono">Y</span>
+                        <div class="grid grid-cols-5 gap-1.5 flex-1">
                             ${[0, 1, 2, 3, 4].map(yv => {
                                 const isSel = y === yv;
                                 const isEl = dedState.eliminated.y.has(yv);
@@ -843,7 +899,7 @@
                                     <button type="button"
                                         onclick="window.BlinkDeduction.selectAxisValue('y', ${yv}, false)"
                                         oncontextmenu="event.preventDefault(); window.BlinkDeduction.selectAxisValue('y', ${yv}, true)"
-                                        class="ded-pick-btn ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}" title="${col.name}">
+                                        class="ded-pick-btn ded2-pick-btn ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}" title="${col.name}">
                                         <span class="ded-color-orb shrink-0" style="background:${col.hex}"></span>
                                     </button>
                                 `;
@@ -851,21 +907,21 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mono">Symbol (Z)</div>
-                        <div class="grid grid-cols-5 gap-1.5">
+                    <div class="ded2-axis-row">
+                        <span class="ded2-axis-label mono">Z</span>
+                        <div class="grid grid-cols-5 gap-1.5 flex-1">
                             ${[0, 1, 2, 3, 4].map(zv => {
                                 const isSel = z === zv;
                                 const isEl = dedState.eliminated.z.has(zv);
                                 const sym = PALETTE_Z[zv];
                                 const iconSvg = typeof getSymbolInnerSVG === 'function'
-                                    ? `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0">${getSymbolInnerSVG(zv, '#e2e8f0', '#0f172a', 1.1)}</svg>`
+                                    ? `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0">${getSymbolInnerSVG(zv, 'currentColor', 'none', 1.15)}</svg>`
                                     : '';
                                 return `
                                     <button type="button"
                                         onclick="window.BlinkDeduction.selectAxisValue('z', ${zv}, false)"
                                         oncontextmenu="event.preventDefault(); window.BlinkDeduction.selectAxisValue('z', ${zv}, true)"
-                                        class="ded-pick-btn ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}" title="${sym.name}">
+                                        class="ded-pick-btn ded2-pick-btn ${isSel ? 'is-sel' : ''} ${isEl ? 'is-elim' : ''}" title="${sym.name}">
                                         ${iconSvg}
                                     </button>
                                 `;
@@ -874,7 +930,7 @@
                     </div>
                 </div>
 
-                <!-- Prominenter Prüf- / Nächstes-Rätsel-Button -->
+                <!-- Aktionen -->
                 <div class="pt-1 space-y-2">
                     ${dedState.solved ? (() => {
                         const recApi = window.BlinkPuzzleRecords;
@@ -883,27 +939,33 @@
                         const recordLine = (recApi && sm)
                             ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-[11px] mono">
                                 <span class="font-bold text-emerald-200">Zeit: ${recApi.formatTime(sm.elapsedMs)}</span>
-                                <span class="${sm.isNewRecord ? 'text-amber-300 font-bold' : 'text-slate-300'}">${sm.isNewRecord ? '🏆 Neue Bestzeit!' : `Bestzeit: ${recApi.formatTime(sm.bestMs)}`}</span>
+                                <span class="${sm.isNewRecord ? 'text-amber-300 font-bold' : 'text-slate-300'}">${sm.isNewRecord ? 'Neue Bestzeit' : `Bestzeit: ${recApi.formatTime(sm.bestMs)}`}</span>
                                </div>`
                             : '';
                         return `
                             ${recordLine}
                             <button type="button" onclick="window.BlinkDeduction.startNewPuzzle()"
-                                class="modal-pill-cta w-full py-2.5 px-4 rounded-full font-extrabold text-xs tracking-wide transition">
+                                class="modal-pill-cta w-full py-2.5 px-4 rounded-full font-bold text-xs tracking-wide transition">
                                 Nächstes Rätsel →
                             </button>
                             ${nextTier ? `
                                 <button type="button" onclick="if(window.BlinkGameHub&&window.BlinkGameHub.setDeductionDiff) window.BlinkGameHub.setDeductionDiff('${nextTier.id}'); window.BlinkDeduction.startNewPuzzle('${nextTier.id}')"
-                                    class="g3-action-btn w-full py-2 px-4 rounded-full font-bold text-xs tracking-wide transition">
+                                    class="g3-action-btn w-full py-2 px-4 rounded-full font-semibold text-xs tracking-wide transition">
                                     Nächste Stufe (${nextTier.label}) ↑
                                 </button>
                             ` : ''}
                         `;
                     })() : `
-                        <button type="button" onclick="window.BlinkDeduction.submitGuess()"
-                            class="modal-pill-cta w-full py-2.5 px-4 rounded-full font-extrabold text-xs tracking-wide transition">
-                            ✓ Lösung prüfen
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.BlinkDeduction.submitGuess()"
+                                class="modal-pill-cta flex-1 py-2.5 px-4 rounded-full font-bold text-xs tracking-wide transition">
+                                Lösung prüfen
+                            </button>
+                            <button type="button" onclick="window.BlinkDeduction.useSmartHint()"
+                                class="ded2-hint-btn" title="Einen klugen Ausschluss-Hinweis erhalten">
+                                Hinweis
+                            </button>
+                        </div>
                     `}
                 </div>
             </div>
