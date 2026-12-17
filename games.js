@@ -769,8 +769,8 @@ function renderEloOverviewModal() {
         return `
             <div class="elo-step-col ${isPlayer ? 'is-player' : ''} ${isReached ? 'is-reached' : ''}">
                 <div class="elo-step-markers">
-                    ${isPlayer ? `<span class="elo-marker-pill is-player-pill" title="${getPlayerName()} · ${pElo} Elo">${playerAvatar}<span>${pElo}</span></span>` : ''}
-                    ${isAI ? `<span class="elo-marker-pill is-ai-pill" title="${activeAI.name} · ${activeAI.elo} Elo">KI · ${activeAI.elo}</span>` : ''}
+                    ${isPlayer ? `<span class="elo-marker-pill is-player-pill" title="${escapeHtml(getPlayerName())} · ${pElo} Elo">${playerAvatar}<span>${pElo}</span></span>` : ''}
+                    ${isAI ? `<span class="elo-marker-pill is-ai-pill" title="${escapeHtml(activeAI.name)} · ${activeAI.elo} Elo">KI · ${activeAI.elo}</span>` : ''}
                 </div>
                 <div class="elo-step-bar" style="height:${barH}px">
                     <span class="elo-step-icon">${getEloRankSVG(t.tier, 22)}</span>
@@ -1080,7 +1080,7 @@ function showMatchSummaryOverlay({ didWin, oppLabel, beforePlayerElo, afterPlaye
     eloGrid.innerHTML = `
                 <div class="rounded-2xl bg-slate-950/85 border border-white/[0.08] p-2.5 text-left space-y-1">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 mono truncate">${getPlayerAvatarSVG(playerProfileState, 16)}<span class="truncate">${getPlayerName()}</span></span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 mono truncate">${getPlayerAvatarSVG(playerProfileState, 16)}<span class="truncate">${escapeHtml(getPlayerName())}</span></span>
                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[9px] mono font-bold ${pRank.cls}">${getEloRankSVG(pRank.tier, 11)}${pRank.name}</span>
                     </div>
                     <div class="flex items-baseline justify-between gap-2">
@@ -1093,7 +1093,7 @@ function showMatchSummaryOverlay({ didWin, oppLabel, beforePlayerElo, afterPlaye
                 </div>
                 <div class="rounded-2xl bg-slate-950/85 border border-white/[0.08] p-2.5 text-left space-y-1">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 mono truncate">${getOpponentAvatarSVG(16)}<span class="truncate">${oppLabel}</span></span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 mono truncate">${getOpponentAvatarSVG(16)}<span class="truncate">${escapeHtml(oppLabel)}</span></span>
                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[9px] mono font-bold ${oRank.cls}">${getEloRankSVG(oRank.tier, 11)}${oRank.name}</span>
                     </div>
                     <div class="flex items-baseline justify-between gap-2">
@@ -1379,7 +1379,10 @@ function initBlinkGameLobby() {
 
     const timerDisp = document.getElementById('game-timer-display');
     const btnLbl = document.getElementById('btn-start-game-label');
-    if (timerDisp) timerDisp.textContent = '00:00.0';
+    if (timerDisp) {
+        timerDisp.removeAttribute('data-flow-init');
+        timerDisp.textContent = '00:00.0';
+    }
     if (btnLbl) btnLbl.textContent = 'Spielen';
     syncGameConfigUI();
     renderBlinkGameUI();
@@ -1407,7 +1410,7 @@ function renderArenaTrainedAIPicker() {
                     <button type="button" onclick="selectTrainedAIForArena(${idx})" class="w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center gap-2.5 ${active ? 'border-emerald-400/70 bg-emerald-500/15' : 'border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06]'}">
                         <div class="shrink-0">${logoHtml}</div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</div>
                             <div class="text-[10px] mono text-slate-400">${item.elo} Elo · ${getEloRankInfo(item.elo).name}</div>
                         </div>
                         ${active ? '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>' : ''}
@@ -1785,6 +1788,10 @@ function applyTrainingPauseBonus(choiceIdx) {
     // Pausenzeit aus der Stoppuhr herausrechnen & Partie fortsetzen
     const pausedMs = performance.now() - (gameState.pauseStartedAt || performance.now());
     gameState.startTime += pausedMs;
+    if (typeof matchAnalysisState !== 'undefined' && matchAnalysisState.active) {
+        matchAnalysisState.startedAt += pausedMs;
+        matchAnalysisState.lastPlayerMoveAt += pausedMs;
+    }
     startArenaTimerInterval();
     scheduleNextAIMove(false, false);
 
@@ -2012,14 +2019,19 @@ function showSonnerToast(message, tone = 'neutral') {
 
     const el = document.createElement('div');
     el.className = 'sonner-toast';
-    el.innerHTML = `
-             <div class="mt-0.5 shrink-0">${icons[tone] || icons.neutral}</div>
-             <div class="flex-1 font-medium">${message}</div>
-             <button class="text-zinc-500 hover:text-zinc-200 text-xs font-bold px-1">✕</button>
-         `;
+    const iconDiv = document.createElement('div');
+    iconDiv.className = 'mt-0.5 shrink-0';
+    iconDiv.innerHTML = icons[tone] || icons.neutral;
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'flex-1 font-medium';
+    msgDiv.textContent = String(message ?? '');
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'text-zinc-500 hover:text-zinc-200 text-xs font-bold px-1';
+    closeBtn.textContent = '✕';
+    el.append(iconDiv, msgDiv, closeBtn);
 
     const toastObj = { el, timer: null };
-    el.querySelector('button').onclick = () => dismissSonnerToast(toastObj);
+    closeBtn.onclick = () => dismissSonnerToast(toastObj);
 
     container.appendChild(el);
     sonnerState.toasts.unshift(toastObj);
@@ -2430,12 +2442,20 @@ function checkDeadlockStatus() {
 function resolveDeadlockStocken() {
     if (!gameState.isRunning || gameState.ruleMode === 'verhoer') return;
     if (gameState.mode === 'online' && p2pState.role === 'guest') {
+        if (hasAnyValidMove(gameState.playerHand) || hasAnyValidMove(gameState.aiHand)) {
+            showSonnerToast('Noch ein Zug möglich — Restock nur bei echtem Deadlock!', 'warn');
+            return;
+        }
         p2pSend({ type: 'RESTOCK_REQ' });
+        return;
+    }
+    const hasOpp = gameState.mode === 'ai' || gameState.mode === 'online';
+    if (hasAnyValidMove(gameState.playerHand) || (hasOpp && hasAnyValidMove(gameState.aiHand))) {
+        showSonnerToast('Es ist noch mindestens ein gültiger Zug möglich!', 'warn');
         return;
     }
     gameState.selectedHandIndex = null;
     const randomPool = shuffleArray(gameState.ruleMode === 'cluster' ? CARDS_125 : CARDS_60);
-    const hasOpp = gameState.mode === 'ai' || gameState.mode === 'online';
 
     if (gameState.ruleMode === 'cluster') {
         if (gameState.playerDeck.length > 0) gameState.playerDeck.shift();
@@ -2708,18 +2728,26 @@ function p2pJoinRoom() {
     p2pState.peer = peer;
     syncGameConfigUI();
 
+    if (p2pState.connectTimer) {
+        clearTimeout(p2pState.connectTimer);
+        p2pState.connectTimer = null;
+    }
     const connectTimer = setTimeout(() => {
+        if (p2pState.connectTimer !== connectTimer) return;
+        p2pState.connectTimer = null;
         if (p2pState.role === 'guest' && !p2pState.connected) {
             showSonnerToast(`Verbindung zu Raum ${code} zeitüberschritten (evtl. blockiert WLAN/Firewall P2P).`, 'warn');
             p2pDisconnect(true);
         }
     }, 10000);
+    p2pState.connectTimer = connectTimer;
 
     peer.on('open', () => {
         const conn = peer.connect(P2P_PREFIX + code, { reliable: true });
-        conn.on('open', () => clearTimeout(connectTimer));
+        conn.on('open', () => { clearTimeout(connectTimer); if (p2pState.connectTimer === connectTimer) p2pState.connectTimer = null; });
         conn.on('error', (err) => {
             clearTimeout(connectTimer);
+            if (p2pState.connectTimer === connectTimer) p2pState.connectTimer = null;
             showSonnerToast(`Verbindungsfehler: ${err?.type || 'Datenkanal blockiert'}`, 'warn');
             p2pDisconnect(true);
         });
@@ -2728,6 +2756,7 @@ function p2pJoinRoom() {
 
     peer.on('error', (err) => {
         clearTimeout(connectTimer);
+        if (p2pState.connectTimer === connectTimer) p2pState.connectTimer = null;
         showSonnerToast(`Raum ${code}: ${err?.type || 'nicht gefunden oder nicht erreichbar'}.`, 'warn');
         p2pDisconnect(true);
     });
@@ -2767,6 +2796,7 @@ function p2pSend(payload) {
 }
 
 function p2pDisconnect(silent = false) {
+    if (p2pState.connectTimer) { clearTimeout(p2pState.connectTimer); p2pState.connectTimer = null; }
     if (p2pState.conn) { try { p2pState.conn.close(); } catch (e) { } }
     if (p2pState.peer) { try { p2pState.peer.destroy(); } catch (e) { } }
     p2pState.conn = null;
@@ -2808,7 +2838,7 @@ function p2pSendStateSync(bannerMsg = '', bannerTone = 'neutral', winner = null,
                 seq: p2pState.syncSeq,
                 ruleMode: gameState.ruleMode,
                 isRunning: gameState.isRunning,
-                initialCardTotal: gameState.initialCardTotal || (gameState.ruleMode === 'cluster' ? 28 : 29),
+                initialCardTotal: gameState.initialCardTotal || (gameState.ruleMode === 'cluster' ? 25 : 29),
                 centerPiles: gameState.centerPiles.map(c => (c ? [...c] : null)),
                 yourHand: gameState.aiHand.filter(Boolean).map(c => [...c]),
                 yourDeckCount: gameState.aiDeck.length,
@@ -2899,7 +2929,7 @@ function p2pHandleMessage(msg) {
                 const wasRunning = gameState.isRunning;
                 gameState.mode = 'online';
                 gameState.ruleMode = msg.ruleMode;
-                gameState.initialCardTotal = msg.initialCardTotal || (msg.ruleMode === 'cluster' ? 28 : 29);
+                gameState.initialCardTotal = msg.initialCardTotal || (msg.ruleMode === 'cluster' ? 25 : 29);
                 const modeSel = document.getElementById('select-game-mode');
                 if (modeSel && modeSel.value !== 'online') modeSel.value = 'online';
                 const ruleSel = document.getElementById('select-rule-mode');
@@ -2977,6 +3007,9 @@ function p2pHandleMessage(msg) {
                         playSound('win');
                         if (window.BlinkHaptics) window.BlinkHaptics.burst(document.getElementById('center-pile-0'), 'emerald', 26);
                         updatePlayerEloAfterMatch(getCurrentOpponentElo(), true, oppLabel);
+                        if (window.BlinkKursLobby && typeof window.BlinkKursLobby.reportLocalMatchResult === 'function') {
+                            window.BlinkKursLobby.reportLocalMatchResult(true);
+                        }
                     } else if (wasRunning && msg.winner === 'host') {
                         updatePlayerEloAfterMatch(getCurrentOpponentElo(), false, oppLabel);
                     }
@@ -3105,10 +3138,10 @@ window.addEventListener('keydown', (e) => {
                 const isMe = ev.actor === myActor;
                 const actorHtml = isMe
                     ? '<span class="text-cyan-400 font-bold">Du:</span>'
-                    : `<span class="text-rose-400 font-bold">${oppName}:</span>`;
+                    : `<span class="text-rose-400 font-bold">${escapeHtml(oppName)}:</span>`;
                 return `<div class="p-1.5 rounded bg-slate-900 border border-slate-800/80 flex items-center justify-between gap-1 text-[10.5px]">
                     <span class="text-slate-500">${num}.</span>
-                    <div class="flex-1 truncate">${actorHtml} <span>(${ev.card.join(',')}) → M${ev.pileIdx + 1}</span> <span class="text-emerald-400 text-[10px]">${ev.reason || ''}</span></div>
+                    <div class="flex-1 truncate">${actorHtml} <span>(${ev.card.join(',')}) → M${ev.pileIdx + 1}</span> <span class="text-emerald-400 text-[10px]">${escapeHtml(ev.reason || '')}</span></div>
                 </div>`;
             }).join('');
         }

@@ -292,8 +292,11 @@
                 const nowRunning = Boolean(msg && msg.type === 'STATE_SYNC' && msg.isRunning);
                 if (nowRunning && !wasRunning) {
                     closeUnifiedOnlineModal();
+                    const targetArenaMode = (msg.ruleMode === 'cluster' || (typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster'))
+                        ? 'cluster-arena'
+                        : 'arena';
                     if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
-                        window.BlinkGameHub.openGame('arena');
+                        window.BlinkGameHub.openGame(targetArenaMode);
                     }
                 }
                 if (!msg || msg.type !== 'STATE_SYNC' || wasRunning !== nowRunning) {
@@ -784,15 +787,27 @@
         const g = vhNet.hostGame;
         if (!g || !action || !action.kind) return;
         const oppRole = role === 'host' ? 'guest' : 'host';
-        const actorName = escHtml(role === 'host' ? getMyNameSafe() : (vhNet.oppName || 'Gegner'));
+        const actorRaw = role === 'host' ? getMyNameSafe() : (vhNet.oppName || 'Gegner');
+        const actorName = escHtml(actorRaw);
         const oppName = escHtml(oppRole === 'host' ? getMyNameSafe() : (vhNet.oppName || 'Gegner'));
         const actorColor = role === 'host' ? 'text-cyan-400' : 'text-rose-400';
+
+        const refillVhDeck = () => {
+            const used = new Set();
+            ['host', 'guest'].forEach(r => {
+                (g.hands[r] || []).forEach(c => { if (c) used.add(keyOf(...c)); });
+                (g.trios[r] || []).forEach(t => (t || []).forEach(c => { if (c) used.add(keyOf(...c)); }));
+            });
+            (g.discardHistory || []).forEach(c => { if (c) used.add(keyOf(...c)); });
+            const avail = CARDS_125.filter(c => !used.has(keyOf(...c)));
+            g.deck = shuffleArray(avail.length > 0 ? avail : CARDS_125);
+        };
 
         if (action.kind === 'ABORT') {
             g.isRunning = false;
             g.phase = 'idle';
             g.winInfo = null;
-            vhHostBroadcastState(`${actorName} hat die Partie beendet.`, 'warn');
+            vhHostBroadcastState(`${actorRaw} hat die Partie beendet.`, 'warn');
             return;
         }
         if (!g.isRunning) return;
@@ -804,9 +819,9 @@
             vhNet.seriesScore[role] = (vhNet.seriesScore[role] || 0) + 1;
             g.isRunning = false;
             g.phase = 'ended';
-            g.winInfo = { winnerRole: role, winnerName: actorName, cluster: winClu };
+            g.winInfo = { winnerRole: role, winnerName: actorRaw, cluster: winClu };
             vhHostPushLog(g, `<span class="text-emerald-400 font-bold">${actorName} ruft Cluster!</span>`);
-            vhHostBroadcastState(`${actorName} gewinnt mit einem Cluster!`, 'success');
+            vhHostBroadcastState(`${actorRaw} gewinnt mit einem Cluster!`, 'success');
             return;
         }
 
@@ -824,7 +839,7 @@
         if (g.turn !== role) return;
 
         if (action.kind === 'DRAW_DECK' && g.phase === 'draw') {
-            if (g.deck.length === 0) g.deck = shuffleArray(CARDS_125);
+            if (g.deck.length === 0) refillVhDeck();
             const card = g.deck.shift();
             vhHostPlaceCard(g, role, card);
             g.recalledKey = null;
@@ -856,7 +871,7 @@
             indices.sort((a, b) => a - b);
             g.trios[role].push(indices.map(i => g.hands[role][i]));
             indices.forEach(i => {
-                if (g.deck.length === 0) g.deck = shuffleArray(CARDS_125);
+                if (g.deck.length === 0) refillVhDeck();
                 g.hands[role][i] = g.deck.shift();
             });
             g.sktMeldedThisTurn = true;
@@ -987,7 +1002,7 @@
             const card = g.pendingCard;
             if (idx === null || !card) return;
 
-            if (g.deck.length === 0) g.deck = shuffleArray(CARDS_125);
+            if (g.deck.length === 0) refillVhDeck();
             g.hands[oppRole][idx] = g.deck.shift();
             g.pendingIdx = null;
             g.pendingCard = null;
@@ -1105,7 +1120,18 @@
             }
         });
 
-        wrapFn('vhAbortGame', () => {
+        wrapFn('vhAbortGame', (skipConfirm = false) => {
+            if (!skipConfirm && typeof window.openBlinkConfirm === 'function') {
+                window.openBlinkConfirm({
+                    title: 'Online-Verhör beenden?',
+                    message: 'Möchtest du die laufende Online-Partie wirklich abbrechen?',
+                    confirmLabel: 'Ja, beenden',
+                    cancelLabel: 'Weiterspielen',
+                    danger: true,
+                    onConfirm: () => vhNetDispatchAction({ kind: 'ABORT' })
+                });
+                return;
+            }
             vhNetDispatchAction({ kind: 'ABORT' });
         });
 
@@ -1617,7 +1643,7 @@
 
             if (step === 'wait_attacker') {
                 if (intTitle) intTitle.textContent = modeLabel;
-                if (intBadge) intBadge.textContent = escHtml(oppName);
+                if (intBadge) intBadge.textContent = oppName;
                 intBody.innerHTML = `<div class="vh-int-wait"><span class="vh-int-dot animate-pulse"></span><span><strong class="text-white">${escHtml(oppName)}</strong> wählt eine Ausprägung…</span></div>`;
             } else if (step === 'wait_decision') {
                 const c = vhState.pendingCard;
@@ -2475,7 +2501,15 @@
         crState.resultsReason = reasonText;
         updateClassroomLiveBars();
         updateGlobalOnlineButton();
-        openUnifiedOnlineModal(crState.mode);
+        const isKursTeacherOnLesson = Boolean(
+            klState.active && klState.role === 'teacher' &&
+            typeof state !== 'undefined' && state.currentPage === 'lesson'
+        );
+        if (isKursTeacherOnLesson) {
+            renderKursLobbyUI();
+        } else {
+            openUnifiedOnlineModal(crState.mode);
+        }
         if (typeof playSound === 'function') playSound('win');
         if (window.BlinkHaptics) {
             setTimeout(() => window.BlinkHaptics.burst(document.getElementById('g3-online-overlay') || document.body, 'amber', 32), 180);
@@ -3382,7 +3416,7 @@
                     gameState.ruleMode = rule;
                 }
                 if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
-                    window.BlinkGameHub.openGame('arena');
+                    window.BlinkGameHub.openGame(rule === 'cluster' ? 'cluster-arena' : 'arena');
                 }
                 setTimeout(() => {
                     if (typeof startNewBlinkGame === 'function') startNewBlinkGame();
@@ -3454,7 +3488,7 @@
                 mpHub.suppressAutoOpen = false;
             }
             if (window.BlinkGameHub && typeof window.BlinkGameHub.openGame === 'function') {
-                window.BlinkGameHub.openGame('arena');
+                window.BlinkGameHub.openGame(rule === 'cluster' ? 'cluster-arena' : 'arena');
             }
             if (assign.pairRole === 'host') {
                 klState.pendingAutoStart = 'arena';

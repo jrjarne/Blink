@@ -375,35 +375,38 @@
     // DIREKTSPRÜNGE IN WEBSITE-BEREICHE
     // ------------------------------------------------------------------------
     function openGameMode(modeId) {
+        if (typeof window.navigateTo === 'function') window.navigateTo('game');
+        if (typeof state !== 'undefined' && state.currentPage !== 'game') return;
         if (window.BlinkGameHub && typeof window.BlinkGameHub.selectMode === 'function') {
-            if (typeof window.navigateTo === 'function') window.navigateTo('game');
-            setTimeout(() => window.BlinkGameHub.selectMode(modeId), 50);
-        } else if (typeof window.switchGameTab === 'function') {
-            if (typeof window.navigateTo === 'function') window.navigateTo('game');
-            setTimeout(() => window.switchGameTab(modeId), 50);
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'game') window.BlinkGameHub.selectMode(modeId); }, 50);
+        } else if (typeof window.setGameSubTab === 'function') {
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'game') window.setGameSubTab(modeId === 'cluster-arena' ? 'arena' : modeId); }, 50);
         }
     }
 
     function openBasicModel(viewTab) {
         if (typeof window.navigateTo === 'function') window.navigateTo('basic-model');
+        if (typeof state !== 'undefined' && state.currentPage !== 'basic-model') return;
         if (viewTab === 'graph' && typeof window.set2DSubView === 'function') {
-            setTimeout(() => window.set2DSubView('ring'), 80);
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'basic-model') window.set2DSubView('ring'); }, 80);
         } else if (viewTab && typeof window.set2DSubView === 'function') {
-            setTimeout(() => window.set2DSubView(viewTab), 80);
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'basic-model') window.set2DSubView(viewTab); }, 80);
         }
     }
 
     function openAdvancedModel(structMode) {
         if (typeof window.navigateTo === 'function') window.navigateTo('advanced-model');
+        if (typeof state !== 'undefined' && state.currentPage !== 'advanced-model') return;
         if (structMode && typeof window.setAdvStructureMode === 'function') {
-            setTimeout(() => window.setAdvStructureMode(structMode), 100);
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'advanced-model') window.setAdvStructureMode(structMode); }, 100);
         }
     }
 
     function openLab(subTab = 'phase') {
         if (typeof window.navigateTo === 'function') window.navigateTo('lab');
+        if (typeof state !== 'undefined' && state.currentPage !== 'lab') return;
         if (typeof window.setLabSubTab === 'function') {
-            setTimeout(() => window.setLabSubTab(subTab), 60);
+            setTimeout(() => { if (typeof state === 'undefined' || state.currentPage === 'lab') window.setLabSubTab(subTab); }, 60);
         }
     }
 

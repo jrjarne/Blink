@@ -298,7 +298,9 @@
             `(–) Nachjustieren: ${pt.minus.trim() || '—'}`
         ].join('\n');
         const res = await subs.submit('observation', text);
-        st.playtest.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.playtest.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Playtest-Protokoll an die Kursleitung gesendet!' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');
@@ -310,7 +312,9 @@
         const text = String(st.feedbackText || '').trim();
         if (!text) { S.toast('Bitte zuerst dein Kurs-Feedback eingeben.', 'warn'); return; }
         const res = await subs.submit('question', text);
-        st.feedbackSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.feedbackSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Vielen Dank! Dein Feedback ist eingegangen.' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');

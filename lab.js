@@ -694,12 +694,30 @@
                     const saboScore = oppHand && oppHand.length > 0 ? blockCnt / oppHand.length : 0.4;
                     const sixthSensePenalty = (perks.includes('sixth_sense') && oppComboGift >= 2) ? -0.28 : 0;
 
-                    let divSum = 0;
-                    for (let q = 0; q < numPiles; q++) {
-                        if (q === p || !piles[q]) continue;
-                        divSum += hammingDistance(c, piles[q]) / 3;
+                    let stabScore = 0;
+                    if (ruleMode === 'cluster') {
+                        const nextPiles = piles.map((pc, q) => (q === p ? c : pc));
+                        let futureLegal = 0;
+                        let remCount = 0;
+                        for (let j = 0; j < hand.length; j++) {
+                            if (j === i || !hand[j]) continue;
+                            remCount++;
+                            for (let q = 0; q < numPiles; q++) {
+                                if (aiIsLegalMove(hand[j], nextPiles, q, 'cluster')) {
+                                    futureLegal++;
+                                    break;
+                                }
+                            }
+                        }
+                        stabScore = remCount > 0 ? (futureLegal / remCount) : 1.0;
+                    } else {
+                        let divSum = 0;
+                        for (let q = 0; q < numPiles; q++) {
+                            if (q === p || !piles[q]) continue;
+                            divSum += hammingDistance(c, piles[q]) / 3;
+                        }
+                        stabScore = divSum / Math.max(1, numPiles - 1);
                     }
-                    const stabScore = divSum / Math.max(1, numPiles - 1);
                     const colorBonus = (perks.includes('color_hunter') && piles[p] && c[1] === piles[p][1]) ? 0.25 : 0;
 
                     const score = wKombo * komboScore * 1.4
@@ -2730,6 +2748,7 @@
         }
 
         function vhConfirmSelectedDiscard(forceIdx = null) {
+            if (vhState._isDiscarding) return;
             const idx = forceIdx !== null ? forceIdx : vhState.selectedIdx;
             if (idx === null || !vhState.isRunning || vhState.turn !== 'player') return;
             if (vhState.phase !== 'action' && vhState.phase !== 'bonus_discard') return;
@@ -2745,6 +2764,8 @@
             window._hapticSkipNextFly = false;
 
             const commitDiscard = () => {
+                vhState._isDiscarding = false;
+                if (!vhState.isRunning || vhState.turn !== 'player' || vhState.playerHand[idx] !== card) return;
                 const prevTop = vhTopDiscard();
                 vhState.playerHand[idx] = null;
                 vhState.lastClearedSlot = idx;
@@ -2785,6 +2806,7 @@
                 const cardEl = document.getElementById(`vh-card-${idx}`);
                 const discEl = document.getElementById('vh-discard-pile');
                 if (cardEl && discEl) {
+                    vhState._isDiscarding = true;
                     window.BlinkHaptics.flyCard(cardEl, discEl, commitDiscard, { duration: 185, tone: 'amber' });
                     return;
                 }
@@ -3998,6 +4020,7 @@
                 cascadeState.rotatesLeft--;
                 if (window.BlinkUnifiedPhysics) {
                     cascadeState.rotateMode = false;
+                    cascadeState.isAnimating = true;
                     playSound('flip');
                     renderCascadeUI();
                     window.BlinkUnifiedPhysics.animateCascadeRotate(col, colCards.length, () => resolveCascadeMatches(1));
@@ -4238,7 +4261,9 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT') return;
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+            if (window.BlinkGameHub && typeof window.BlinkGameHub.isPuzzleActive === 'function' && !window.BlinkGameHub.isPuzzleActive('cascade')) return;
             if (state.currentPage === 'game' && labState.activeGameTab === 'cascade' && !cascadeState.gameOver) {
                 if (e.key >= '1' && e.key <= '5') onCascadeColumnClick(parseInt(e.key, 10) - 1);
             }
@@ -4357,6 +4382,7 @@
 
         function initDailyChallenge(isPractice = false) {
             if (dailyState.errTimer) { clearTimeout(dailyState.errTimer); dailyState.errTimer = null; }
+            dailyState._runId = (dailyState._runId || 0) + 1;
             dailyState.isPractice = isPractice;
             dailyState.dateKey = getTodayDateKey();
             dailyState.selectedIndices = [];
@@ -4461,8 +4487,13 @@
             if (window.BlinkModePhysics && !dailyState._rubberDone) {
                 const hitIndices = [...dailyState.selectedIndices];
                 const hitStrict = isStrictCluster5(chosen);
+                const runId = dailyState._runId || 0;
                 dailyState.isAnimating = true;
                 window.BlinkModePhysics.playDailyRubberBand(hitIndices, hitStrict, () => {
+                    if ((dailyState._runId || 0) !== runId || dailyState.selectedIndices.length !== 5) {
+                        dailyState.isAnimating = false;
+                        return;
+                    }
                     dailyState._rubberDone = true;
                     dailyState.isAnimating = false;
                     evaluateDailySelection();
@@ -4761,7 +4792,7 @@ function selectSudokuCell(idx) {
 
         function giveSudokuHint() {
             let target = sudokuState.selectedCell;
-            if (target === null || sudokuState.fixed[target] || (sudokuState.board[target] && keyOf(...sudokuState.board[target]) === keyOf(...sudokuState.solution[target]))) {
+            if (target === null || target < 0 || sudokuState.fixed[target] || (sudokuState.board[target] && keyOf(...sudokuState.board[target]) === keyOf(...sudokuState.solution[target]))) {
                 target = sudokuState.board.findIndex((c, i) => !sudokuState.fixed[i] && (!c || keyOf(...c) !== keyOf(...sudokuState.solution[i])));
             }
             if (target === -1) return;
@@ -5256,11 +5287,16 @@ function selectSudokuCell(idx) {
             return true;
         }
 
-        function analyzeEndgameDFS(piles, hand, mode) {
+        function analyzeEndgameDFS(piles, hand, mode, maxWins = 2, maxNodes = 650) {
             const wins = [], deads = [];
+            let nodes = 0;
+            let aborted = false;
             function dfs(curPiles, remHand, path) {
+                if (aborted) return;
+                if (++nodes > maxNodes) { aborted = true; return; }
                 if (remHand.length === 0) {
                     wins.push(path);
+                    if (wins.length > maxWins) aborted = true;
                     return;
                 }
                 let moved = false;
@@ -5271,19 +5307,20 @@ function selectSudokuCell(idx) {
                             const nextPiles = curPiles.map((c, idx) => idx === p ? remHand[i] : c);
                             const nextHand = remHand.filter((_, idx) => idx !== i);
                             dfs(nextPiles, nextHand, [...path, { card: remHand[i], pileIdx: p }]);
-                            if (wins.length > 4 && deads.length > 4) return;
+                            if (aborted || (wins.length > maxWins && deads.length > 4)) return;
                         }
                     }
                 }
                 if (!moved) deads.push(path);
             }
             dfs(piles, hand, []);
-            return { wins, deads };
+            return { wins, deads, aborted };
         }
 
         function loadEndgamePuzzle(indexOrObj) {
             const puz = typeof indexOrObj === 'number' ? ENDGAME_PUZZLES[indexOrObj] : indexOrObj;
             if (!puz) return;
+            endgameState._isFlying = false;
             endgameState.activeMode = puz.mode;
             endgameState.currentPuzzle = puz;
             endgameState.piles = puz.piles.map(c => [...c]);
@@ -5314,8 +5351,12 @@ function selectSudokuCell(idx) {
 
         function generateRandomEndgamePuzzle(mode, handLen = 4, onlyUniquePath = false) {
             playSound('tick');
-            const maxTries = onlyUniquePath ? 3200 : 5000;
+            const maxTries = onlyUniquePath ? 900 : 1400;
+            const maxWins = onlyUniquePath ? 1 : 2;
+            const minDeads = onlyUniquePath ? 5 : 3;
+            const deadline = performance.now() + 90;
             for (let attempt = 0; attempt < maxTries; attempt++) {
+                if ((attempt & 15) === 0 && performance.now() > deadline) break;
                 let piles = [], hand = [];
                 if (mode === 'normal') {
                     const pool = shuffleArray(CARDS_125);
@@ -5326,10 +5367,8 @@ function selectSudokuCell(idx) {
                     piles = drawValidClusterTrioFromDeck(pool);
                     hand = pool.slice(0, handLen);
                 }
-                const { wins, deads } = analyzeEndgameDFS(piles, hand, mode);
-                const maxWins = onlyUniquePath ? 1 : 2;
-                const minDeads = onlyUniquePath ? 5 : 3;
-                if (wins.length >= 1 && wins.length <= maxWins && deads.length >= minDeads) {
+                const { wins, deads, aborted } = analyzeEndgameDFS(piles, hand, mode, maxWins, 500);
+                if (!aborted && wins.length >= 1 && wins.length <= maxWins && deads.length >= minDeads) {
                     const winFirst = new Set(wins.map(w => `${w[0].card.join(',')}-${w[0].pileIdx}`));
                     const trapFirst = deads.filter(d => d.length > 0 && !winFirst.has(`${d[0].card.join(',')}-${d[0].pileIdx}`));
                     if (trapFirst.length >= 2) {
@@ -5389,9 +5428,10 @@ function selectSudokuCell(idx) {
         }
 
         function playEndgameOnPile(pileIdx) {
-            if (endgameState.status !== 'playing' || endgameState.selectedHandIdx === null) return;
+            if (endgameState._isFlying || endgameState.status !== 'playing' || endgameState.selectedHandIdx === null) return;
             const hIdx = endgameState.selectedHandIdx;
             const card = endgameState.hand[hIdx];
+            if (!card) return;
             const mode = endgameState.currentPuzzle.mode;
 
             if (!canPlayEndgameCard(card, endgameState.piles, pileIdx, mode)) {
@@ -5411,6 +5451,8 @@ function selectSudokuCell(idx) {
  const egTone = mode === 'cluster' ? 'purple' : 'cyan';
 
  const commitEndgameMove = () => {
+ endgameState._isFlying = false;
+ if (endgameState.status !== 'playing' || endgameState.hand[hIdx] !== card) return;
  endgameState.piles[pileIdx] = card;
  endgameState.hand.splice(hIdx, 1);
  endgameState.selectedHandIdx = null;
@@ -5483,6 +5525,7 @@ function selectSudokuCell(idx) {
  };
 
  if (!skipFly && window.BlinkHaptics && srcHandEl && targetPileEl) {
+ endgameState._isFlying = true;
  window.BlinkHaptics.flyCard(srcHandEl, targetPileEl, commitEndgameMove, { duration: 175, tone: egTone });
  return;
  }
@@ -5740,15 +5783,17 @@ function selectSudokuCell(idx) {
             const mu = T5 * (nCr(k, 5) / nCr(deckSize, 5));
             if (k === 5) return mu * 100;
 
-            // Exakte geordnete Paar-Überlappungen (4 bzw. 3 gemeinsame Karten)
+            // Exakte geordnete Paar-Überlappungen (4, 3, 2 bzw. 1 gemeinsame Karten)
             const M6 = is180 ? 7776000 : 0;
             const M7 = is180 ? 150336000 : 432000;
-            const M8 = is180 ? 0 : 3744000;
-            const Mrest = Math.max(0, T5 * (T5 - 1) - M6 - M7 - M8);
+            const M8 = is180 ? 2483136000 : 3744000;
+            const M9 = is180 ? 31873344000 : 32616000;
+            const Mrest = Math.max(0, T5 * (T5 - 1) - M6 - M7 - M8 - M9);
 
             const exx1 = (k >= 6 ? M6 * (nCr(k, 6) / nCr(deckSize, 6)) : 0)
                        + (k >= 7 ? M7 * (nCr(k, 7) / nCr(deckSize, 7)) : 0)
                        + (k >= 8 ? M8 * (nCr(k, 8) / nCr(deckSize, 8)) : 0)
+                       + (k >= 9 ? M9 * (nCr(k, 9) / nCr(deckSize, 9)) : 0)
                        + (k >= 10 ? Mrest * (nCr(k, 10) / nCr(deckSize, 10)) : 0);
             const variance = exx1 + mu - mu * mu;
 

@@ -176,7 +176,7 @@
                         <span class="whitespace-nowrap">Lern- und Forschungs-</span><br><span class="whitespace-nowrap">umgebung zu Blink</span>
                     </h1>
                     <nav class="strata-ql-stack" aria-label="Schnellverlinkungen">
-                        <button id="home-ql-models" type="button" onclick="navigateTo('basic-model')" class="strata-ql-row">
+                        <button id="home-ql-models" type="button" onclick="openModelsPage()" class="strata-ql-row">
                             <svg class="strata-ql-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
                                 <path d="M2 17l10 5 10-5"></path>
@@ -188,7 +188,7 @@
                             </span>
                             <span class="strata-ql-chev" aria-hidden="true">›</span>
                         </button>
-                        <button id="home-ql-lesson" type="button" onclick="navigateTo('lesson')" class="strata-ql-row">
+                        <button id="home-ql-lesson" type="button" onclick="openLessonPage(state.currentLesson || 1)" class="strata-ql-row">
                             <svg class="strata-ql-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
@@ -372,29 +372,13 @@
                     </button>
                 </nav>
 
-                <!-- UNTEN: CTAs, SCROLL-HINWEIS & SCHNELLZUGRIFFE -->
+                <!-- UNTEN: SCROLL-HINWEIS -->
                 <div class="strata-bottom-bar">
-                    <div class="strata-cta-group">
-                        <button type="button" onclick="navigateTo('game')" class="apple-home-btn-primary strata-btn-primary">
-                            Blink spielen
-                        </button>
-                        <button type="button" onclick="openSiteTutorial()" id="home-guide-trigger-btn" class="apple-home-link-cta group" title="Interaktive Live-Tour durch alle Bereiche der Website">
-                            <span>Website-Guide</span>
-                            <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </button>
-                    </div>
-
                     <div id="strata-scroll-cue" class="strata-scroll-cue mono">
                         <span id="strata-scroll-cue-text">Scrollen zum Entfalten</span>
                         <span class="strata-scroll-meter">
                             <span id="strata-scroll-meter-fill" class="strata-scroll-meter-fill"></span>
                         </span>
-                    </div>
-
-                    <div class="strata-quick-links mono">
-                        <button type="button" onclick="openModelsPage()" class="strata-quick-link">Modelle ↗</button>
-                        <button type="button" onclick="navigateTo('lab')" class="strata-quick-link">Labor &amp; KI ↗</button>
-                        <button type="button" onclick="openLessonPage(state.currentLesson || 1)" class="strata-quick-link">Kurs ↗</button>
                     </div>
                 </div>
 
@@ -4456,7 +4440,15 @@
     <script defer src="realtime-p2p.js"></script>
     <script defer src="cloud-auth.js"></script>
     <script defer src="course-access.js"></script>
+    <script defer src="lesson-shared.js"></script>
     <script defer src="lesson-01.js"></script>
+    <script defer src="lesson-02.js"></script>
+    <script defer src="lesson-03.js"></script>
+    <script defer src="lesson-04.js"></script>
+    <script defer src="lesson-05.js"></script>
+    <script defer src="lesson-06.js"></script>
+    <script defer src="lesson-07.js"></script>
+    <script defer src="lesson-08.js"></script>
     <script defer src="deduction.js"></script>
     <script defer src="graph-tool.js"></script>
     <script defer src="game-hub.js"></script>

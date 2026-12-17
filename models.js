@@ -71,9 +71,14 @@ function getMagicCubeHighlightData() {
         });
     } else if (mode === 'space-diag') {
         lineColor = 0x34d399;
-        const signs = [[1, 1, 1], [1, 1, 4], [1, 4, 1], [4, 1, 1]];
-        signs.forEach(([sr, ss, st]) => {
-            const line = [0, 1, 2, 3, 4].map(k => getMagicCubeCard((k * sr) % 5, (k * ss) % 5, (k * st) % 5));
+        const diags = [
+            k => getMagicCubeCard(k, k, k),
+            k => getMagicCubeCard(k, k, 4 - k),
+            k => getMagicCubeCard(k, 4 - k, k),
+            k => getMagicCubeCard(k, 4 - k, 4 - k)
+        ];
+        diags.forEach(fn => {
+            const line = [0, 1, 2, 3, 4].map(fn);
             line.forEach(c => keys.add(keyOf(c[0], c[1], c[2])));
             for (let i = 0; i < 4; i++) lineSegments.push([line[i], line[i + 1]]);
         });
@@ -209,7 +214,7 @@ function setAdvSplitPercentage(leftPct) {
 
 function resizeAdv3DCanvas() {
     const advContainer = document.getElementById('adv-canvas-container');
-    if (!advState.renderer || !advContainer || advContainer.clientWidth <= 0) return;
+    if (!advState.renderer || !advContainer || advContainer.clientWidth <= 0 || advContainer.clientHeight <= 0) return;
     advState.camera.aspect = advContainer.clientWidth / advContainer.clientHeight;
     advState.camera.updateProjectionMatrix();
     advState.renderer.setSize(advContainer.clientWidth, advContainer.clientHeight);
@@ -534,7 +539,7 @@ function renderAdv2DGrid() {
     } else {
         if (titleEl) titleEl.textContent = '5×5 Perfektes Hyper-Cluster & Strenges Magisches Kartenquadrat (25 Karten)';
         if (subEl) subEl.textContent = 'x=(0,0,0), u=(1,2,3), v=(2,1,1) → Alle Zeilen, Spalten & Diagonalen sind strenge Cluster';
-        if (badgeEl) badgeEl.textContent = 'n = u × v = (4,2,0) • 1 Null → 120 Cluster';
+        if (badgeEl) badgeEl.textContent = 'n = u × v = (4,0,2) • 1 Null → 120 Cluster';
     }
 
     const displayCards = cards.slice(0, 25);

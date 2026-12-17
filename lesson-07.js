@@ -437,7 +437,9 @@
             `Regeln:\n${g.rules.trim()}`
         ].join('\n');
         const res = await subs.submit('observation', body);
-        st.studio.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.studio.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Spielvariante an die Kursleitung eingereicht!' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');

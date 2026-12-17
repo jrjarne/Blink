@@ -392,7 +392,9 @@
         const text = String(st.obsText || '').trim();
         if (!text) { S.toast('Bitte zuerst eine Beobachtung eintragen.', 'warn'); return; }
         const res = await subs.submit('observation', text);
-        st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? '3D-Beobachtung an die Kursleitung gesendet!' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');

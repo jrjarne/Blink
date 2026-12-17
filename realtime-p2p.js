@@ -6,7 +6,7 @@
     if (window.__BLINK_REALTIME_TRANSPORT_READY) return;
     window.__BLINK_REALTIME_TRANSPORT_READY = true;
 
-    const OriginalPeer = window.Peer;
+    let OriginalPeer = window.Peer;
     let sharedSupabaseClient = window.__blinkSupabaseClient || null;
 
     // 1. Supabase-Client automatisch aus cloud-auth.js abfangen (keine doppelten Keys nötig)
@@ -331,7 +331,11 @@
                         this._opened = true;
                         this._emit('open', this.id);
                     }
-                } else if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !this._opened) {
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    if (this._opened) {
+                        this.disconnected = true;
+                        this._emit('disconnected', this.id);
+                    }
                     this._emit('error', {
                         type: 'network',
                         message: err?.message || 'Supabase Realtime nicht erreichbar'
@@ -428,6 +432,7 @@
                         if (res && typeof res.catch === 'function') res.catch(() => { });
                     };
 
+                    conn._clearTimers();
                     sendSyn();
                     conn._synTimer = setInterval(() => {
                         if (this.destroyed || conn._destroyed || conn.open) {
@@ -435,7 +440,8 @@
                             conn._synTimer = null;
                             return;
                         }
-                        sendSyn();
+                        conn._clearTimers();
+                    sendSyn();
                     }, 700);
 
                     conn._timeoutTimer = setTimeout(() => {
@@ -495,5 +501,18 @@
         }
     }
 
-    window.Peer = SupabasePeer;
+    try {
+        Object.defineProperty(window, 'Peer', {
+            configurable: true,
+            enumerable: true,
+            get() { return SupabasePeer; },
+            set(val) {
+                if (typeof val === 'function' && val !== SupabasePeer) {
+                    OriginalPeer = val;
+                }
+            }
+        });
+    } catch (e) {
+        window.Peer = SupabasePeer;
+    }
 })();

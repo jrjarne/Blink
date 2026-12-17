@@ -619,8 +619,14 @@
             for (let i = 0; i < n; i++) {
                 for (let j = i + 1; j < n; j++) {
                     const u = inst.nodes[i], v = inst.nodes[j];
-                    const dx = u.x - v.x, dy = u.y - v.y;
-                    const dist = Math.hypot(dx, dy) || 0.01;
+                    let dx = u.x - v.x, dy = u.y - v.y;
+                    let dist = Math.hypot(dx, dy);
+                    if (dist < 0.01) {
+                        const ang = ((i * 7 + j * 13) % 360) * (Math.PI / 180);
+                        dx = Math.cos(ang) * 0.5;
+                        dy = Math.sin(ang) * 0.5;
+                        dist = 0.5;
+                    }
                     const force = (k * k) / dist;
                     const fx = (dx / dist) * force, fy = (dy / dist) * force;
                     disp.get(u.id).x += fx; disp.get(u.id).y += fy;
@@ -792,8 +798,12 @@
                 renderSvgOnly(key);
             } else {
                 pushHistory(inst);
-                const id = `n${inst.nextNodeNum++}`;
-                inst.nodes.push({ id, x: pt.x, y: pt.y, label: `v${inst.nodes.length + 1}`, card: null });
+                const num = inst.nextNodeNum++;
+                const id = `n${num}`;
+                const usedLabels = new Set(inst.nodes.map(n => n.label));
+                let lblNum = num;
+                while (usedLabels.has(`v${lblNum}`)) lblNum++;
+                inst.nodes.push({ id, x: pt.x, y: pt.y, label: `v${lblNum}`, card: null });
                 inst.selectedNodeId = id;
                 if (typeof playSound === 'function') playSound('tick');
                 render(key);
@@ -835,6 +845,15 @@
                 }
                 try { svg.releasePointerCapture(ev.pointerId); } catch (e) {}
             }
+        };
+
+        svg.onpointercancel = (ev) => {
+            const wasActive = Boolean(inst.draggingNodeId || inst.edgeDraftFrom);
+            inst.draggingNodeId = null;
+            inst.edgeDraftFrom = null;
+            inst.pointerSvg = null;
+            try { svg.releasePointerCapture(ev.pointerId); } catch (e) {}
+            if (wasActive) render(key);
         };
 
         svg.ondblclick = (ev) => {
@@ -1367,10 +1386,11 @@
         const inst = getInst(key);
         if (!GRAPH_TIERS.some(t => t.id === rankId)) return;
         inst.challengeRank = rankId;
+        inst.history = [];
+        inst.selectedNodeId = null;
         generateNextTask(inst);
         loadPreset(key, 'empty', true);
         if (typeof playSound === 'function') playSound('tick');
-        render(key);
         if (window.BlinkWorkspaceRails && typeof window.BlinkWorkspaceRails.syncAllRails === 'function') {
             window.BlinkWorkspaceRails.syncAllRails();
         }
@@ -1378,16 +1398,18 @@
 
     function nextTask(key) {
         const inst = getInst(key);
+        inst.history = [];
+        inst.selectedNodeId = null;
         generateNextTask(inst);
         loadPreset(key, 'empty', true);
         if (typeof playSound === 'function') playSound('tick');
-        render(key);
     }
 
     function resetTask(key) {
-        loadPreset(key, 'empty', true);
+        const inst = getInst(key);
+        inst.selectedNodeId = null;
+        loadPreset(key, 'empty', false);
         if (typeof playSound === 'function') playSound('tick');
-        render(key);
     }
 
     function setNodeCardPart(key, axisIdx, val) {
@@ -1428,8 +1450,10 @@
         if (!nd) return;
         pushHistory(inst);
         nd.card = null;
-        const idx = inst.nodes.indexOf(nd);
-        nd.label = `v${idx >= 0 ? idx + 1 : 1}`;
+        const usedLabels = new Set(inst.nodes.filter(n => n !== nd).map(n => n.label));
+        let lblNum = Math.max(1, inst.nodes.indexOf(nd) + 1);
+        while (usedLabels.has(`v${lblNum}`)) lblNum++;
+        nd.label = `v${lblNum}`;
         if (typeof playSound === 'function') playSound('tick');
         render(key);
     }

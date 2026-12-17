@@ -110,7 +110,7 @@
 
 /* --- CUSTOM MINIMALIST DROPDOWN (ERSETZT NATIVES OS-POPUP) --- */
 .fu-cselect { position: relative; display: inline-block; }
-.fu-cselect.open { z-index: 90; }
+.fu-cselect.open { z-index: 45; }
 .fu-cselect.fu-cselect-full { display: block; width: 100%; }
 .fu-cselect-trigger {
   width: 100%;
@@ -147,7 +147,7 @@
   border-radius: 1rem;
   background: rgba(8, 12, 22, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  z-index: 70;
+  z-index: 46;
   display: none;
   flex-direction: column;
   gap: 2px;
@@ -1077,14 +1077,12 @@ body.modal-sheet-open > #models-shared-bar {
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 [data-theme="onyx-oled"] .pill-btn-active { color: #ffffff !important; }
-[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
-[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
+[data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
+[data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
 [data-theme="onyx-oled"] [id^="phase-met-"].bg-white, [data-theme="onyx-oled"] [id^="brain-rule-"].bg-white {
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
-[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="sdk-mode-"].bg-white,
-[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="mc-dist-"].bg-white,
 [data-theme="academic-light"] [id^="phase-met-"].bg-white,
 [data-theme="academic-light"] [id^="brain-rule-"].bg-white {
@@ -1557,7 +1555,7 @@ mjx-container[display="true"] {
   #basic-2d-tabs::-webkit-scrollbar {
     display: none;
   }
-  #models-mode-tabs button, #game-mode-tabs button button, #lab-mode-tabs button,
+  #models-mode-tabs button, #game-mode-tabs button, #lesson-mode-tabs button, #lab-mode-tabs button,
   #adv-struct-tabs button, #basic-layout-tabs button, #basic-2d-tabs button {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
@@ -1598,7 +1596,7 @@ mjx-container[display="true"] {
   #info-box-3d, #panel-adv-3d > div.absolute[class*="left-2.5"][class*="top-2.5"] {
     top: 8px !important; left: 8px !important; max-width: calc(100% - 16px) !important;
   }
-  #page-game > div.overflow-y-auto, #page-lab > div.overflow-y-auto, #page-lesson > div.overflow-y-auto {
+  #page-game > div.overflow-y-auto, #page-lab > div.overflow-y-auto:not(.ws-scroll-host), #page-lesson > div.overflow-y-auto:not(.ws-scroll-host) {
     padding: 10px 10px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #game-view-arena .fu-card { border-radius: 1.25rem !important; }
@@ -2829,7 +2827,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
   position: fixed;
   top: 84px;
   left: 50%;
-  z-index: 65;
+  z-index: 44;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -4021,9 +4019,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="arrakis-dune"] .apple-inset-name-input {
   color: #241911 !important; background: transparent !important; border-color: transparent !important;
 }
-[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="sdk-mode-"].bg-white,
-[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="mc-dist-"].bg-white,
 [data-theme="arrakis-dune"] [id^="phase-met-"].bg-white,
 [data-theme="arrakis-dune"] [id^="brain-rule-"].bg-white,
@@ -4183,9 +4179,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="gargantua-interstellar"] .vh-cluster-cta-btn * {
   color: #160b04 !important;
 }
-[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="sdk-mode-"].bg-white,
-[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="mc-dist-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="phase-met-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="brain-rule-"].bg-white {
@@ -4195,9 +4189,7 @@ body[data-page="advanced-model"] { --ambient-c1: rgba(168, 85, 247, 0.14); --amb
 [data-theme="kachow-cars"] .modal-pill-cta *, [data-theme="kachow-cars"] .vh-cluster-cta-btn * {
   color: #ffffff !important;
 }
-[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="sdk-mode-"].bg-white,
-[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="mc-dist-"].bg-white,
 [data-theme="kachow-cars"] [id^="phase-met-"].bg-white,
 [data-theme="kachow-cars"] [id^="brain-rule-"].bg-white {
@@ -5071,8 +5063,8 @@ body[data-page="game"] #nav-indicator {
 [data-theme="onyx-oled"] .sliding-pill-bg.sliding-pill-cyan,
 [data-theme="onyx-oled"] .sliding-pill-bg.sliding-pill-purple, [data-theme="onyx-oled"] body #nav-indicator,
 [data-theme="onyx-oled"] body[data-page="game"] #nav-indicator,
-[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
-[data-theme="onyx-oled"] [data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
+[data-theme="onyx-oled"] [id^="sdk-mode-"].bg-white,
+[data-theme="onyx-oled"] [id^="mc-dist-"].bg-white,
 [data-theme="onyx-oled"] [id^="phase-met-"].bg-white, [data-theme="onyx-oled"] [id^="brain-rule-"].bg-white,
 [data-theme="onyx-oled"] [id^="cube-r-"].bg-purple-500, [data-theme="onyx-oled"] .apple-cam-btn.is-active,
 [data-theme="onyx-oled"] .apple-cam-rail.is-purple .apple-cam-btn.is-active,
@@ -5107,9 +5099,7 @@ body[data-page="game"] #nav-indicator {
 [data-theme="academic-light"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="academic-light"] body #nav-indicator,
 [data-theme="academic-light"] body[data-page="game"] #nav-indicator,
-[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="sdk-mode-"].bg-white,
-[data-theme="academic-light"] 
 [data-theme="academic-light"] [id^="mc-dist-"].bg-white,
 [data-theme="academic-light"] [id^="phase-met-"].bg-white,
 [data-theme="academic-light"] [id^="brain-rule-"].bg-white,
@@ -5124,9 +5114,7 @@ body[data-page="game"] #nav-indicator {
 [data-theme="arrakis-dune"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="arrakis-dune"] body #nav-indicator,
 [data-theme="arrakis-dune"] body[data-page="game"] #nav-indicator,
-[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="sdk-mode-"].bg-white,
-[data-theme="arrakis-dune"] 
 [data-theme="arrakis-dune"] [id^="mc-dist-"].bg-white,
 [data-theme="arrakis-dune"] [id^="phase-met-"].bg-white,
 [data-theme="arrakis-dune"] [id^="brain-rule-"].bg-white,
@@ -5152,9 +5140,7 @@ body[data-page="game"] #nav-indicator {
 [data-theme="gargantua-interstellar"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="gargantua-interstellar"] body #nav-indicator,
 [data-theme="gargantua-interstellar"] body[data-page="game"] #nav-indicator,
-[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="sdk-mode-"].bg-white,
-[data-theme="gargantua-interstellar"] 
 [data-theme="gargantua-interstellar"] [id^="mc-dist-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="phase-met-"].bg-white,
 [data-theme="gargantua-interstellar"] [id^="brain-rule-"].bg-white,
@@ -5178,9 +5164,7 @@ body[data-page="game"] #nav-indicator {
 [data-theme="kachow-cars"] .sliding-pill-bg.sliding-pill-purple,
 [data-theme="kachow-cars"] body #nav-indicator,
 [data-theme="kachow-cars"] body[data-page="game"] #nav-indicator,
-[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="sdk-mode-"].bg-white,
-[data-theme="kachow-cars"] 
 [data-theme="kachow-cars"] [id^="mc-dist-"].bg-white,
 [data-theme="kachow-cars"] [id^="phase-met-"].bg-white,
 [data-theme="kachow-cars"] [id^="brain-rule-"].bg-white,
@@ -5202,7 +5186,11 @@ body[data-page="game"] #nav-indicator {
 }
 
 /* --- EINHEITLICHE WORKSPACES: MODELLE (3-SPALTEN VOLLBREITE), LABOR & KURS --- */
-.ws-scroll-host { padding: 0 !important; }
+.ws-scroll-host {
+  padding: 0 !important;
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
 .ws-shell {
   width: 100%;
   max-width: 1640px;
@@ -5247,7 +5235,7 @@ body[data-page="game"] #nav-indicator {
   #ws-rail-lab .ws-lab-flat-card { gap: 10px; }
   #ws-rail-lab [id^="mc-exp-"] { padding: 8px 11px !important; }
   #ws-rail-lab #mc-params-panel { padding: 10px 12px !important; }
-  #ws-rail-lab .ws-lab-sub-card { padding: 10px 12px !important; }
+  #page-lab #ws-rail-lab #ws-lab-subdock .ws-lab-sub-card { padding: 10px 12px !important; }
 
   #lab-view-montecarlo > .aceternity-bento-card,
   #lab-view-phase > .aceternity-bento-card,
@@ -5316,7 +5304,7 @@ body[data-page="game"] #nav-indicator {
 }
 .ws-main { min-width: 0; }
 .ws-main > div { max-width: none !important; margin: 0 !important; }
-.ws-lesson-main > div { max-width: 1080px !important; margin: 0 !important; }
+.ws-lesson-main > div { width: 100%; max-width: 1080px !important; margin: 0 !important; }
 
 /* --- MODELLE (GRUNDLEGEND & ERWEITERT): BREITES 3-SPALTEN-LAYOUT OHNE ECKEN-CLUTTER --- */
 #page-basic-model > div.ws-model-shell:first-child, #page-advanced-model > div.ws-model-shell:first-child,
@@ -6864,6 +6852,10 @@ body[data-page="game"] #nav-indicator {
   #ws-rail-lab {
     top: 6px;
   }
+}
+
+#ws-shell-lesson.ws-shell {
+  max-width: 1336px !important;
 }
 
 @media (min-width: 1180px) and (max-width: 1380px) {
@@ -9920,7 +9912,7 @@ p {
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 95;
+  z-index: 45;
   max-width: calc(100vw - 24px);
 }
 .ca-preview-banner-inner {
@@ -11280,7 +11272,7 @@ body::before {
   width: 0;
   height: 2px;
   border-radius: 9999px;
-  background: var(--apple-lavender);
+  background: var(--apple-accent, #d6c4ff);
   transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover {
@@ -11292,7 +11284,7 @@ body::before {
 }
 #page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover .home-lesson-num,
 #page-home.apple-home-page .home-lesson-chip:not(.ca-locked):hover .home-lesson-arrow {
-  color: var(--apple-lavender) !important;
+  color: var(--apple-accent, #d6c4ff) !important;
   opacity: 1;
 }
 
@@ -11781,8 +11773,38 @@ html[data-theme="arrakis-dune"] .arena-demo-stage.is-rose {
 
 html[data-theme="academic-light"] .modal-pill-cta,
 html[data-theme="arrakis-dune"] .modal-pill-cta {
+  background: var(--apple-accent) !important;
   color: #ffffff !important;
   border-color: transparent !important;
+}
+
+/* Lesbarkeit von Kind-Elementen (Icons/Labels) in thematisierten Primär-Buttons garantieren */
+html[data-theme="academic-light"] .modal-pill-cta *,
+html[data-theme="academic-light"] .vh-cluster-cta-btn *,
+html[data-theme="academic-light"] button.bg-cyan-400 *,
+html[data-theme="academic-light"] button.bg-cyan-500 *,
+html[data-theme="academic-light"] button.bg-emerald-400 *,
+html[data-theme="academic-light"] button.bg-emerald-500 *,
+html[data-theme="academic-light"] button.bg-amber-400 *,
+html[data-theme="academic-light"] button.bg-amber-500 *,
+html[data-theme="academic-light"] button.bg-purple-500 *,
+html[data-theme="arrakis-dune"] .modal-pill-cta *,
+html[data-theme="arrakis-dune"] .vh-cluster-cta-btn *,
+html[data-theme="arrakis-dune"] button.bg-cyan-400 *,
+html[data-theme="arrakis-dune"] button.bg-cyan-500 *,
+html[data-theme="arrakis-dune"] button.bg-emerald-400 *,
+html[data-theme="arrakis-dune"] button.bg-emerald-500 *,
+html[data-theme="arrakis-dune"] button.bg-amber-400 *,
+html[data-theme="arrakis-dune"] button.bg-amber-500 *,
+html[data-theme="arrakis-dune"] button.bg-purple-500 *,
+html[data-theme="gargantua-interstellar"] .modal-pill-cta *,
+html[data-theme="gargantua-interstellar"] .vh-cluster-cta-btn *,
+html[data-theme="gargantua-interstellar"] button.bg-cyan-400 *,
+html[data-theme="gargantua-interstellar"] button.bg-cyan-500 *,
+html[data-theme="gargantua-interstellar"] button.bg-amber-400 *,
+html[data-theme="gargantua-interstellar"] button.bg-amber-500 *,
+html[data-theme="gargantua-interstellar"] button.bg-purple-500 * {
+  color: inherit !important;
 }
 
 /* Elo-Stufenleiter an Theme-Akzent koppeln */
@@ -12632,7 +12654,7 @@ html[data-theme="arrakis-dune"] .strata-card-coord {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
   padding-top: 8px;
   z-index: 14;
@@ -12736,10 +12758,13 @@ html[data-theme="arrakis-dune"] .strata-btn-primary {
 /* Responsives Layout für iPad & Mobile */
 @media (max-width: 1024px) {
   .strata-sticky-stage {
+    height: auto;
+    min-height: calc(100dvh - 74px);
+    overflow: visible;
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    padding: 14px 18px 18px;
-    gap: 10px;
+    grid-template-rows: auto auto auto;
+    padding: 14px 18px 22px;
+    gap: 12px;
   }
   .strata-copy-col {
     text-align: center;
@@ -12748,6 +12773,12 @@ html[data-theme="arrakis-dune"] .strata-btn-primary {
   }
   .strata-subtitle {
     max-width: 480px;
+  }
+  #page-home.strata-home-page .strata-center-stage {
+    min-height: 220px;
+  }
+  #page-home.strata-home-page #hero-3d-wrapper {
+    height: clamp(200px, 32vh, 270px) !important;
   }
   .strata-3d-stack {
     --strata-size: clamp(220px, 56vw, 340px);
@@ -12762,9 +12793,7 @@ html[data-theme="arrakis-dune"] .strata-btn-primary {
     display: none;
   }
   .strata-bottom-bar {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px 18px;
+    display: none;
   }
   .strata-scroll-cue {
     display: none;

@@ -24,14 +24,14 @@ drop policy if exists "Authenticated can upsert course access" on public.blink_c
 create policy "Authenticated can upsert course access"
   on public.blink_course_access for insert
   to authenticated
-  with check (true);
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) in ('jarne@blink-account.app', 'saranoelle@blink-account.app'));
 
 drop policy if exists "Authenticated can update course access" on public.blink_course_access;
 create policy "Authenticated can update course access"
   on public.blink_course_access for update
   to authenticated
-  using (true)
-  with check (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) in ('jarne@blink-account.app', 'saranoelle@blink-account.app'))
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) in ('jarne@blink-account.app', 'saranoelle@blink-account.app'));
 
 grant select on public.blink_course_access to anon, authenticated;
 grant insert, update on public.blink_course_access to authenticated;
@@ -67,7 +67,7 @@ drop policy if exists "Authenticated can delete lesson submissions" on public.bl
 create policy "Authenticated can delete lesson submissions"
   on public.blink_lesson_submissions for delete
   to authenticated
-  using (true);
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) in ('jarne@blink-account.app', 'saranoelle@blink-account.app'));
 
 grant select, insert on public.blink_lesson_submissions to anon, authenticated;
 grant delete on public.blink_lesson_submissions to authenticated;

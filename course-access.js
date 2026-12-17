@@ -57,6 +57,7 @@
         config: cloneConfig(DEFAULT_CONFIG),
         previewAsStudent: false,
         saving: false,
+        dirty: false,
         loadedFromCloud: false,
         cloudTableMissing: false,
         lastSavedAt: null,
@@ -222,7 +223,9 @@
             caState.cloudTableMissing = false;
             caState.loadedFromCloud = true;
             if (data && data.config) {
-                caState.config = cloneConfig(data.config);
+                if (!(isAdmin() && caState.dirty)) {
+                    caState.config = cloneConfig(data.config);
+                }
                 caState.lastSavedAt = data.updated_at || null;
                 caState.lastSavedBy = data.updated_by || '';
                 saveLocalCache();
@@ -286,6 +289,7 @@
 
             caState.cloudTableMissing = false;
             caState.loadedFromCloud = true;
+            caState.dirty = false;
             saveLocalCache();
             if (typeof showSonnerToast === 'function') {
                 showSonnerToast(
@@ -453,9 +457,17 @@
                 if (typeof window.openLessonPage === 'function') {
                     window.openLessonPage(getFirstAllowedLesson());
                 }
-            } else if (cp === 'game' && state.gameTab && !isGameModeAllowed(state.gameTab)) {
-                if (typeof window.switchGameTab === 'function') {
-                    window.switchGameTab(getFirstAllowedGameMode());
+            } else if (cp === 'game') {
+                const activeMode = (typeof labState !== 'undefined' && labState.activeGameTab)
+                    ? (labState.activeGameTab === 'arena' && typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster' ? 'cluster-arena' : labState.activeGameTab)
+                    : null;
+                if (activeMode && !isGameModeAllowed(activeMode)) {
+                    const fallbackMode = getFirstAllowedGameMode();
+                    if (window.BlinkGameHub && typeof window.BlinkGameHub.selectMode === 'function') {
+                        window.BlinkGameHub.selectMode(fallbackMode);
+                    } else if (typeof window.setGameSubTab === 'function') {
+                        window.setGameSubTab(fallbackMode === 'cluster-arena' ? 'arena' : fallbackMode);
+                    }
                 }
             }
         }
@@ -527,10 +539,11 @@
             };
         }
 
-        if (typeof window.switchGameTab === 'function') {
-            const origSwitch = window.switchGameTab;
-            window.switchGameTab = function guardedSwitchGameTab(tabId) {
-                if (!isGameModeAllowed(tabId)) {
+        if (typeof window.setGameSubTab === 'function') {
+            const origSwitch = window.setGameSubTab;
+            window.setGameSubTab = function guardedSetGameSubTab(tabId) {
+                const modeKey = (tabId === 'arena' && typeof gameState !== 'undefined' && gameState.ruleMode === 'cluster') ? 'cluster-arena' : tabId;
+                if (!isGameModeAllowed(modeKey) && !(tabId === 'arena' && (isGameModeAllowed('arena') || isGameModeAllowed('cluster-arena')))) {
                     const labels = {
                         arena: 'Blink',
                         'cluster-arena': 'Cluster-Arena',
@@ -541,7 +554,7 @@
                         cascade: 'Kaskade',
                         deduction: 'Deduktion'
                     };
-                    notifyBlocked(labels[tabId] || 'Dieser Spielmodus');
+                    notifyBlocked(labels[modeKey] || 'Dieser Spielmodus');
                     return;
                 }
                 return origSwitch.apply(this, arguments);
@@ -602,6 +615,7 @@
         caState.config.pages = { ...preset.pages };
         caState.config.games = { ...preset.games };
         caState.config.lessons = [...preset.lessons];
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -609,6 +623,7 @@
 
     function setEnabled(val) {
         caState.config.enabled = Boolean(val);
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -616,6 +631,7 @@
 
     function setHideLocked(val) {
         caState.config.hideLocked = Boolean(val);
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -623,6 +639,7 @@
 
     function setHomeOnlySkt(val) {
         caState.config.homeOnlySkt = Boolean(val);
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -632,6 +649,7 @@
         if (!(key in caState.config.pages)) return;
         caState.config.pages[key] = !caState.config.pages[key];
         caState.config.enabled = true;
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -642,6 +660,7 @@
         caState.config.games[key] = !caState.config.games[key];
         caState.config.enabled = true;
         if (caState.config.games[key]) caState.config.pages.game = true;
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -654,6 +673,7 @@
         list.forEach(k => { caState.config.games[k] = nextVal; });
         caState.config.enabled = true;
         if (nextVal) caState.config.pages.game = true;
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();
@@ -676,6 +696,7 @@
         }
         caState.config.lessons = Array.from(set).sort((a, b) => a - b);
         caState.config.enabled = true;
+        caState.dirty = true;
         if (typeof playSound === 'function') playSound('tick');
         renderAdminPanel();
         applyAllRestrictions();

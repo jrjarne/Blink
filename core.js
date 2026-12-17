@@ -1220,10 +1220,14 @@
 
         function keyOf(x, y, z) { return `${x},${y},${z}`; }
 
-       function toggleModalState(modalId) {
+        function toggleModalState(modalId) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
             const innerCard = modal.children[0];
+            if (modal._closeTimer) {
+                clearTimeout(modal._closeTimer);
+                modal._closeTimer = null;
+            }
             
             if (modal.classList.contains('hidden')) {
                 modal.classList.remove('hidden');
@@ -1237,9 +1241,12 @@
                 modal.classList.add('opacity-0');
                 innerCard.classList.remove('scale-100');
                 innerCard.classList.add('scale-95');
-                setTimeout(() => {
-                    modal.classList.remove('flex');
-                    modal.classList.add('hidden');
+                modal._closeTimer = setTimeout(() => {
+                    modal._closeTimer = null;
+                    if (modal.classList.contains('opacity-0')) {
+                        modal.classList.remove('flex');
+                        modal.classList.add('hidden');
+                    }
                 }, 200);
             }
         }
@@ -1741,8 +1748,10 @@
                         navigateTo('ai');
                     } else {
                         navigateTo('lab');
-                        const subMap = { montecarlo: 'montecarlo', clusterdichte: 'phase', phase: 'phase' };
-                        if (typeof setLabSubTab === 'function') setLabSubTab(subMap[sub] || 'montecarlo');
+                        if (state.currentPage === 'lab') {
+                            const subMap = { montecarlo: 'montecarlo', clusterdichte: 'phase', phase: 'phase' };
+                            if (typeof setLabSubTab === 'function') setLabSubTab(subMap[sub] || 'montecarlo');
+                        }
                     }
                 } else if (main === 'kurs' || main === 'lesson') {
                     if (sub === 'lobby' || sub === 'duos' || params.get('kurs')) {
@@ -1753,8 +1762,15 @@
                     }
                 } else if (main === 'spielen' || main === 'game') {
                     navigateTo('game');
-                    const validGameTabs = ['arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade'];
-                    if (typeof setGameSubTab === 'function') setGameSubTab(validGameTabs.includes(sub) ? sub : 'arena');
+                    if (state.currentPage === 'game') {
+                        const validGameTabs = ['arena', 'cluster-arena', 'verhoer', 'daily', 'sudoku', 'endgame', 'cascade', 'deduction'];
+                        const targetMode = validGameTabs.includes(sub) ? sub : 'arena';
+                        if (window.BlinkGameHub && typeof window.BlinkGameHub.selectMode === 'function') {
+                            window.BlinkGameHub.selectMode(targetMode);
+                        } else if (typeof setGameSubTab === 'function') {
+                            setGameSubTab(targetMode === 'cluster-arena' ? 'arena' : targetMode);
+                        }
+                    }
                 } else {
                     navigateTo('home');
                 }
@@ -2013,8 +2029,11 @@
 
             const contentEl = document.getElementById('lesson-dynamic-content');
             if (contentEl) {
-                if (state.currentLesson === 1 && window.BlinkLesson01 && typeof window.BlinkLesson01.render === 'function') {
-                    window.BlinkLesson01.render(contentEl);
+                const lessonMod = state.currentLesson === 1
+                    ? window.BlinkLesson01
+                    : (window.BlinkLessons && window.BlinkLessons[state.currentLesson]);
+                if (lessonMod && typeof lessonMod.render === 'function') {
+                    lessonMod.render(contentEl);
                 } else {
                     contentEl.innerHTML = `
                         <div class="rounded-2xl border border-dashed border-white/[0.10] bg-white/[0.015] min-h-[280px] flex flex-col items-center justify-center text-center p-8 space-y-2.5">
@@ -3076,9 +3095,13 @@
             modal.classList.add('opacity-0');
             const sheet = modal.firstElementChild;
             if (sheet) sheet.classList.add('scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
+            if (modal._closeTimer) clearTimeout(modal._closeTimer);
+            modal._closeTimer = setTimeout(() => {
+                modal._closeTimer = null;
+                if (!blinkConfirmState.open) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
             }, 180);
 
             if (confirmed && typeof cbConfirm === 'function') cbConfirm();
@@ -3346,7 +3369,7 @@
                 },
                 {
                     id: 'course-tabs',
-                    page: 'lessons',
+                    page: 'lesson',
                     area: 'Schülerkurs',
                     title: '8 Sitzungen & Kurs-Lobby',
                     desc: 'In der linken Leiste springst du zwischen allen 8 interaktiven Kurssitzungen und der gemeinsamen Live-Kurs-Lobby.',
@@ -3358,7 +3381,7 @@
                     events: ['click'],
                     enter: () => {
                         if (typeof openLessonPage === 'function') openLessonPage((typeof state !== 'undefined' && state.currentLesson) || 1);
-                        else if (typeof navigateTo === 'function') navigateTo('lessons');
+                        else if (typeof navigateTo === 'function') navigateTo('lesson');
                     }
                 },
                 {

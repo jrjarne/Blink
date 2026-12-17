@@ -402,7 +402,9 @@
         const text = String(st.obsText || '').trim();
         if (!text) { S.toast('Bitte zuerst einen Beitrag eintragen.', 'warn'); return; }
         const res = await subs.submit('observation', text);
-        st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Beitrag an die Kursleitung gesendet!' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');

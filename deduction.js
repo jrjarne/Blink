@@ -417,13 +417,15 @@
             { id: 'B', card: [4, 2, 0] }, // d_H = 3, SKT mit A & target!
             { id: 'C', card: [2, 4, 0] }, // d_H = 2 (teilt x=2)
             { id: 'D', card: [1, 1, 2] }, // d_H = 2 (teilt y=1)
-            { id: 'E', card: [3, 0, 3] }  // d_H = 2 (teilt z=3)
+            { id: 'E', card: [3, 0, 3] }, // d_H = 2 (teilt z=3)
+            { id: 'F', card: [1, 0, 2] }  // d_H = 3 (schließt die übrigen 3 Kandidaten eindeutig aus)
         ];
         const rawClues = [
             { id: 'cl_1', type: 'skt_with', refIdx: 0, refIdx2: 1 },
             { id: 'cl_2', type: 'hamming_2', refIdx: 2 },
             { id: 'cl_3', type: 'hamming_2', refIdx: 3 },
-            { id: 'cl_4', type: 'hamming_2', refIdx: 4 }
+            { id: 'cl_4', type: 'hamming_2', refIdx: 4 },
+            { id: 'cl_5', type: 'hamming_3', refIdx: 5 }
         ];
         const clues = rawClues.map(c => ({ ...c, html: formatClueHTML(c, refs) }));
         return { target, refs, clues, difficulty: diff };
@@ -445,6 +447,9 @@
         dedState.feedback = 'Wähle Anzahl, Farbe und Symbol der gesuchten Karte aus. Rechtsklick streicht unmögliche Werte durch.';
         dedState.feedbackTone = 'neutral';
         renderDeductionUI();
+        if (window.BlinkGameHub && typeof window.BlinkGameHub.refreshSidebar === 'function') {
+            window.BlinkGameHub.refreshSidebar();
+        }
     }
 
     function selectAxisValue(axis, val, forceElim = false) {
@@ -502,10 +507,14 @@
             const targetVal = t[axIdx];
             const remWrong = [0, 1, 2, 3, 4].filter(v => v !== targetVal && !dedState.eliminated[pickAx].has(v));
             if (remWrong.length > 1) {
-                remWrong.slice(0, 2).forEach(v => dedState.eliminated[pickAx].add(v));
+                remWrong.slice(0, 2).forEach(v => {
+                    dedState.eliminated[pickAx].add(v);
+                    if (dedState.pick[pickAx] === v) dedState.pick[pickAx] = null;
+                });
                 const axName = pickAx === 'x' ? 'Anzahl' : (pickAx === 'y' ? 'Farbe' : 'Symbol');
                 dedState.feedback = `Hinweis: 2 unmögliche Werte bei „${axName}“ wurden durchgestrichen.`;
             } else {
+                dedState.eliminated[pickAx].delete(targetVal);
                 dedState.pick[pickAx] = targetVal;
                 const axName = pickAx === 'x' ? 'Anzahl' : (pickAx === 'y' ? 'Farbe' : 'Symbol');
                 dedState.feedback = `Hinweis: Die gesuchte ${axName} wurde für dich eingeloggt!`;
@@ -514,6 +523,7 @@
             // Direkt eine noch fehlende Achse setzen
             for (const ax of axes) {
                 if (dedState.pick[ax] !== t[axisMap[ax]]) {
+                    dedState.eliminated[ax].delete(t[axisMap[ax]]);
                     dedState.pick[ax] = t[axisMap[ax]];
                     dedState.feedback = 'Hinweis: Eine fehlende Eigenschaft wurde ergänzt.';
                     break;

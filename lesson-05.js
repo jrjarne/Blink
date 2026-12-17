@@ -258,18 +258,18 @@
             prompt: 'Auf 3 feste SKT-Stapel in der Cluster-Arena: Zu wie vielen Stapeln passt eine zufällige Karte aus den 122 übrigen Karten des 125er-Decks?',
             options: [
                 { id: 'always', text: 'Immer zu allen 3 Stapeln.' },
-                { id: 'often',  text: 'Es gibt 8 „Joker“-Karten (alle 3 Stapel), plus je 19 Karten die genau auf einen bestimmten Stapel passen → 8 + 3·19 = 65 von 122 Karten (über 53 %)! ' },
+                { id: 'often',  text: 'Es gibt 8 „Joker“-Karten (alle 3 Stapel), plus je 18 übrige Karten die genau auf einen bestimmten Stapel passen → 8 + 3·18 = 62 von 122 Karten (über 50 %)! ' },
                 { id: 'rare',   text: 'Nur genau 5 von 122 Karten (4 %).' },
                 { id: 'never',  text: 'Keine Karte passt jemals auf mehr als einen Stapel.' }
             ],
             answer: 'often',
-            explain: 'Genial nachgerechnet! Für ein festes Paar aus 2 Stapeln gibt es 3³ = 27 passende Karten (inkl. der 8 Joker für alle 3 Stapel) → 27 − 8 = 19 exklusive Karten pro Stapel → 8 + 57 = 65/122 ≈ 53 % spielbare Karten!'
+            explain: 'Genial nachgerechnet! Für ein festes Paar aus 2 Stapeln gibt es 3³ = 27 passende Karten — zieht man die bereits ausliegende Stapelkarte ab, bleiben 26 (inkl. der 8 Joker für alle 3 Stapel) → 26 − 8 = 18 exklusive Karten pro Stapel → 8 + 54 = 62/122 ≈ 50,8 % spielbare Karten!'
         },
         {
             tag: 'Profi 3 · Warum 3 Stapel statt 2?',
             prompt: 'Was ändert sich an der Spieldynamik, wenn die Cluster-Arena mit 3 statt nur 2 Ablagestapeln (und der SKT-Regel) gespielt wird?',
             options: [
-                { id: 'bal', text: 'Die Regel wird anspruchsvoller (man muss 2 Stapel gleichzeitig prüfen), bleibt aber flüssig genug (~53 % Trefferquote) und erzeugt echten Cluster-Fokus!' },
+                { id: 'bal', text: 'Die Regel wird anspruchsvoller (man muss 2 Stapel gleichzeitig prüfen), bleibt aber flüssig genug (~51 % Trefferquote) und erzeugt echten Cluster-Fokus!' },
                 { id: 'easy', text: 'Es wird trivialer, weil jede Karte immer überall passt.' },
                 { id: 'zero', text: 'Es entsteht sofort ein permanenter Deadlock.' },
                 { id: 'same', text: 'Kein Unterschied zu 2 Stapeln.' }
@@ -393,7 +393,9 @@
             `4. Spielende: ${r.end.trim() || '—'}`
         ].join('\n');
         const res = await subs.submit('observation', summary);
-        st.rules.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.rules.sentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Regelwerk an die Kursleitung gesendet!' : 'Regelwerk lokal gespeichert.', res.ok ? 'success' : 'info');

@@ -81,14 +81,14 @@
         try {
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
-                if (!k || !k.startsWith(STORAGE_PREFIX)) continue;
+                if (!k || !k.startsWith(STORAGE_PREFIX) || k === 'blink_course_access_cache_v1') continue;
                 data[k] = localStorage.getItem(k);
             }
         } catch (e) {}
         return data;
     }
 
-    function clearLocalBlinkKeys() {
+    function clearLocalBlinkKeys(preserveHydratedFlag = false) {
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
@@ -96,18 +96,18 @@
         }
         keys.forEach(k => localStorage.removeItem(k));
         try {
-            sessionStorage.removeItem('blink_cloud_hydrated');
+            if (!preserveHydratedFlag) sessionStorage.removeItem('blink_cloud_hydrated');
             sessionStorage.removeItem('blink_kurs_student_v1');
         } catch (e) {}
     }
 
-    function applyCloudSaveData(saveData) {
+    function applyCloudSaveData(saveData, preserveHydratedFlag = false) {
         if (!saveData || typeof saveData !== 'object') return;
         cloudState.isRestoring = true;
         try {
-            clearLocalBlinkKeys();
+            clearLocalBlinkKeys(preserveHydratedFlag);
             Object.entries(saveData).forEach(([k, v]) => {
-                if (k.startsWith(STORAGE_PREFIX) && typeof v === 'string') {
+                if (k.startsWith(STORAGE_PREFIX) && k !== 'blink_course_access_cache_v1' && typeof v === 'string') {
                     localStorage.setItem(k, v);
                 }
             });
@@ -264,35 +264,40 @@
 
         cloudState.busy = true;
         setCloudFeedback('Erstelle Konto & sichere deinen aktuellen Stand...', 'neutral');
+        try {
+            // Wenn Spieler noch Standardnamen hat, übernehmen wir den Benutzernamen als Anzeigenamen
+            if (!localStorage.getItem('blink_player_name_v1')) {
+                if (typeof setPlayerName === 'function') setPlayerName(check.username);
+                else localStorage.setItem('blink_player_name_v1', check.username);
+            }
 
-        // Wenn Spieler noch Standardnamen hat, übernehmen wir den Benutzernamen als Anzeigenamen
-        if (!localStorage.getItem('blink_player_name_v1')) {
-            if (typeof setPlayerName === 'function') setPlayerName(check.username);
-            else localStorage.setItem('blink_player_name_v1', check.username);
+            const { data, error } = await cloudState.client.auth.signUp({
+                email: usernameToEmail(check.username),
+                password: pInp.value
+            });
+
+            if (error) {
+                setCloudFeedback(translateAuthError(error.message), 'err');
+                return;
+            }
+            if (!data.session) {
+                setCloudFeedback('Konto angelegt, aber „Confirm email“ ist in Supabase noch an. Bitte dort ausschalten und neu anmelden.', 'err');
+                return;
+            }
+
+            cloudState.user = data.user;
+            cloudState.username = check.username;
+            await pushToCloud(true);
+            if (typeof playSound === 'function') playSound('win');
+            if (typeof showSonnerToast === 'function') showSonnerToast(`Konto „${check.username}“ erstellt & synchronisiert!`, 'success');
+            setCloudFeedback('Konto aktiv — alle Änderungen werden automatisch gespeichert.', 'ok');
+            updateHeaderCloudDot();
+        } catch (e) {
+            setCloudFeedback('Verbindungsfehler beim Registrieren. Bitte erneut versuchen.', 'err');
+        } finally {
+            cloudState.busy = false;
+            renderCloudSettingsPanel();
         }
-
-        const { data, error } = await cloudState.client.auth.signUp({
-            email: usernameToEmail(check.username),
-            password: pInp.value
-        });
-
-        cloudState.busy = false;
-        if (error) {
-            setCloudFeedback(translateAuthError(error.message), 'err');
-            return;
-        }
-        if (!data.session) {
-            setCloudFeedback('Konto angelegt, aber „Confirm email“ ist in Supabase noch an. Bitte dort ausschalten und neu anmelden.', 'err');
-            return;
-        }
-
-        cloudState.user = data.user;
-        cloudState.username = check.username;
-        await pushToCloud(true);
-        if (typeof playSound === 'function') playSound('win');
-        if (typeof showSonnerToast === 'function') showSonnerToast(`Konto „${check.username}“ erstellt & synchronisiert!`, 'success');
-        setCloudFeedback('Konto aktiv — alle Änderungen werden automatisch gespeichert.', 'ok');
-        updateHeaderCloudDot();
     }
 
     async function handleLogin() {
@@ -307,29 +312,35 @@
 
         cloudState.busy = true;
         setCloudFeedback('Melde an & lade deinen Cloud-Spielstand...', 'neutral');
+        try {
+            const { data, error } = await cloudState.client.auth.signInWithPassword({
+                email: usernameToEmail(check.username),
+                password: pInp.value
+            });
 
-        const { data, error } = await cloudState.client.auth.signInWithPassword({
-            email: usernameToEmail(check.username),
-            password: pInp.value
-        });
+            if (error) {
+                setCloudFeedback(translateAuthError(error.message), 'err');
+                return;
+            }
 
-        cloudState.busy = false;
-        if (error) {
-            setCloudFeedback(translateAuthError(error.message), 'err');
-            return;
-        }
-
-        cloudState.user = data.user;
-        cloudState.username = check.username;
-        const remote = await pullFromCloud();
-        if (remote && remote.save_data && Object.keys(remote.save_data).length > 0) {
-            applyCloudSaveData(remote.save_data);
-            if (typeof showSonnerToast === 'function') showSonnerToast(`Willkommen zurück, ${remote.display_name || check.username}!`, 'success');
-            setTimeout(() => window.location.reload(), 420);
-        } else {
-            await pushToCloud(true);
-            setCloudFeedback('Angemeldet & aktuellen Stand gesichert.', 'ok');
-            updateHeaderCloudDot();
+            cloudState.user = data.user;
+            cloudState.username = check.username;
+            const remote = await pullFromCloud();
+            if (remote && remote.save_data && Object.keys(remote.save_data).length > 0) {
+                try { sessionStorage.setItem('blink_cloud_hydrated', '1'); } catch (e) {}
+                applyCloudSaveData(remote.save_data, true);
+                if (typeof showSonnerToast === 'function') showSonnerToast(`Willkommen zurück, ${remote.display_name || check.username}!`, 'success');
+                setTimeout(() => window.location.reload(), 420);
+            } else {
+                await pushToCloud(true);
+                setCloudFeedback('Angemeldet & aktuellen Stand gesichert.', 'ok');
+                updateHeaderCloudDot();
+            }
+        } catch (e) {
+            setCloudFeedback('Verbindungsfehler bei der Anmeldung. Bitte erneut versuchen.', 'err');
+        } finally {
+            cloudState.busy = false;
+            renderCloudSettingsPanel();
         }
     }
 
@@ -343,32 +354,44 @@
         }
         cloudState.busy = true;
         setCloudFeedback('Aktualisiere Passwort...', 'neutral');
-        const { error } = await cloudState.client.auth.updateUser({ password: np });
-        cloudState.busy = false;
-        if (error) {
-            setCloudFeedback(translateAuthError(error.message), 'err');
-            return;
+        try {
+            const { error } = await cloudState.client.auth.updateUser({ password: np });
+            if (error) {
+                setCloudFeedback(translateAuthError(error.message), 'err');
+                return;
+            }
+            if (newPassInp) newPassInp.value = '';
+            if (typeof playSound === 'function') playSound('tick');
+            setCloudFeedback('Passwort erfolgreich geändert!', 'ok');
+        } catch (e) {
+            setCloudFeedback('Verbindungsfehler beim Passwortwechsel.', 'err');
+        } finally {
+            cloudState.busy = false;
+            renderCloudSettingsPanel();
         }
-        if (newPassInp) newPassInp.value = '';
-        if (typeof playSound === 'function') playSound('tick');
-        setCloudFeedback('Passwort erfolgreich geändert!', 'ok');
     }
 
     async function handleLogout() {
         if (!cloudState.client || cloudState.busy) return;
         cloudState.busy = true;
-        if (cloudState.syncTimer) {
-            clearTimeout(cloudState.syncTimer);
-            cloudState.syncTimer = null;
+        try {
+            if (cloudState.syncTimer) {
+                clearTimeout(cloudState.syncTimer);
+                cloudState.syncTimer = null;
+            }
+            await pushToCloud(true);
+            await cloudState.client.auth.signOut();
+            cloudState.user = null;
+            cloudState.username = '';
+            cloudState.lastSyncAt = null;
+            cloudState.lastPushedSig = '';
+            cloudState.dirty = false;
+        } catch (e) {
+            setCloudFeedback('Abmelden fehlgeschlagen (Netzwerkfehler).', 'err');
+            return;
+        } finally {
+            cloudState.busy = false;
         }
-        await pushToCloud(true);
-        await cloudState.client.auth.signOut();
-        cloudState.user = null;
-        cloudState.username = '';
-        cloudState.lastSyncAt = null;
-        cloudState.lastPushedSig = '';
-        cloudState.dirty = false;
-        cloudState.busy = false;
 
         // Alle lokalen Kontodaten (Name, Charakter, Elo, KIs, Spielstände) sauber entfernen
         clearLocalBlinkKeys();
@@ -563,7 +586,7 @@
                     const remoteSig = stableSaveSignature(remote.save_data);
                     if (remoteSig !== localSig && Object.keys(remote.save_data).length > 0 && !sessionStorage.getItem('blink_cloud_hydrated')) {
                         sessionStorage.setItem('blink_cloud_hydrated', '1');
-                        applyCloudSaveData(remote.save_data);
+                        applyCloudSaveData(remote.save_data, true);
                         window.location.reload();
                         return;
                     }

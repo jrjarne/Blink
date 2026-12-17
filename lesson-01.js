@@ -37,13 +37,13 @@
                 { id: 0, card: [1, 2, 3], blocked: true,  why: '1× Grün Mond — passt auf keinen Stapel.' },
                 { id: 1, card: [2, 4, 4], blocked: false, why: '2× Gelb Blume matcht über die Anzahl (2×) mit Stapel 1.' },
                 { id: 2, card: [3, 4, 5], blocked: true,  why: '3× Gelb Blitz — komplett verschieden.' },
-                { id: 3, card: [1, 3, 2], blocked: false, why: '1× Blau Kreuz matcht über die Farbe (Blau) mit Stapel 2.' },
-                { id: 4, card: [0, 5, 2], blocked: true,  why: '5× Grau Kreuz — komplett verschieden.' },
+                { id: 3, card: [1, 3, 2], blocked: false, why: '1× Blau Tropfen matcht über die Farbe (Blau) mit Stapel 2.' },
+                { id: 4, card: [0, 5, 2], blocked: true,  why: '5× Grau Tropfen — komplett verschieden.' },
                 { id: 5, card: [3, 2, 0], blocked: false, why: '3× Grün Stern matcht über das Symbol (Stern) mit Stapel 2.' }
             ]
         },
         {
-            pileA: [0, 4, 2], // 5× Gelb Kreuz
+            pileA: [0, 4, 2], // 5× Gelb Tropfen
             pileB: [1, 0, 5], // 1× Braun Blitz
             pool: [
                 { id: 0, card: [2, 1, 3], blocked: true,  why: '2× Rot Mond — passt auf keinen Stapel.' },
@@ -61,28 +61,28 @@
                 { id: 0, card: [1, 0, 0], blocked: true,  why: '1× Braun Stern — passt auf keinen Stapel.' },
                 { id: 1, card: [3, 1, 1], blocked: false, why: '3× Rot Dreieck matcht über die Anzahl (3×) mit Stapel 1.' },
                 { id: 2, card: [0, 3, 5], blocked: true,  why: '5× Blau Blitz — komplett verschieden.' },
-                { id: 3, card: [4, 5, 2], blocked: false, why: '4× Grau Kreuz matcht über die Farbe (Grau) mit Stapel 2.' },
-                { id: 4, card: [4, 1, 2], blocked: true,  why: '4× Rot Kreuz — komplett verschieden.' },
+                { id: 3, card: [4, 5, 2], blocked: false, why: '4× Grau Tropfen matcht über die Farbe (Grau) mit Stapel 2.' },
+                { id: 4, card: [4, 1, 2], blocked: true,  why: '4× Rot Tropfen — komplett verschieden.' },
                 { id: 5, card: [1, 4, 4], blocked: false, why: '1× Gelb Blume matcht über das Symbol (Blume) mit Stapel 1.' }
             ]
         },
         {
             pileA: [1, 1, 0], // 1× Rot Stern
-            pileB: [3, 4, 2], // 3× Gelb Kreuz
+            pileB: [3, 4, 2], // 3× Gelb Tropfen
             pool: [
                 { id: 0, card: [0, 2, 5], blocked: true,  why: '5× Grün Blitz — passt auf keinen Stapel.' },
                 { id: 1, card: [1, 5, 3], blocked: false, why: '1× Grau Mond matcht über die Anzahl (1×) mit Stapel 1.' },
                 { id: 2, card: [2, 0, 3], blocked: true,  why: '2× Braun Mond — komplett verschieden.' },
                 { id: 3, card: [4, 4, 1], blocked: false, why: '4× Gelb Dreieck matcht über die Farbe (Gelb) mit Stapel 2.' },
                 { id: 4, card: [4, 3, 4], blocked: true,  why: '4× Blau Blume — komplett verschieden.' },
-                { id: 5, card: [2, 5, 2], blocked: false, why: '2× Grau Kreuz matcht über das Symbol (Kreuz) mit Stapel 2.' }
+                { id: 5, card: [2, 5, 2], blocked: false, why: '2× Grau Tropfen matcht über das Symbol (Tropfen) mit Stapel 2.' }
             ]
         },
         {
             pileA: [0, 3, 1], // 5× Blau Dreieck
             pileB: [2, 3, 4], // 2× Blau Blume (beide Blau!)
             pool: [
-                { id: 0, card: [1, 0, 2], blocked: true,  why: '1× Braun Kreuz — passt auf keinen Stapel.' },
+                { id: 0, card: [1, 0, 2], blocked: true,  why: '1× Braun Tropfen — passt auf keinen Stapel.' },
                 { id: 1, card: [0, 1, 5], blocked: false, why: '5× Rot Blitz matcht über die Anzahl (5×) mit Stapel 1.' },
                 { id: 2, card: [3, 5, 0], blocked: true,  why: '3× Grau Stern — komplett verschieden.' },
                 { id: 3, card: [4, 3, 3], blocked: false, why: '4× Blau Mond matcht über die Farbe (Blau) sogar mit beiden Stapeln!' },
@@ -515,9 +515,11 @@
             return;
         }
         const res = await sendSubmissionToCloud('observation', text);
-        l1.notes.lastSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            l1.notes.lastSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
-        playFeedback(res.ok || true);
+        playFeedback(Boolean(res.ok));
         if (typeof showSonnerToast === 'function') {
             showSonnerToast(
                 res.ok ? 'Beobachtung an die Kursleitung abgesendet!' : 'Lokal gespeichert (Cloud-Tabelle noch nicht aktiv).',
@@ -1179,6 +1181,7 @@
 
     window.BlinkLesson01 = {
         render,
+        getProgress,
         selectMatchIdx,
         stepMatch,
         answerMatch,

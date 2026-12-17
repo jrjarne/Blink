@@ -19,7 +19,9 @@ const matchAnalysisState = {
 
 function resetMatchAnalysisTracker() {
   const isVersus = gameState.mode === 'ai' || gameState.mode === 'online';
-  const startCards = isVersus ? 29 : 30;
+  const startCards = gameState.ruleMode === 'cluster'
+    ? (gameState.initialCardTotal || 25)
+    : (isVersus ? 29 : 30);
   const oppNameEl = document.getElementById('opponent-name-label');
 
   matchAnalysisState.active = gameState.ruleMode !== 'verhoer';
@@ -208,7 +210,7 @@ function buildMatchAnalysisReport(meta) {
   // --------------------------------------------------------------------------
   const isVersus = (typeof gameState !== 'undefined') && (gameState.mode === 'ai' || gameState.mode === 'online');
   const isCluster = matchAnalysisState.ruleMode === 'cluster';
-  const totalCards = isCluster ? 28 : (isVersus ? 29 : 30);
+  const totalCards = isCluster ? 25 : (isVersus ? 29 : 30);
 
   // Bei Sieg zählt die echte Zeit; bei Niederlage wird auf alle Karten hochgerechnet
   let effectiveSec = durationSec;
@@ -748,8 +750,9 @@ function renderMatchAnalysisModal(report) {
   if (typeof startNewBlinkGame === 'function') {
     const _origStart = startNewBlinkGame;
     window.startNewBlinkGame = function () {
+      const isOnlineGuest = typeof gameState !== 'undefined' && gameState.mode === 'online' && typeof p2pState !== 'undefined' && p2pState.role === 'guest';
       const res = _origStart.apply(this, arguments);
-      if (gameState.isRunning) resetMatchAnalysisTracker();
+      if (!isOnlineGuest && gameState.isRunning) resetMatchAnalysisTracker();
       return res;
     };
   }
@@ -759,9 +762,11 @@ function renderMatchAnalysisModal(report) {
     window.executeCardPlay = function (actor, handIdx, pileIdx) {
       const hand = actor === 'player' ? gameState.playerHand : gameState.aiHand;
       const card = hand && hand[handIdx] ? [...hand[handIdx]] : null;
-      const reasons = card ? getMatchingReasons(card, pileIdx) : [];
-      if (card) recordAnalysisPlay(actor, card, pileIdx, reasons);
-      return _origPlay.apply(this, arguments);
+      const isLegal = card && (typeof canPlayCardOnPile !== 'function' || canPlayCardOnPile(card, pileIdx));
+      const reasons = isLegal ? getMatchingReasons(card, pileIdx) : [];
+      const res = _origPlay.apply(this, arguments);
+      if (isLegal) recordAnalysisPlay(actor, card, pileIdx, reasons);
+      return res;
     };
   }
 
@@ -776,8 +781,11 @@ function renderMatchAnalysisModal(report) {
   if (typeof resolveDeadlockStocken === 'function') {
     const _origRestock = resolveDeadlockStocken;
     window.resolveDeadlockStocken = function () {
+      const isOnlineGuest = typeof gameState !== 'undefined' && gameState.mode === 'online' && typeof p2pState !== 'undefined' && p2pState.role === 'guest';
+      const prevLen = (typeof gameState !== 'undefined' && Array.isArray(gameState.matchHistory)) ? gameState.matchHistory.length : 0;
       const res = _origRestock.apply(this, arguments);
-      recordAnalysisRestock();
+      const nextLen = (typeof gameState !== 'undefined' && Array.isArray(gameState.matchHistory)) ? gameState.matchHistory.length : 0;
+      if (!isOnlineGuest && nextLen > prevLen) recordAnalysisRestock();
       return res;
     };
   }
@@ -785,11 +793,15 @@ function renderMatchAnalysisModal(report) {
   if (typeof showMatchSummaryOverlay === 'function') {
     const _origSummary = showMatchSummaryOverlay;
     window.showMatchSummaryOverlay = function (payload) {
-      if (matchAnalysisState.active) {
+      const isOnlineGuest = typeof gameState !== 'undefined' && gameState.mode === 'online' && typeof p2pState !== 'undefined' && p2pState.role === 'guest';
+      const btn = document.getElementById('btn-open-match-analysis');
+      if (matchAnalysisState.active && !isOnlineGuest) {
         const rep = buildMatchAnalysisReport(payload);
-        const btn = document.getElementById('btn-open-match-analysis');
         if (btn) btn.classList.toggle('hidden', !rep || rep.playerMoves === 0);
+      } else if (btn) {
+        btn.classList.add('hidden');
       }
+      matchAnalysisState.active = false;
       return _origSummary.apply(this, arguments);
     };
   }

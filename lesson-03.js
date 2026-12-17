@@ -14,7 +14,7 @@
     const STUDIO_PRESETS = {
         mixed: {
             label: 'Gemischte Hand',
-            desc: 'Typische Spielsituation: 1 isolierter Knoten (Deadlock) + eine dichte Dreier-Clique.',
+            desc: 'Typische Spielsituation: 2 isolierte Knoten (Deadlock) + eine dichte Dreier-Clique.',
             cards: [[1, 1, 0], [1, 3, 2], [4, 3, 0], [2, 1, 5], [3, 4, 3], [0, 5, 4]]
         },
         clique: {
@@ -103,8 +103,8 @@
                 { id: '7', text: '7 Kanten' },
                 { id: '12', text: '12 Kanten' }
             ],
-            answer: '6',
-            explain: 'Meisterhaft (Handschlaglemma)! Die Grade sind 2, 3, 3, 2, 2, 0 → Summe = 12. Weil jede Kante genau 2 Endpunkte hat, gilt |E| = 12 / 2 = 6!'
+            answer: '5',
+            explain: 'Meisterhaft (Handschlaglemma)! Die Grade sind 2, 3, 3, 1, 1, 0 → Summe = 10. Weil jede Kante genau 2 Endpunkte hat, gilt |E| = 10 / 2 = 5!'
         }
     ];
 
@@ -476,7 +476,9 @@
         const text = String(st.obsText || '').trim();
         if (!text) { S.toast('Bitte zuerst eine Analyse eintragen.', 'warn'); return; }
         const res = await subs.submit('observation', text);
-        st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (res.ok) {
+            st.obsSentAt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
         saveState();
         S.playTick();
         S.toast(res.ok ? 'Match-Graph-Analyse an die Kursleitung gesendet!' : 'Lokal gespeichert.', res.ok ? 'success' : 'info');

@@ -273,7 +273,7 @@
 
     function getHeaderStatHTML(gameId) {
         const session = getFullSession();
-        if (session && session.kind === gameId) {
+        if (session && matchesSessionKind(session, gameId)) {
             return `<span class="g3-live-badge"><span class="w-1.5 h-1.5 rounded-full ${session.connected ? 'bg-emerald-400' : 'bg-amber-400'} animate-pulse"></span><span>${escHtml(session.code)}</span></span>`;
         }
         if (isArenaLike(gameId) && typeof playerEloState !== 'undefined' && typeof getEloRankInfo === 'function') {
@@ -1945,7 +1945,7 @@
 
         const renderBtn = (item) => {
             const isSel = item.id === hubState.activeGame;
-            const isLive = Boolean(session && session.kind === item.id);
+            const isLive = Boolean(session && matchesSessionKind(session, item.id));
             const isLocked = Boolean(caRestricted && typeof ca.isGameModeAllowed === 'function' && !ca.isGameModeAllowed(item.id));
             if (isLocked && caHide) return '';
             return `
@@ -2424,9 +2424,10 @@
             const fixedRule = gameId === 'cluster-arena' ? 'cluster' : 'normal';
             hubState.arenaRule = fixedRule;
             const ruleSel = document.getElementById('select-rule-mode');
+            const alreadySameRunning = typeof gameState !== 'undefined' && gameState.isRunning && gameState.ruleMode === fixedRule;
             if (ruleSel) {
                 ruleSel.value = fixedRule;
-                if (typeof onGameConfigChange === 'function') onGameConfigChange();
+                if (!alreadySameRunning && typeof onGameConfigChange === 'function') onGameConfigChange();
             }
         }
 
@@ -2575,12 +2576,8 @@
             clearPuzzleAutoExit('daily');
             hubState.puzzleCompletedView.daily = false;
             hubState.puzzleFocus.daily = true;
-            if (hubState.dailySoloVariant === 'practice' && typeof startPracticeDaily === 'function') {
-                startPracticeDaily();
-            } else if (typeof initDailyChallenge === 'function') {
-                initDailyChallenge();
-            } else if (typeof dailyState !== 'undefined' && Array.isArray(dailyState.solutions) && dailyState.solutions.length > 0 && dailyState.foundKeys.size >= dailyState.solutions.length && typeof startPracticeDaily === 'function') {
-                startPracticeDaily();
+            if (typeof initDailyChallenge === 'function') {
+                initDailyChallenge(hubState.dailySoloVariant === 'practice');
             }
             if (typeof playSound === 'function') playSound('play');
             if (typeof syncActiveGameModeMusic === 'function') syncActiveGameModeMusic();
@@ -2718,7 +2715,12 @@
         }
         ensureWorkspaceDOM();
         if (ONLINE_CAPABLE.has(target)) hubState.playChoice[target] = 'online';
-        selectMode(target);
+        const preserveCompleted = PUZZLE_MODES.includes(target) && hubState.activeGame === target && hubState.puzzleCompletedView[target];
+        if (preserveCompleted) {
+            renderWorkspaceSidebars();
+        } else {
+            selectMode(target);
+        }
         const rightEl = document.getElementById('g3-right-panel');
         if (rightEl && window.innerWidth < 1180) {
             rightEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2731,7 +2733,7 @@
         ensureWorkspaceDOM();
         hubState.activeGame = gameId;
         hubState.playChoice[gameId] = 'online';
-        hubState.joinCodeDraft = String(code || '').trim().toUpperCase();
+        hubState.joinCodeDraft = String(code || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 12).toUpperCase();
         const subTab = isArenaLike(gameId) ? 'arena' : gameId;
         if (typeof window.setGameSubTab === 'function') window.setGameSubTab(subTab);
         renderWorkspaceSidebars();

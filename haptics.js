@@ -616,6 +616,8 @@
         dragPhysics.rotZ = 0;
         dragPhysics.rotX = 0;
         dragPhysics.rotY = 0;
+        dragPhysics.lastVx = 0;
+        dragPhysics.lastVy = 0;
         // Ziel-Rects einmalig beim Drag-Start cachen (keine 30x getBoundingClientRect() pro Frame)
         dragPhysics.targets = collectDropTargets(dragPhysics.context).map(t => {
             const r = t.el.getBoundingClientRect();
@@ -752,6 +754,8 @@
         dragPhysics.sourceEl = null;
         dragPhysics.hoveredTarget = null;
         dragPhysics.targets = [];
+        dragPhysics.lastVx = 0;
+        dragPhysics.lastVy = 0;
 
         if (!wasDragging) return;
 
@@ -805,9 +809,11 @@
                 executed = true;
                 if (ghost) ghost.remove();
                 if (src) src.classList.remove('haptic-drag-source-hidden');
-                window._hapticSkipNextFly = true;
+                const isOnlineGuest = gameState.mode === 'online' && typeof p2pState !== 'undefined' && p2pState.role === 'guest';
+                if (!isOnlineGuest) window._hapticSkipNextFly = true;
                 gameState.selectedHandIndex = handIdx;
                 tryPlaySelectedOnPile(mag.idx);
+                if (isOnlineGuest) window._hapticSkipNextFly = false;
                 hapticPileImpact(mag.el, gameState.ruleMode === 'cluster' ? 'purple' : 'cyan');
             } else {
                 animateGhostReturn(ghost, src);
@@ -889,7 +895,8 @@
             window._hapticSkipNextFly = true;
             sudokuState.selectedCell = mag.idx;
             placePickedCardInSudoku();
-            hapticPileImpact(mag.el, 'purple');
+            const destCell = document.getElementById('sudoku-grid')?.children[mag.idx];
+            if (destCell) hapticPileImpact(destCell, 'purple');
 
         } else if (mag.type === 'cascade-col' && typeof cascadeState !== 'undefined' && typeof onCascadeColumnClick === 'function') {
             executed = true;
