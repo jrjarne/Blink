@@ -1492,7 +1492,7 @@ mjx-container[display="true"] {
   padding: 4px 0;
 }
 @media (hover: none) and (pointer: coarse) {
-  #card-list-grid > button, #adv-cards-grid > div, [id^="daily-card-"], #cas-current-card {
+  #card-list-grid > button, #adv-cards-grid > div, [id^="daily-card-"] {
     touch-action: pan-y !important;
   }
   .game-card:hover, [id^="vh-card-"]:hover, [id^="daily-card-"]:hover, #card-list-grid > button:hover,
@@ -8174,16 +8174,21 @@ body[data-page="ai"] {
   left: 0;
   right: 0;
   top: 50%;
-  height: 6px;
+  height: 8px;
   transform: translateY(-50%);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
   pointer-events: none;
 }
+[data-theme="onyx-oled"] .g3-elo-track {
+  background: rgba(255, 255, 255, 0.05);
+}
 .g3-elo-track-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 9999px;
   transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
 }
 [data-theme] input[type="range"].g3-elo-range,
@@ -8193,7 +8198,7 @@ input[type="range"].g3-elo-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 20px;
+  height: 20px !important;
   margin: 0;
   padding: 0 !important;
   background: transparent !important;
@@ -8219,33 +8224,44 @@ input[type="range"].g3-elo-range::-moz-range-track {
 input[type="range"].g3-elo-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px !important;
-  height: 18px !important;
-  margin-top: -1px !important;
-  border-radius: 999px;
-  background: #ffffff !important;
-  border: 3px solid var(--elo-col, #2dd4bf) !important;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.45),
-    0 0 0 3px color-mix(in srgb, var(--elo-col, #2dd4bf) 22%, transparent) !important;
+  width: 24px !important;
+  height: 16px !important;
+  margin-top: 0 !important;
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: none !important;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 200ms var(--spring-balatro), box-shadow 200ms ease;
 }
 [data-theme] input[type="range"].g3-elo-range:hover::-webkit-slider-thumb,
 input[type="range"].g3-elo-range:hover::-webkit-slider-thumb {
-  transform: scale(1.16);
+  transform: scale(1.10);
+}
+[data-theme] input[type="range"].g3-elo-range:active::-webkit-slider-thumb,
+input[type="range"].g3-elo-range:active::-webkit-slider-thumb {
+  transform: scale(1.18, 1.12);
 }
 [data-theme] input[type="range"].g3-elo-range::-moz-range-thumb,
 input[type="range"].g3-elo-range::-moz-range-thumb {
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 999px;
-  background: #ffffff !important;
-  border: 3px solid var(--elo-col, #2dd4bf) !important;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.45),
-    0 0 0 3px color-mix(in srgb, var(--elo-col, #2dd4bf) 22%, transparent) !important;
+  width: 24px !important;
+  height: 16px !important;
+  border-radius: 9999px !important;
+  background-image: none !important;
+  background: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: none !important;
   cursor: pointer;
+  transition: transform 200ms var(--spring-balatro), box-shadow 200ms ease;
+}
+[data-theme] input[type="range"].g3-elo-range:hover::-moz-range-thumb,
+input[type="range"].g3-elo-range:hover::-moz-range-thumb {
+  transform: scale(1.10);
+}
+[data-theme] input[type="range"].g3-elo-range:active::-moz-range-thumb,
+input[type="range"].g3-elo-range:active::-moz-range-thumb {
+  transform: scale(1.18, 1.12);
 }
 .g3-elo-ticks {
   display: flex;
@@ -8295,7 +8311,16 @@ input[type="range"].g3-elo-range::-moz-range-thumb {
 }
 [data-theme="academic-light"] .g3-elo-track,
 [data-theme="arrakis-dune"] .g3-elo-track {
-  background: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.10);
+  border-color: rgba(24, 24, 27, 0.10);
+  box-shadow: inset 0 1px 2.5px rgba(15, 23, 42, 0.11), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+[data-theme="academic-light"] input[type="range"].g3-elo-range::-webkit-slider-thumb,
+[data-theme="arrakis-dune"] input[type="range"].g3-elo-range::-webkit-slider-thumb,
+[data-theme="academic-light"] input[type="range"].g3-elo-range::-moz-range-thumb,
+[data-theme="arrakis-dune"] input[type="range"].g3-elo-range::-moz-range-thumb {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.28) !important;
 }
 [data-theme="academic-light"] .g3-elo-slider-wrap .text-white,
 [data-theme="arrakis-dune"] .g3-elo-slider-wrap .text-white {
@@ -10850,6 +10875,28 @@ select,
   touch-action: manipulation;
 }
 
+/* Ziehbare Spielkarten in allen Modi: Touch-Drag immer vor Browser-Scroll/Pan priorisieren */
+.game-card,
+.game-card *,
+[id^="hand-card-el-"],
+[id^="hand-card-el-"] *,
+[id^="vh-card-"],
+[id^="vh-card-"] *,
+[id^="eg-hand-"],
+[id^="eg-hand-"] *,
+#sdk-picker-preview,
+#sdk-picker-preview *,
+#sudoku-grid > button.bg-white,
+#sudoku-grid > button.bg-white *,
+#cas-current-card,
+#cas-current-card * {
+  touch-action: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+}
+
 /* Hinweis: Kein contain: layout auf Karten mit Dropdowns, da dies Stacking-Contexts erzeugt und Popups abschneidet */
 
 /* Smooth native momentum scrolling auf iOS/iPadOS */
@@ -11971,6 +12018,93 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
 .strata-copy-col.is-swapping .strata-subtitle {
   opacity: 0;
   transform: translateY(6px);
+}
+
+/* Schnellverlinkungen (Option 1: Apple Glass Stack, Icons ohne Kasten) */
+.strata-ql-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.strata-ql-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.strata-ql-row:hover {
+  background: color-mix(in srgb, var(--apple-accent, #c4b5fd) 10%, rgba(255, 255, 255, 0.03));
+  border-color: color-mix(in srgb, var(--apple-accent, #c4b5fd) 42%, rgba(255, 255, 255, 0.12));
+  transform: translateX(4px);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px color-mix(in srgb, var(--apple-accent, #c4b5fd) 16%, transparent) inset;
+}
+.strata-ql-row:active {
+  transform: translateX(2px) scale(0.99);
+}
+.strata-ql-ico {
+  color: var(--apple-accent, #c4b5fd);
+  flex-shrink: 0;
+  opacity: 0.9;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.strata-ql-row:hover .strata-ql-ico {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.strata-ql-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.strata-ql-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--apple-ink, #ffffff);
+  line-height: 1.2;
+}
+.strata-ql-sub {
+  font-size: 11.5px;
+  color: var(--apple-sub, #94a3b8);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.strata-ql-chev {
+  color: var(--apple-sub, rgba(148, 163, 184, 0.55));
+  opacity: 0.65;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+.strata-ql-row:hover .strata-ql-chev {
+  transform: translateX(3px);
+  color: var(--apple-accent, #c4b5fd);
+  opacity: 1;
+}
+[data-theme="academic-light"] .strata-ql-row,
+[data-theme="arrakis-dune"] .strata-ql-row {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.16);
+}
+[data-theme="academic-light"] .strata-ql-row:hover,
+[data-theme="arrakis-dune"] .strata-ql-row:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: color-mix(in srgb, var(--apple-accent, #7c3aed) 42%, rgba(15, 23, 42, 0.14));
+  box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.20);
 }
 
 /* Mitte: Container für Originale Hero-Karten + 3D-Glas-Bühne */

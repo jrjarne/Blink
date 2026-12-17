@@ -394,12 +394,14 @@
         const restricted = isRestrictedNow();
         const hide = Boolean(restricted && caState.config.hideLocked);
 
-        // 1. Obere Hauptnavigation
+        // 1. Obere Hauptnavigation + Startseiten-Schnellverlinkungen
         const navMap = [
             { id: 'nav-btn-models', allowed: isPageAllowed('models') },
             { id: 'nav-btn-lab',    allowed: isPageAllowed('lab') },
             { id: 'nav-btn-ai',     allowed: isPageAllowed('ai') },
-            { id: 'nav-btn-game',   allowed: isPageAllowed('game') }
+            { id: 'nav-btn-game',   allowed: isPageAllowed('game') },
+            { id: 'home-ql-models', allowed: isPageAllowed('models') },
+            { id: 'home-ql-game',   allowed: isPageAllowed('game') }
         ];
         navMap.forEach(({ id, allowed }) => {
             setLockVisual(document.getElementById(id), restricted && !allowed, hide);

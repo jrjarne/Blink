@@ -407,12 +407,13 @@
             }
         }
 
-        // 2. Verhör Handkarte (ziehbar zum Abwerfen auf M₁ UND/ODER fürs SKT-Feld)
+        // 2. Verhör Handkarte (ziehbar zum Abwerfen auf M₁ UND/ODER fürs SKT-Feld / SKT-Tausch)
         const vhCard = targetNode.closest('[id^="vh-card-"]');
         if (vhCard && typeof vhState !== 'undefined' && vhState.isRunning && vhState.turn === 'player') {
             const canDiscard = vhState.phase === 'action' || vhState.phase === 'bonus_discard';
             const canSkt = typeof vhCanUseSktDrop === 'function' && vhCanUseSktDrop();
-            if (canDiscard || canSkt) {
+            const canSwap = typeof vhCanSwapOppSkt === 'function' && vhCanSwapOppSkt();
+            if (canDiscard || canSkt || canSwap) {
                 const idx = parseInt(vhCard.id.replace('vh-card-', ''), 10);
                 if (!isNaN(idx) && vhState.playerHand[idx] && !vhState.sktDraftIndices.includes(idx)) {
                     return { context: 'verhoer', handIdx: idx, el: vhCard };
@@ -1064,6 +1065,21 @@
             finishPhysicsDrag(true);
         }
     });
+
+    // Touch-Scroll während aktivem Karten-Drag auf iOS/Android zuverlässig unterbinden
+    window.addEventListener('touchmove', (e) => {
+        if (!dragPhysics.active || dragPhysics.pointerType !== 'touch') return;
+        if (e.cancelable) e.preventDefault();
+        const t = e.touches && e.touches[0];
+        if (t) {
+            dragPhysics.ptrX = t.clientX;
+            dragPhysics.ptrY = t.clientY;
+            if (!dragPhysics.dragging) {
+                const dist = Math.hypot(t.clientX - dragPhysics.startX, t.clientY - dragPhysics.startY);
+                if (dist >= 10) beginPhysicsDrag();
+            }
+        }
+    }, { passive: false });
 
     window.addEventListener('blur', () => {
         if (dragPhysics.active) finishPhysicsDrag(true);
