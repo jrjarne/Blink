@@ -167,11 +167,16 @@
 
                 <!-- OBEN LINKS: ÜBERSCHRIFT + 3 SCHNELLVERLINKUNGEN (APPLE GLASS STACK) -->
                 <div class="strata-copy-col">
-                    <div class="strata-stage-badge mono">
-                        <span id="strata-badge-num" class="strata-badge-num">01</span>
-                        <span class="strata-badge-sep">/</span>
-                        <span id="strata-badge-count">3 KARTEN · SKT</span>
-                    </div>
+                    <button type="button" onclick="openSiteTutorial()" id="home-guide-trigger-btn"
+                        class="strata-guide-link group"
+                        title="Interaktive Live-Tour durch alle Bereiche der Website">
+                        <svg class="strata-guide-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                        </svg>
+                        <span class="strata-guide-label">Website-Guide starten</span>
+                        <span class="strata-guide-arrow" aria-hidden="true">→</span>
+                    </button>
                     <h1 id="strata-headline" class="strata-headline">
                         <span class="whitespace-nowrap">Lern- und Forschungs-</span><br><span class="whitespace-nowrap">umgebung zu Blink</span>
                     </h1>

@@ -12009,6 +12009,54 @@ html[data-theme="arrakis-dune"] #game-info-modal > div {
   -webkit-backdrop-filter: blur(12px);
 }
 
+.strata-guide-link {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--apple-accent);
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.strata-guide-link:hover {
+  color: var(--apple-ink);
+}
+
+.strata-guide-label {
+  text-underline-offset: 4px;
+}
+
+.strata-guide-link:hover .strata-guide-label {
+  text-decoration: underline;
+}
+
+.strata-guide-ico {
+  color: var(--apple-accent);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.strata-guide-link:hover .strata-guide-ico {
+  transform: rotate(18deg);
+}
+
+.strata-guide-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.strata-guide-link:hover .strata-guide-arrow {
+  transform: translateX(3px);
+}
+
 .strata-badge-num {
   color: var(--apple-accent);
 }
