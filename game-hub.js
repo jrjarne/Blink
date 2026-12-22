@@ -3035,21 +3035,29 @@
         rightCol.id = 'ws-right-basic-model';
         rightCol.className = 'g3-right ws-model-right';
         rightCol.innerHTML = `
-            <div class="aceternity-bento-card g3-right-card g3-accent-cyan ws-inspector-card">
+            <div class="aceternity-bento-card g3-right-card ws-inspector-card ws-ios-inspector">
                 <div id="ws-basic-ins-head" class="ws-ins-head"></div>
+                <div id="ws-basic-ins-card-wrap" class="ws-docked-active-card">
+                    <div id="ws-basic-ins-card-dock" class="ws-active-card-box"></div>
+                </div>
                 <div class="ws-ins-scroll">
                     <div id="ws-basic-ins-views"></div>
                     <div id="ws-basic-ins-layers"></div>
                     <div id="ws-basic-ins-cam"></div>
                     <div id="ws-basic-ins-graph" class="hidden"></div>
-                    <div id="ws-basic-ins-opts-wrap" class="ws-ins-section">
-                        <div class="g3-setting-label !m-0">3D-Optionen</div>
-                        <div id="ws-basic-ins-opts-dock" class="ws-docked-opts"></div>
-                    </div>
-                </div>
-                <div id="ws-basic-ins-card-wrap" class="ws-docked-active-card">
-                    <div class="g3-setting-label mb-1">Aktive Karte</div>
-                    <div id="ws-basic-ins-card-dock" class="ws-active-card-box"></div>
+                    <details id="ws-basic-ins-opts-wrap" class="ws-ios-disclosure">
+                        <summary class="ws-ios-disclosure-sum">
+                            <span class="ws-ios-sum-title">Darstellung</span>
+                            <span class="ws-ios-sum-right">
+                                <span id="ws-basic-color-summary" class="ws-ios-sum-val">Farbe Y</span>
+                                <svg class="ws-ios-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </span>
+                        </summary>
+                        <div class="ws-ios-disclosure-body">
+                            <div id="ws-basic-color-seg" class="g3-seg-rail ws-color-seg"></div>
+                            <div id="ws-basic-ins-opts-dock" class="ws-docked-opts"></div>
+                        </div>
+                    </details>
                 </div>
             </div>
         `;
@@ -3161,22 +3169,29 @@
         rightCol.id = 'ws-right-advanced-model';
         rightCol.className = 'g3-right ws-model-right';
         rightCol.innerHTML = `
-            <div class="aceternity-bento-card g3-right-card g3-accent-purple ws-inspector-card">
+            <div class="aceternity-bento-card g3-right-card ws-inspector-card ws-ios-inspector">
                 <div id="ws-adv-ins-head" class="ws-ins-head"></div>
+                <div id="ws-adv-ins-card-wrap" class="ws-docked-active-card">
+                    <div id="ws-adv-ins-card-dock" class="ws-active-card-box"></div>
+                </div>
                 <div class="ws-ins-scroll">
                     <div id="ws-adv-ins-views"></div>
                     <div id="ws-adv-ins-layers"></div>
                     <div id="ws-adv-ins-cam"></div>
                     <div id="ws-adv-ins-cube-dock"></div>
                     <div id="ws-adv-ins-graph" class="hidden"></div>
-                    <div id="ws-adv-ins-opts-wrap" class="ws-ins-section">
-                        <div class="g3-setting-label !m-0">3D-Optionen</div>
-                        <div id="ws-adv-ins-opts-dock" class="ws-docked-opts"></div>
-                    </div>
-                </div>
-                <div id="ws-adv-ins-card-wrap" class="ws-docked-active-card">
-                    <div class="g3-setting-label mb-1">Aktiver Vektor · 𝔽₅³</div>
-                    <div id="ws-adv-ins-card-dock" class="ws-active-card-box"></div>
+                    <details id="ws-adv-ins-opts-wrap" class="ws-ios-disclosure">
+                        <summary class="ws-ios-disclosure-sum">
+                            <span class="ws-ios-sum-title">Darstellung</span>
+                            <span class="ws-ios-sum-right">
+                                <span class="ws-ios-sum-val">Optionen</span>
+                                <svg class="ws-ios-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </span>
+                        </summary>
+                        <div class="ws-ios-disclosure-body">
+                            <div id="ws-adv-ins-opts-dock" class="ws-docked-opts"></div>
+                        </div>
+                    </details>
                 </div>
             </div>
         `;
@@ -3350,7 +3365,11 @@
     function renderLayerPickerHTML(which, layerBtns) {
         if (!layerBtns || layerBtns.length === 0) return '';
         const activeBtn = layerBtns.find(b => isOrigBtnActive(b));
-        const activeTitle = activeBtn ? (activeBtn.title || (activeBtn.textContent || '').trim()) : 'Alle';
+        let activeTitle = activeBtn ? (activeBtn.title || (activeBtn.textContent || '').trim()) : 'Alle';
+        if (which === 'basic' && activeBtn && activeBtn.id === 'basic-x-all') {
+            const fullOn = typeof state !== 'undefined' && Boolean(state.showFullSpace);
+            activeTitle = fullOn ? 'Alle (180 Punkte)' : 'Alle (60 Karten)';
+        }
         const allBtn = layerBtns[0];
         const numBtns = layerBtns.slice(1);
         const railClass = numBtns.length <= 5 ? 'ws-layer-rail ws-layer-rail-5' : 'ws-layer-rail ws-layer-rail-6';
@@ -3417,11 +3436,8 @@
 
         head.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">${showGraph ? 'Graphen-Tool' : 'Grundmodell'}</h2>
-                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${showGraph ? 'Graphen zeichnen & live analysieren' : '5×6×6 Raum · Vollraum & 60er-Deck'}</p>
-                </div>
-                ${show3D ? `<span id="ws-basic-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>` : '<span class="g3-stat-pill shrink-0">Interaktiv</span>'}
+                <h2 class="text-[15px] font-bold text-white heading-font tracking-tight leading-tight">${showGraph ? 'Graphen-Tool' : 'Grundmodell'}</h2>
+                ${show3D ? `<span id="ws-basic-counter-mirror" class="ws-ios-count mono shrink-0">${escHtml(curCount)}</span>` : '<span class="ws-ios-count shrink-0">Interaktiv</span>'}
             </div>
         `;
 
@@ -3446,6 +3462,33 @@
         if (graphIns) graphIns.classList.toggle('hidden', !showGraph);
         if (optsWrap) optsWrap.classList.toggle('hidden', !show3D);
         if (cardWrap) cardWrap.classList.toggle('hidden', !show3D);
+
+        const colorSeg = document.getElementById('ws-basic-color-seg');
+        const colorSum = document.getElementById('ws-basic-color-summary');
+        if (colorSeg && show3D) {
+            const curColor = document.getElementById('select-color-mode')?.value || (typeof state !== 'undefined' ? state.colorMode : 'y') || 'y';
+            const colorOpts = [
+                { id: 'y', label: 'Farbe Y',  title: 'Nach Kartenfarbe Y (Braun..Grau) einfärben' },
+                { id: 'x', label: 'Schicht X', title: 'Nach Schicht X (Fünf..Vier) einfärben' },
+                { id: 'z', label: 'Symbol Z', title: 'Nach Symbol-Form Z (Stern..Blitz) einfärben' }
+            ];
+            const activeOpt = colorOpts.find(o => o.id === curColor) || colorOpts[0];
+            if (colorSum) colorSum.textContent = activeOpt.label;
+            colorSeg.innerHTML = colorOpts.map(o => `
+                <button type="button" title="${o.title}" onclick="window.BlinkWorkspaceRails.setColorMode('${o.id}')"
+                    class="g3-seg-btn ws-cam-pill ${curColor === o.id ? 'is-active' : ''}">${o.label}</button>
+            `).join('');
+        }
+    }
+
+    function setBasicColorMode(mode) {
+        const sel = document.getElementById('select-color-mode');
+        if (sel && sel.value !== mode) {
+            sel.value = mode;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (typeof playSound === 'function') playSound('tick');
+        renderBasicRightInspector();
     }
 
     function renderAdvRightInspector() {
@@ -3466,11 +3509,8 @@
 
         head.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <h2 class="text-[14px] font-extrabold text-white heading-font leading-tight">${showGraph ? 'Graphen-Tool' : 'Erweitert · 𝔽₅³'}</h2>
-                    <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${showGraph ? 'Graphen zeichnen & live analysieren' : '5×5×5 Vektorraum · 125 Karten'}</p>
-                </div>
-                ${show3D ? `<span id="ws-adv-counter-mirror" class="g3-stat-pill shrink-0">${escHtml(curCount)}</span>` : '<span class="g3-stat-pill shrink-0">Interaktiv</span>'}
+                <h2 class="text-[15px] font-bold text-white heading-font tracking-tight leading-tight">${showGraph ? 'Graphen-Tool' : 'Erweitert · 𝔽₅³'}</h2>
+                ${show3D ? `<span id="ws-adv-counter-mirror" class="ws-ios-count mono shrink-0">${escHtml(curCount)}</span>` : '<span class="ws-ios-count shrink-0">Interaktiv</span>'}
             </div>
         `;
 
@@ -3496,6 +3536,33 @@
         if (graphIns) graphIns.classList.toggle('hidden', !showGraph);
         if (optsWrap) optsWrap.classList.toggle('hidden', !show3D);
         if (cardWrap) cardWrap.classList.toggle('hidden', !show3D);
+
+        const colorSeg = document.getElementById('ws-basic-color-seg');
+        const colorSum = document.getElementById('ws-basic-color-summary');
+        if (colorSeg && show3D) {
+            const curColor = document.getElementById('select-color-mode')?.value || (typeof state !== 'undefined' ? state.colorMode : 'y') || 'y';
+            const colorOpts = [
+                { id: 'y', label: 'Farbe Y',  title: 'Nach Kartenfarbe Y (Braun..Grau) einfärben' },
+                { id: 'x', label: 'Schicht X', title: 'Nach Schicht X (Fünf..Vier) einfärben' },
+                { id: 'z', label: 'Symbol Z', title: 'Nach Symbol-Form Z (Stern..Blitz) einfärben' }
+            ];
+            const activeOpt = colorOpts.find(o => o.id === curColor) || colorOpts[0];
+            if (colorSum) colorSum.textContent = activeOpt.label;
+            colorSeg.innerHTML = colorOpts.map(o => `
+                <button type="button" title="${o.title}" onclick="window.BlinkWorkspaceRails.setColorMode('${o.id}')"
+                    class="g3-seg-btn ws-cam-pill ${curColor === o.id ? 'is-active' : ''}">${o.label}</button>
+            `).join('');
+        }
+    }
+
+    function setBasicColorMode(mode) {
+        const sel = document.getElementById('select-color-mode');
+        if (sel && sel.value !== mode) {
+            sel.value = mode;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (typeof playSound === 'function') playSound('tick');
+        renderBasicRightInspector();
     }
 
     function applyBasicModelView(viewId, silent = false) {
@@ -3882,7 +3949,10 @@
         wrapAfter('openLessonPage', () => renderLessonRail());
         wrapAfter('openKursLobbyPage', () => renderLessonRail());
         wrapAfter('setAdvStructureMode', () => renderModelRail('advanced-model'));
-        wrapAfter('toggleBasicFullSpace', () => renderModelRail('basic-model'));
+        wrapAfter('toggleBasicFullSpace', () => {
+            renderModelRail('basic-model');
+            renderBasicRightInspector();
+        });
     }
 
     function initAllRails() {
@@ -3901,6 +3971,7 @@
         clickAdvStruct,
         clickLayerBtn,
         setCam,
+        setColorMode: setBasicColorMode,
         selectLab,
         syncAllRails
     };

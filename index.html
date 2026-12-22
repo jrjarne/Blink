@@ -483,15 +483,15 @@
                         </div>
                         <div class="apple-inset-group apple-hud-group text-[11.5px]">
                             <label class="apple-hud-opt-row cursor-pointer">
-                                <span class="text-slate-200">120 Leerstellen im Gitter</span>
+                                <span class="text-slate-200">120 Leerstellen</span>
                                 <input type="checkbox" id="chk-empty-nodes" checked>
                             </label>
                             <label class="apple-hud-opt-row cursor-pointer">
-                                <span class="text-slate-200">3D-Zyklus-Ringe</span>
+                                <span class="text-slate-200">Zyklus-Ringe</span>
                                 <input type="checkbox" id="chk-cycle-lines" checked>
                             </label>
                             <label class="apple-hud-opt-row cursor-pointer">
-                                <span class="text-slate-200">Koordinatengitter &amp; Achsen</span>
+                                <span class="text-slate-200">Gitter &amp; Achsen</span>
                                 <input type="checkbox" id="chk-grid-box" checked>
                             </label>
                         </div>
@@ -538,9 +538,9 @@
                             class="w-11 card-63-88 rounded-xl bg-white border-2 border-slate-300 shadow flex flex-col items-center justify-center p-1 shrink-0">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div id="tt-coords" class="text-xs font-bold text-white mono truncate">Karte (0, 0, 0) → 5×
+                            <div id="tt-coords" class="text-xs font-bold text-white mono">Karte (0, 0, 0) → 5×
                                 Braun Stern</div>
-                            <div id="tt-status" class="text-[10.5px] text-slate-300 truncate mt-0.5">Punkt im 3D-Raum
+                            <div id="tt-status" class="text-[10.5px] text-slate-300 mt-0.5 leading-snug">Punkt im 3D-Raum
                                 oder 2D-Zyklus wählen</div>
                         </div>
                     </div>
@@ -2411,107 +2411,93 @@
                     <div class="lg:col-span-4 aceternity-bento-card p-5 sm:p-6 space-y-5">
 
                         <div class="space-y-2">
-                            <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">1.
-                                Experiment wählen</div>
-                            <div class="space-y-2">
+                            <div class="lab-ios-label">Experiment</div>
+                            <div class="lab-ios-exp-list">
                                 <button onclick="selectMcExperiment('deadlock')" id="mc-exp-deadlock"
                                     class="w-full text-left p-3.5 rounded-2xl border border-cyan-400/50 bg-cyan-500/10 transition space-y-1">
-                                    <div class="text-xs font-bold text-white">Blink</div>
-                                    <div class="text-[11px] text-slate-400">Wahrscheinlichkeiten für Deadlocks</div>
+                                    <div class="text-xs font-bold text-white">Blink · Deadlocks</div>
+                                    <div class="text-[11px] text-slate-400">Wahrscheinlichkeit für Stocken</div>
                                 </button>
                                 <button onclick="selectMcExperiment('verhoer')" id="mc-exp-verhoer"
                                     class="w-full text-left p-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] transition space-y-1">
                                     <div class="text-xs font-bold text-slate-200">Das Verhör</div>
-                                    <div class="text-[11px] text-slate-400">Wahrscheinlichkeiten von Verhör-Trigger
-                                    </div>
+                                    <div class="text-[11px] text-slate-400">Standard- &amp; Verschärfte Trigger</div>
                                 </button>
                                 <button onclick="selectMcExperiment('cluster')" id="mc-exp-cluster"
                                     class="w-full text-left p-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] transition space-y-1">
-                                    <div class="text-xs font-bold text-slate-200">SKTs &amp; Cluster auf der Hand</div>
-                                    <div class="text-[11px] text-slate-400">Wie oft entstehen SKTs, schwache &amp;
-                                        strenge Cluster?</div>
+                                    <div class="text-xs font-bold text-slate-200">SKTs &amp; Cluster</div>
+                                    <div class="text-[11px] text-slate-400">Tripel &amp; 5er-Cluster auf der Hand</div>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Kompakte Steuer-Box: Parameter & Durchläufe direkt untereinander -->
+                        <!-- Parameter & Durchläufe (flach ohne Box-in-Box) -->
                         <div id="mc-params-panel"
-                            class="space-y-3.5 rounded-2xl bg-slate-950/75 border border-white/[0.08] p-4">
-                            <div class="text-[10.5px] font-bold uppercase tracking-wider text-cyan-400 mono">2.
-                                Parameter &amp; Durchläufe</div>
+                            class="lab-ios-params space-y-3.5">
 
                             <!-- Parameter für Deadlock -->
                             <div id="mc-params-deadlock" class="space-y-3">
                                 <div class="space-y-1.5">
-                                    <div class="flex items-center justify-between text-[11px] mono">
-                                        <span class="text-slate-300">Handkarten ($h$)</span>
-                                        <span id="mc-dl-hand-val" class="font-extrabold text-cyan-300">3 Karten</span>
+                                    <div class="flex items-center justify-between text-[11.5px]">
+                                        <span class="lab-ios-label !m-0">Handkarten</span>
+                                        <span id="mc-dl-hand-val" class="mono text-[11px] font-bold text-slate-200">3 Karten</span>
                                     </div>
                                     <input id="mc-dl-hand-slider" type="range" min="1" max="6" step="1" value="3"
                                         oninput="setMcDeadlockHandSize(this.value)"
-                                        class="w-full h-1.5 rounded-full bg-white/10 accent-cyan-400 cursor-pointer">
-                                    <div class="flex justify-between text-[9.5px] mono text-slate-500">
+                                        class="w-full cursor-pointer">
+                                    <div class="flex justify-between text-[9.5px] mono text-slate-500 px-1">
                                         <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
                                     </div>
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <div class="text-[11px] mono text-slate-300">Abstand Mittelstapel</div>
-                                    <div class="ws-seg-rail grid grid-cols-4 gap-1">
+                                    <div class="lab-ios-label">Abstand Mittelstapel</div>
+                                    <div class="ws-seg-rail lab-ios-seg grid grid-cols-4 gap-1">
                                         <button type="button" onclick="setMcDeadlockPileDist('any')" id="mc-dist-any"
                                             class="py-1.5 rounded-full text-[11px] mono font-bold bg-white text-slate-950 transition">Zufall</button>
                                         <button type="button" onclick="setMcDeadlockPileDist(1)" id="mc-dist-1"
-                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d
-                                            = 1</button>
+                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d = 1</button>
                                         <button type="button" onclick="setMcDeadlockPileDist(2)" id="mc-dist-2"
-                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d
-                                            = 2</button>
+                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d = 2</button>
                                         <button type="button" onclick="setMcDeadlockPileDist(3)" id="mc-dist-3"
-                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d
-                                            = 3</button>
+                                            class="py-1.5 rounded-full text-[11px] mono font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">d = 3</button>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Parameter für SKT & Cluster -->
                             <div id="mc-params-cluster" class="hidden space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] mono">
-                                    <span class="text-slate-300">Handgröße ($k$)</span>
-                                    <span id="mc-clu-k-val" class="font-extrabold text-purple-300">5 Karten</span>
+                                <div class="flex items-center justify-between text-[11.5px]">
+                                    <span class="lab-ios-label !m-0">Handgröße</span>
+                                    <span id="mc-clu-k-val" class="mono text-[11px] font-bold text-slate-200">5 Karten</span>
                                 </div>
                                 <input id="mc-clu-k-slider" type="range" min="3" max="15" step="1" value="5"
                                     oninput="setMcClusterK(this.value)"
-                                    class="w-full h-1.5 rounded-full bg-white/10 accent-purple-400 cursor-pointer">
-                                <div class="flex justify-between text-[9.5px] mono text-slate-500">
-                                    <span>3</span><span>5</span><span>10</span><span>15 Karten</span>
+                                    class="w-full cursor-pointer">
+                                <div class="flex justify-between text-[9.5px] mono text-slate-500 px-1">
+                                    <span>3</span><span>5</span><span>10</span><span>15</span>
                                 </div>
                             </div>
 
                             <!-- Durchläufe N (Logarithmische Skala: 1 – 10.000) -->
                             <div id="mc-n-block" class="space-y-2 pt-3 border-t border-white/[0.07]">
                                 <div class="flex items-center justify-between gap-2">
-                                    <label for="mc-custom-input" class="text-[11px] mono text-slate-300">Durchläufe
-                                        ($N$) <span class="text-slate-500 text-[9.5px]">· log</span></label>
+                                    <label for="mc-custom-input" class="lab-ios-label !m-0">Durchläufe <span class="opacity-55 font-normal">(log)</span></label>
                                     <input id="mc-custom-input" type="number" min="1" max="10000" value="1000"
                                         oninput="previewMcTrials(this.value)" onchange="setMcTrials(this.value)"
                                         onkeydown="if(event.key==='Enter'){ setMcTrials(this.value); }"
-                                        class="w-24 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-2.5 py-1 text-right text-xs mono font-bold text-white focus:outline-none transition">
+                                        class="w-20 bg-white/[0.06] border border-white/10 focus:border-white/30 rounded-lg px-2 py-0.5 text-right text-xs mono font-bold text-white focus:outline-none transition">
                                 </div>
                                 <input id="mc-custom-slider" type="range" min="0" max="1000" step="1" value="750"
                                     oninput="previewMcTrialsFromSlider(this.value)"
                                     onchange="setMcTrialsFromSlider(this.value)"
-                                    class="w-full h-1.5 rounded-full bg-white/10 accent-cyan-400 cursor-pointer">
-                                <div class="flex justify-between text-[9.5px] mono text-slate-500">
-                                    <button type="button" onclick="setMcTrials(1)"
-                                        class="hover:text-cyan-300 transition">1</button>
-                                    <button type="button" onclick="setMcTrials(10)"
-                                        class="hover:text-cyan-300 transition">10</button>
-                                    <button type="button" onclick="setMcTrials(100)"
-                                        class="hover:text-cyan-300 transition">100</button>
-                                    <button type="button" onclick="setMcTrials(1000)"
-                                        class="hover:text-cyan-300 transition">1.000</button>
-                                    <button type="button" onclick="setMcTrials(10000)"
-                                        class="hover:text-cyan-300 transition">10.000</button>
+                                    class="w-full cursor-pointer">
+                                <div class="flex justify-between text-[9.5px] mono text-slate-500 px-1">
+                                    <button type="button" onclick="setMcTrials(1)" class="hover:text-white transition">1</button>
+                                    <button type="button" onclick="setMcTrials(10)" class="hover:text-white transition">10</button>
+                                    <button type="button" onclick="setMcTrials(100)" class="hover:text-white transition">100</button>
+                                    <button type="button" onclick="setMcTrials(1000)" class="hover:text-white transition">1.000</button>
+                                    <button type="button" onclick="setMcTrials(10000)" class="hover:text-white transition">10k</button>
                                 </div>
                             </div>
                         </div>
@@ -2519,39 +2505,35 @@
 
                     </div>
 
-                    <!-- Rechte Spalte: Aufgeräumte, explizite Auswertung -->
-                    <div class="lg:col-span-8 aceternity-bento-card p-5 sm:p-6 space-y-5">
-                        <div
-                            class="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] pb-3.5">
-                            <div class="space-y-1 min-w-0">
-                                <h3 id="mc-result-title" class="text-lg sm:text-xl font-extrabold text-white">
+                    <!-- Rechte Spalte: Aufgeräumte, ruhige Auswertung ohne Box-in-Box -->
+                    <div class="lg:col-span-8 aceternity-bento-card lab-ios-stage p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+                            <div class="space-y-0.5 min-w-0">
+                                <h3 id="mc-result-title" class="text-lg sm:text-xl font-bold tracking-tight text-white">
                                     Deadlock-Wahrscheinlichkeit</h3>
                                 <p id="mc-result-subtitle" class="text-xs text-slate-400 leading-snug"></p>
                             </div>
                             <span id="mc-runtime-pill"
-                                class="px-3 py-1 rounded-full bg-slate-950/80 border border-white/10 text-[11px] mono text-cyan-300 shrink-0">Bereit</span>
+                                class="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] mono text-slate-300 shrink-0">Bereit</span>
                         </div>
 
-                        <!-- Live-Konvergenzkurve (Gesetz der großen Zahlen) -->
-                        <div class="rounded-2xl bg-slate-950/80 border border-white/[0.07] p-4 space-y-2.5">
+                        <!-- Live-Konvergenzkurve -->
+                        <div class="lab-ios-section space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span
-                                    class="text-[10.5px] font-bold uppercase tracking-widest text-slate-300 mono">Verlauf
-                                    über alle Durchläufe (Konvergenz)</span>
-                                <span id="mc-conv-status" class="text-[10.5px] mono text-cyan-300">Bereit</span>
+                                <span class="lab-ios-sec-title">Konvergenzverlauf</span>
+                                <span id="mc-conv-status" class="text-[11px] mono text-slate-400">Bereit</span>
                             </div>
                             <svg id="mc-convergence-svg" viewBox="0 0 720 225" class="w-full h-auto block"></svg>
                             <div id="mc-conv-legend"
-                                class="flex flex-wrap items-center gap-1.5 text-[10px] mono pt-1.5 border-t border-white/[0.06]">
+                                class="flex flex-wrap items-center gap-1.5 text-[10px] mono pt-1">
                             </div>
                         </div>
 
-                        <!-- Detail-Vergleich (2 Spalten nebeneinander statt gestapelt) -->
-                        <div class="rounded-2xl bg-slate-950/75 border border-white/[0.07] p-3.5 space-y-2.5">
-                            <div
-                                class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400 mono">
-                                <span>Detail-Vergleich</span>
-                                <span id="mc-chart-legend" class="text-slate-500">Treffer / Durchläufe · Anteil</span>
+                        <!-- Detail-Vergleich -->
+                        <div class="lab-ios-section lab-ios-section-sep space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="lab-ios-sec-title">Ergebnisse</span>
+                                <span id="mc-chart-legend" class="text-[10.5px] mono text-slate-500">Treffer / Durchläufe · Anteil</span>
                             </div>
                             <div id="mc-bars-container" class="grid grid-cols-1 xl:grid-cols-2 gap-3 items-stretch"></div>
                         </div>
@@ -2563,31 +2545,26 @@
                     <div class="lg:col-span-4 aceternity-bento-card p-5 sm:p-6 space-y-5">
 
                         <div class="space-y-2">
-                            <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">1. Y-Achse
-                                wählen</div>
-                            <div class="ws-seg-rail grid grid-cols-2 gap-1">
+                            <div class="lab-ios-label">Metrik (Y-Achse)</div>
+                            <div class="ws-seg-rail lab-ios-seg grid grid-cols-2 gap-1">
                                 <button onclick="setPhaseMetric('prob')" id="phase-met-prob"
-                                    class="py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 transition">Chance
-                                    P(X ≥ 1)</button>
+                                    class="py-1.5 rounded-full text-xs font-bold bg-white text-slate-950 transition">Chance P(X ≥ 1)</button>
                                 <button onclick="setPhaseMetric('expected')" id="phase-met-expected"
-                                    class="py-1.5 rounded-full text-xs font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">Erwartung
-                                    E[X]</button>
+                                    class="py-1.5 rounded-full text-xs font-semibold border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition">Erwartung E[X]</button>
                             </div>
                         </div>
 
-                        <div class="space-y-2.5 rounded-2xl bg-slate-950/75 border border-white/[0.08] p-4">
+                        <div class="lab-ios-params space-y-2.5">
                             <div class="flex items-center justify-between">
-                                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mono">2.
-                                    Offene Karten (m)</span>
+                                <span class="lab-ios-label !m-0">Offene Karten (m)</span>
                                 <span id="phase-m-badge"
-                                    class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-xs mono font-extrabold text-purple-200">m
-                                    = 13</span>
+                                    class="mono text-[11px] font-bold text-slate-200">m = 13</span>
                             </div>
                             <input id="phase-m-slider" type="range" min="5" max="25" step="1" value="13"
                                 oninput="setPhaseM(this.value)"
-                                class="w-full h-1.5 rounded-full bg-white/10 accent-purple-400 cursor-pointer">
-                            <div class="flex justify-between text-[10px] mono text-slate-500">
-                                <span>5 Karten</span>
+                                class="w-full cursor-pointer">
+                            <div class="flex justify-between text-[10px] mono text-slate-500 px-1">
+                                <span>5</span>
                                 <span>15</span>
                                 <span>25 Karten</span>
                             </div>
@@ -2596,33 +2573,29 @@
 
                     </div>
 
-                    <div class="lg:col-span-8 aceternity-bento-card p-5 sm:p-6 space-y-5">
-                        <div
-                            class="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] pb-3.5">
-                            <div class="space-y-1">
-                                <h3 id="phase-chart-title" class="text-lg sm:text-xl font-extrabold text-white">
+                    <div class="lg:col-span-8 aceternity-bento-card lab-ios-stage p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+                            <div class="space-y-0.5">
+                                <h3 id="phase-chart-title" class="text-lg sm:text-xl font-bold tracking-tight text-white">
                                     Clusterdichte: Hyper-Cluster vs. Vollraum</h3>
-                                <p id="phase-chart-subtitle" class="text-xs text-slate-400">Beide Kurven im direkten
-                                    Vergleich — wie schnell taucht bei m offenen Karten ein Cluster auf?</p>
+                                <p id="phase-chart-subtitle" class="text-xs text-slate-400">Direkter Vergleich beider Kurven bei m offenen Karten</p>
                             </div>
                             <span id="phase-density-pill"
-                                class="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-[11px] mono font-bold text-purple-300 shrink-0">Hyper-Cluster:
-                                36,8× dichter</span>
+                                class="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] mono font-bold text-slate-200 shrink-0">Hyper-Cluster: 36,8× dichter</span>
                         </div>
 
                         <!-- Direkter 2-Spalten-Vergleich beim gewählten m -->
                         <div id="phase-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-                        <!-- Dual-Graph: Beide Kurven übereinandergelegt -->
-                        <div class="rounded-2xl bg-slate-950/80 border border-white/[0.07] p-4 space-y-2.5">
-                            <div
-                                class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mono">
-                                <span id="phase-svg-caption">Treffer-Wahrscheinlichkeit P(X_m ≥ 1) im Vergleich</span>
-                                <span class="text-slate-500">Klick im Graphen = m wählen</span>
+                        <!-- Dual-Graph -->
+                        <div class="lab-ios-section lab-ios-section-sep space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="phase-svg-caption" class="lab-ios-sec-title">Treffer-Wahrscheinlichkeit P(X_m ≥ 1)</span>
+                                <span class="text-[10.5px] mono text-slate-500">Klick im Graphen = m wählen</span>
                             </div>
                             <svg id="phase-curve-svg" viewBox="0 0 720 225" class="w-full h-auto block"></svg>
                             <div id="phase-curve-legend"
-                                class="flex flex-wrap items-center gap-2 text-[10.5px] mono pt-2 border-t border-white/[0.06]">
+                                class="flex flex-wrap items-center gap-2 text-[10.5px] mono pt-1">
                             </div>
                         </div>
                     </div>

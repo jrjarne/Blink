@@ -5302,6 +5302,112 @@ body[data-page="game"] #nav-indicator {
   background: rgba(255, 254, 252, 0.78) !important;
   border-color: var(--border-subtle) !important;
 }
+
+/* --- LABOR: MINIMALISTISCHES iOS-INTERFACE (KEIN BOX-IN-BOX, RUHIGE SEGMENTED CONTROLS) --- */
+.lab-ios-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+  opacity: 0.9;
+}
+.lab-ios-sec-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.lab-ios-exp-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+#page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"] {
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: transparent !important;
+  padding: 9px 12px !important;
+  gap: 1px;
+}
+#page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"]:last-child {
+  border-bottom: none !important;
+}
+#page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"]:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+#page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"][class*="border-cyan-400"] {
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 3px 0 0 var(--apple-accent, #22d3ee) !important;
+}
+.lab-ios-params {
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: transparent !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+}
+#page-lab #ws-rail-lab #mc-params-panel {
+  padding: 12px 0 0 !important;
+}
+#page-lab .lab-ios-seg {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 3px !important;
+}
+#page-lab .lab-ios-seg > button {
+  border-radius: 8.5px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+#page-lab .lab-ios-seg > button.bg-white {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.30) !important;
+}
+.lab-ios-section {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.lab-ios-section-sep {
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+[data-theme="academic-light"] .lab-ios-exp-list,
+[data-theme="arrakis-dune"] .lab-ios-exp-list {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: var(--border-subtle);
+}
+[data-theme="academic-light"] #page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"][class*="border-cyan-400"],
+[data-theme="arrakis-dune"] #page-lab #ws-rail-lab .lab-ios-exp-list > button[id^="mc-exp-"][class*="border-cyan-400"] {
+  background: #ffffff !important;
+}
+[data-theme="academic-light"] #page-lab .lab-ios-seg,
+[data-theme="arrakis-dune"] #page-lab .lab-ios-seg {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+[data-theme="academic-light"] #page-lab .lab-ios-seg > button.bg-white,
+[data-theme="arrakis-dune"] #page-lab .lab-ios-seg > button.bg-white {
+  background: #ffffff !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12) !important;
+}
+[data-theme="academic-light"] .lab-ios-params,
+[data-theme="arrakis-dune"] .lab-ios-params,
+[data-theme="academic-light"] .lab-ios-section-sep,
+[data-theme="arrakis-dune"] .lab-ios-section-sep {
+  border-top-color: var(--border-subtle) !important;
+}
 .ws-main { min-width: 0; }
 .ws-main > div { max-width: none !important; margin: 0 !important; }
 .ws-lesson-main > div { width: 100%; max-width: 1080px !important; margin: 0 !important; }
@@ -5366,26 +5472,133 @@ body[data-page="game"] #nav-indicator {
   width: 100% !important; flex: 1 1 100% !important; height: 100% !important;
 }
 .ws-inspector-card {
-  border-radius: 22px;
-  height: 100%;
+  border-radius: 24px;
+  height: auto;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   padding: 0 !important;
   overflow: hidden;
 }
 .ws-ins-head {
-  padding: 10px 14px 9px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
   flex-shrink: 0;
 }
+.ws-ios-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
 .ws-ins-scroll {
-  flex: 1 1 0%;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 9px 14px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 15px;
+}
+/* Ruhige iOS-Segmented-Controls im Inspektor (kein schreiendes Rot/Akzent auf jeder Zeile) */
+.ws-ios-inspector .ws-layer-rail,
+.ws-ios-inspector .ws-cam-rail,
+.ws-ios-inspector .ws-color-seg {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+}
+.ws-ios-inspector .g3-seg-btn {
+  border-radius: 8.5px !important;
+  border: 1px solid transparent !important;
+  color: var(--text-secondary) !important;
+  background: transparent !important;
+  font-weight: 600 !important;
+}
+.ws-ios-inspector .g3-seg-btn:hover {
+  color: var(--text-primary) !important;
+}
+.ws-ios-inspector .g3-seg-btn.is-active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+[data-theme="academic-light"] .ws-ios-inspector .ws-layer-rail,
+[data-theme="academic-light"] .ws-ios-inspector .ws-cam-rail,
+[data-theme="academic-light"] .ws-ios-inspector .ws-color-seg,
+[data-theme="arrakis-dune"] .ws-ios-inspector .ws-layer-rail,
+[data-theme="arrakis-dune"] .ws-ios-inspector .ws-cam-rail,
+[data-theme="arrakis-dune"] .ws-ios-inspector .ws-color-seg {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+[data-theme="academic-light"] .ws-ios-inspector .g3-seg-btn.is-active,
+[data-theme="arrakis-dune"] .ws-ios-inspector .g3-seg-btn.is-active {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12) !important;
+}
+.ws-ios-inspector .g3-setting-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: var(--text-secondary) !important;
+  opacity: 0.9;
+}
+/* Einklappbare iOS-Zeile „Darstellung“ */
+.ws-ios-disclosure {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 12px;
+}
+[data-theme="academic-light"] .ws-ios-disclosure,
+[data-theme="arrakis-dune"] .ws-ios-disclosure {
+  border-top-color: var(--border-subtle);
+}
+.ws-ios-disclosure-sum {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+  cursor: pointer;
+  user-select: none;
+}
+.ws-ios-disclosure-sum::-webkit-details-marker { display: none; }
+.ws-ios-sum-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.ws-ios-sum-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.ws-ios-chev {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.65;
+}
+.ws-ios-disclosure[open] .ws-ios-chev {
+  transform: rotate(90deg);
+}
+.ws-ios-disclosure-body {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-docked-opts .ws-color-select-row {
+  display: none !important;
+}
+.ws-ios-inspector .ws-docked-opts #color-legend {
+  display: none !important;
 }
 .ws-ins-block {
   gap: 4px !important;
@@ -5513,9 +5726,7 @@ body[data-page="game"] #nav-indicator {
   margin-top: 0 !important;
 }
 .ws-docked-opts .ws-color-select-row {
-  display: flex !important;
-  align-items: center;
-  gap: 8px;
+  display: none !important;
 }
 .ws-docked-opts .ws-color-select-row > label {
   flex-shrink: 0;
@@ -5542,14 +5753,16 @@ body[data-page="game"] #nav-indicator {
 .ws-docked-opts #color-legend {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px !important;
-  padding-top: 1px !important;
+  gap: 4px 6px !important;
+  padding: 4px 2px 0 !important;
 }
 .ws-docked-opts #color-legend .apple-legend-chip {
-  padding: 2.5px 5px !important;
-  border-radius: 8px !important;
-  font-size: 9.5px !important;
-  line-height: 1.2 !important;
+  padding: 2px 3px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
   justify-content: flex-start;
   overflow: hidden;
 }
@@ -5560,33 +5773,41 @@ body[data-page="game"] #nav-indicator {
 }
 
 .ws-docked-active-card {
-  padding: 8px 14px 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
   flex-shrink: 0;
-  background: rgba(6, 10, 20, 0.28);
+  background: transparent;
 }
 .ws-active-card-box > div {
-  padding: 6px 9px;
-  border-radius: 12px;
-  background: rgba(6, 10, 20, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  gap: 9px !important;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  gap: 12px !important;
+  align-items: center;
 }
 .ws-active-card-box #tt-card-preview,
 .ws-active-card-box #adv-tt-card-preview {
-  width: 34px !important;
-  border-radius: 8px !important;
-  padding: 2px !important;
+  width: 44px !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 .ws-active-card-box #tt-coords,
 .ws-active-card-box #adv-tt-coords {
-  font-size: 11px !important;
-  line-height: 1.25 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.28 !important;
+  white-space: normal !important;
 }
 .ws-active-card-box #tt-status,
 .ws-active-card-box #adv-tt-status {
-  font-size: 10px !important;
-  line-height: 1.25 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  color: var(--text-secondary) !important;
+  opacity: 0.85;
 }
 [data-theme="onyx-oled"] .ws-view-grid,
 [data-theme="onyx-oled"] .ws-layer-rail {
@@ -5612,8 +5833,13 @@ body[data-page="game"] #nav-indicator {
 }
 [data-theme="academic-light"] .ws-docked-active-card,
 [data-theme="arrakis-dune"] .ws-docked-active-card {
-  border-top-color: var(--border-subtle);
+  border-bottom-color: var(--border-subtle);
   background: rgba(44, 30, 56, 0.025);
+}
+[data-theme="academic-light"] .ws-ins-group,
+[data-theme="arrakis-dune"] .ws-ins-group {
+  background: rgba(44, 30, 56, 0.028);
+  border-color: var(--border-subtle);
 }
 [data-theme="academic-light"] .ws-active-card-box > div,
 [data-theme="arrakis-dune"] .ws-active-card-box > div {
