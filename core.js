@@ -3922,7 +3922,6 @@
                     badgeNum: document.getElementById('strata-badge-num'),
                     badgeCount: document.getElementById('strata-badge-count'),
                     headline: document.getElementById('strata-headline'),
-                    subtitle: document.getElementById('strata-subtitle'),
                     meterFill: document.getElementById('strata-scroll-meter-fill'),
                     cueText: document.getElementById('strata-scroll-cue-text'),
                     callouts: Array.from(document.querySelectorAll('#strata-callouts .strata-callout'))
@@ -4018,17 +4017,16 @@
                 activeStageIdx = stageIdx;
 
                 const stage = STAGES[stageIdx] || STAGES[0];
-                const { copyCol, badgeNum, badgeCount, headline, subtitle } = getEls();
+                const { copyCol, badgeNum, badgeCount, headline } = getEls();
 
                 if (badgeNum) badgeNum.textContent = stage.num;
                 if (badgeCount) badgeCount.textContent = stage.count;
 
-                if (copyCol && headline && subtitle) {
+                if (copyCol && headline) {
                     if (swapTimer) clearTimeout(swapTimer);
                     copyCol.classList.add('is-swapping');
                     swapTimer = setTimeout(() => {
                         headline.innerHTML = stage.title;
-                        subtitle.textContent = stage.subtitle;
                         copyCol.classList.remove('is-swapping');
                     }, 110);
                 }
@@ -4395,7 +4393,7 @@
                 const next = Boolean(enabled);
                 if (next === onlySktMode) return;
                 onlySktMode = next;
-                const { page, subtitle } = getEls();
+                const { page } = getEls();
                 if (page) {
                     page.classList.toggle('is-home-only-skt', next);
                     if (next) page.scrollTop = 0;
@@ -4407,15 +4405,9 @@
                     curP = 0;
                     hoveredCard = null;
                     syncHoverClasses();
-                    if (subtitle) {
-                        subtitle.textContent = 'Drei Karten bilden ein starkes Kartentripel (SKT) – pro Merkmal sind alle Werte gleich oder paarweise verschieden. Klicke auf die Karten für ein neues SKT.';
-                    }
                     renderFrame(0, 0, 0, performance.now() / 1000, 0.016);
                 } else {
                     hydrateQuartzImages();
-                    if (subtitle && activeStageIdx >= 0 && STAGES[activeStageIdx]) {
-                        subtitle.textContent = STAGES[activeStageIdx].subtitle;
-                    }
                     syncScrollTarget();
                 }
             }

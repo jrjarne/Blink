@@ -3307,6 +3307,9 @@
                         <span class="g3-mode-icon">${ICONS.deck}</span>
                         <span class="g3-mode-name">60er-Deck</span>
                     </button>
+                </div>
+                <div class="g3-rail-group pt-2.5 mt-1 border-t border-white/[0.08]">
+                    <div class="g3-rail-heading">Werkzeug</div>
                     <button type="button" onclick="window.BlinkWorkspaceRails.setBasicView('graph')"
                         class="g3-mode-btn g3-accent-emerald ${isGraph ? 'is-active' : ''}">
                         <span class="g3-mode-icon">${graphIcon}</span>
@@ -3333,6 +3336,9 @@
                             </button>
                         `;
                     }).join('')}
+                </div>
+                <div class="g3-rail-group pt-2.5 mt-1 border-t border-white/[0.08]">
+                    <div class="g3-rail-heading">Werkzeug</div>
                     <button type="button" onclick="window.BlinkWorkspaceRails.setAdvView('graph')"
                         class="g3-mode-btn g3-accent-emerald ${isGraph ? 'is-active' : ''}">
                         <span class="g3-mode-icon">${graphIcon}</span>

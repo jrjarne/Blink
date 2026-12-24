@@ -7,11 +7,12 @@
     window.__BLINK_GRAPH_TOOL_READY = true;
 
     const GRAPH_TIERS = [
-        { id: 'iron',       label: 'Iron',       short: 'Iron', elo: 600,  dot: '#94a3b8' },
-        { id: 'silver',     label: 'Silver',     short: 'Sil',  elo: 950,  dot: '#cbd5e1' },
-        { id: 'gold',       label: 'Gold',       short: 'Gold', elo: 1250, dot: '#facc15' },
-        { id: 'diamond',    label: 'Diamond',    short: 'Dia',  elo: 1650, dot: '#38bdf8' },
-        { id: 'challenger', label: 'Challenger', short: 'Chal', elo: 2400, dot: '#ef4444' }
+        { id: 'iron',        label: 'Iron',        short: 'Iron', elo: 600,  dot: '#8c8582' },
+        { id: 'silver',      label: 'Silver',      short: 'Sil',  elo: 950,  dot: '#9cb8cc' },
+        { id: 'gold',        label: 'Gold',        short: 'Gold', elo: 1250, dot: '#eab308' },
+        { id: 'diamond',     label: 'Diamond',     short: 'Dia',  elo: 1650, dot: '#4f8df9' },
+        { id: 'grandmaster', label: 'Grandmaster', short: 'GM',   elo: 2050, dot: '#d63384' },
+        { id: 'challenger',  label: 'Challenger',  short: 'Chal', elo: 2400, dot: '#2dd4bf' }
     ];
 
     const SOLVED_KEY = 'blink_graph_solved_counts_v1';
@@ -440,6 +441,37 @@
                 title: `Max.-Grad ${maxD} & SKT`,
                 prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten, ${m} Kanten, Maximalgrad genau ${maxD} und mindestens einem 3er-Cluster (SKT).`,
                 test: (inst, i) => i.n === n && i.m === m && i.isConnected && i.maxDeg === maxD && hasTriangle(inst)
+            };
+        }
+
+        if (rank === 'grandmaster') {
+            const kind = pick(['reg3_conn', 'ham_trifree_gm', 'bip_exact']);
+            if (kind === 'reg3_conn') {
+                const n = pick([6, 8]);
+                const m = (3 * n) / 2;
+                return {
+                    sig: `gm-reg3-${n}`,
+                    title: `3-Regulär (${n} Knoten)`,
+                    prompt: `Baue einen zusammenhängenden Graphen mit ${n} Knoten, bei dem jeder Knoten genau Grad 3 hat (${m} Kanten).`,
+                    test: (_, i) => i.n === n && i.m === m && i.isConnected && i.isRegular && i.minDeg === 3
+                };
+            }
+            if (kind === 'ham_trifree_gm') {
+                const n = pick([5, 6]);
+                const m = n + 1;
+                return {
+                    sig: `gm-hamtri-${n}-${m}`,
+                    title: `Hamilton-Weg ohne SKT`,
+                    prompt: `Baue einen Graphen mit ${n} Knoten und genau ${m} Kanten, der einen Hamilton-Weg besitzt, aber kein 3er-Cluster (SKT) enthält.`,
+                    test: (inst, i) => i.n === n && i.m === m && hasHamiltonPath(inst) && !hasTriangle(inst)
+                };
+            }
+            const [n, m] = pick([[6, 8], [7, 10], [8, 12]]);
+            return {
+                sig: `gm-bip-${n}-${m}`,
+                title: `Bipartit · Min.-Grad 2`,
+                prompt: `Baue einen zusammenhängenden, bipartiten Graphen mit genau ${n} Knoten, ${m} Kanten und Mindestgrad ≥ 2.`,
+                test: (_, i) => i.n === n && i.m === m && i.isConnected && i.isBipartite && i.minDeg >= 2
             };
         }
 
@@ -971,23 +1003,23 @@
         const tiersJs = JSON.stringify(GRAPH_TIERS.map(t => ({ id: t.id, label: t.label, elo: t.elo, dot: t.dot }))).replace(/"/g, "'");
 
         return `
-            <div class="g3-elo-slider-wrap" style="--elo-cols:${GRAPH_TIERS.length}">
+            <div class="g3-elo-slider-wrap" style="--elo-cols:${GRAPH_TIERS.length};--elo-col:${activeTier.dot}">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-extrabold kl-heading">
-                        <span class="g3-elo-dot" style="background:${activeTier.dot};box-shadow:0 0 8px ${activeTier.dot}"></span>
+                    <span class="inline-flex items-center gap-2 text-xs font-extrabold text-white">
+                        <span class="g3-elo-dot" style="background:${activeTier.dot};box-shadow:0 0 10px ${activeTier.dot}"></span>
                         <span class="g3-elo-name">${esc(activeTier.label)}</span>
                     </span>
-                    <span class="g3-elo-val text-[11px] font-bold mono" style="color:${activeTier.dot}">${activeTier.elo} Elo</span>
+                    <span class="g3-elo-val mono" style="color:${activeTier.dot};border-color:${activeTier.dot}44;background:${activeTier.dot}16">${activeTier.elo} Elo</span>
                 </div>
                 <div class="g3-elo-range-box">
                     <div class="g3-elo-track" aria-hidden="true">
-                        <div class="g3-elo-track-fill" style="width:${pct}%;background:${activeTier.dot};box-shadow:0 0 10px ${activeTier.dot}66"></div>
+                        <div class="g3-elo-track-fill" style="width:${pct}%;background:linear-gradient(90deg, ${activeTier.dot}88, ${activeTier.dot});box-shadow:0 0 12px ${activeTier.dot}66"></div>
                     </div>
                     <input type="range" min="0" max="${GRAPH_TIERS.length - 1}" step="1" value="${activeIdx}"
                         aria-label="Schwierigkeit wählen"
                         style="--elo-col:${activeTier.dot};--range-fill:${pct}%"
                         class="g3-elo-range"
-                        oninput="(function(el){var ts=${tiersJs};var i=parseInt(el.value,10);var t=ts[i]||ts[0];var p=(i/(ts.length-1))*100;el.style.setProperty('--elo-col',t.dot);el.style.setProperty('--range-fill',p+'%');var w=el.closest('.g3-elo-slider-wrap');if(!w)return;var f=w.querySelector('.g3-elo-track-fill');if(f){f.style.width=p+'%';f.style.background=t.dot;f.style.boxShadow='0 0 10px '+t.dot+'66';}var d=w.querySelector('.g3-elo-dot');if(d){d.style.background=t.dot;d.style.boxShadow='0 0 8px '+t.dot;}var n=w.querySelector('.g3-elo-name');if(n)n.textContent=t.label;var v=w.querySelector('.g3-elo-val');if(v){v.textContent=t.elo+' Elo';v.style.color=t.dot;}w.querySelectorAll('.g3-elo-tick').forEach(function(b,bi){b.classList.toggle('is-active',bi===i);});if(typeof playSound==='function')playSound('tick');})(this)"
+                        oninput="(function(el){var ts=${tiersJs};var i=parseInt(el.value,10);var t=ts[i]||ts[0];var p=(i/(ts.length-1))*100;el.style.setProperty('--elo-col',t.dot);el.style.setProperty('--range-fill',p+'%');var w=el.closest('.g3-elo-slider-wrap');if(!w)return;w.style.setProperty('--elo-col',t.dot);var f=w.querySelector('.g3-elo-track-fill');if(f){f.style.width=p+'%';f.style.background='linear-gradient(90deg, '+t.dot+'88, '+t.dot+')';f.style.boxShadow='0 0 12px '+t.dot+'66';}var d=w.querySelector('.g3-elo-dot');if(d){d.style.background=t.dot;d.style.boxShadow='0 0 10px '+t.dot;}var n=w.querySelector('.g3-elo-name');if(n)n.textContent=t.label;var v=w.querySelector('.g3-elo-val');if(v){v.textContent=t.elo+' Elo';v.style.color=t.dot;v.style.borderColor=t.dot+'44';v.style.background=t.dot+'16';}w.querySelectorAll('.g3-elo-tick').forEach(function(b,bi){b.classList.toggle('is-active',bi===i);});if(typeof playSound==='function')playSound('tick');})(this)"
                         onchange="(function(i){var ts=${tiersJs};window.BlinkGraphTool.setRank('${key}', ts[i].id);})(parseInt(this.value,10))">
                 </div>
                 <div class="g3-elo-ticks mono">
